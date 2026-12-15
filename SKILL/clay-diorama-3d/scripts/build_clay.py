@@ -165,10 +165,10 @@ def build_clay(storyboard_path: Path, words_path: Path | None, out_dir: Path) ->
     position: absolute; left: {cap_left}; right: {cap_right}; top: {hook_top}; z-index: 28;
     font-family: 'Barlow Condensed', sans-serif; font-size: {92 if aspect == '9:16' else 78}px;
     font-weight: 700; line-height: 0.98; letter-spacing: 0.02em; text-align: left;
-    color: #F8FAFC;
-    text-shadow: 0 5px 0 #10141C, 0 10px 26px rgba(0,0,0,0.65);
-    padding: 14px 20px; border-left: 8px solid {accent};
-    background: linear-gradient(90deg, rgba(16,20,28,0.82) 0%, rgba(16,20,28,0.0) 100%);
+    color: #FFFFFF;
+    padding: 16px 24px; border-left: 8px solid {accent}; border-radius: 10px;
+    background: rgba(12, 17, 26, 0.93);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.48);
     opacity: 0;
   }}
   #caption-box {{
@@ -279,8 +279,9 @@ outdoorSet.add(car);
 const crowd = createSeededCrowd(THREE, {{
   count: CFG.crowdCount,
   seed: 311,
-  bounds: {{ xMin: -5.2, xMax: 5.2, zMin: -2.6, zMax: -2.2 }},
+  area: {{ minX: -5.2, maxX: 5.2, minZ: -2.6, maxZ: -2.2 }},
 }});
+crowd.group.position.y = 0.13;
 outdoorSet.add(crowd.group);
 scene.add(outdoorSet);
 
@@ -292,9 +293,9 @@ scene.add(indoorSet);
 
 // --- Cast Assembly & Collision Registry ---
 const registry = new CollisionRegistry(THREE);
-registry.registerStatic('bench', bench);
-registry.registerStatic('lamp', lamp);
-registry.registerStatic('car', car);
+registry.addStatic('bench', bench);
+registry.addStatic('lamp', lamp);
+registry.addStatic('car', car);
 
 const castMap = new Map();
 for (const c of CFG.cast) {{
@@ -313,7 +314,7 @@ for (const c of CFG.cast) {{
   actor.group.position.set(p[0], p[1], p[2]);
   actor.group.rotation.y = Number(c.rotY || 0);
   scene.add(actor.group);
-  registry.registerDynamic(c.id || 'actor', actor.group);
+  registry.addActor(c.id || 'actor', actor.group);
   castMap.set(c.id || 'hero', {{ actor, def: c }});
 }}
 
@@ -371,17 +372,18 @@ function applyFrame(tRaw) {{
   const cf = shot.camFrom || [0, 2.1, 5.8];
   const ct = shot.camTo || cf;
   const la = shot.lookAt || [0, 1.15, 0];
-  camera.fov = Number(shot.fov || 38);
-  camera.updateProjectionMatrix();
-  camRig.setShot({{
+  camRig.baseFov = Number(shot.fov || 38);
+  const driftX = Math.sin(t * 1.1) * Number(shot.handheldAmp ?? 0.014);
+  const driftY = Math.cos(t * 0.85) * Number(shot.handheldAmp ?? 0.014) * 0.7;
+  camRig.apply(t, {{
     pos: [
-      cf[0] + (ct[0] - cf[0]) * easeU,
-      cf[1] + (ct[1] - cf[1]) * easeU,
+      cf[0] + (ct[0] - cf[0]) * easeU + driftX,
+      cf[1] + (ct[1] - cf[1]) * easeU + driftY,
       cf[2] + (ct[2] - cf[2]) * easeU,
     ],
     lookAt: la,
-    handheldAmp: Number(shot.handheldAmp ?? 0.014),
-  }}, t);
+    zoom: Number(shot.zoom ?? 1.0),
+  }});
 
   // Subtle passing car motion outdoors
   if (!isIndoor) {{

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -76,21 +77,21 @@ def find_primary_video(project_dir: Path) -> Path | None:
 
 def parse_qa_status(qa_json_path: Path) -> tuple[str, str]:
     if not qa_json_path.exists():
-        return "SKIP", "qa/report.json not generated"
+        return "SKIP", "report.json not generated"
     try:
         data = json.loads(qa_json_path.read_text(encoding="utf-8"))
-        checks = data.get("checks") or []
-        fails = [c for c in checks if str(c.get("status", "")).upper() == "FAIL"]
-        warns = [c for c in checks if str(c.get("status", "")).upper() == "WARN"]
+        checks = data.get("checks") or data.get("results") or []
+        fails = [c for c in checks if str(c.get("level", c.get("status", ""))).upper() == "FAIL"]
+        warns = [c for c in checks if str(c.get("level", c.get("status", ""))).upper() == "WARN"]
         if fails:
-            names = ", ".join(str(c.get("name", "?")) for c in fails[:4])
+            names = ", ".join(str(c.get("check", c.get("name", "?"))) for c in fails[:4])
             return "FAIL", f"{len(fails)} FAIL ({names}), {len(warns)} WARN"
         if warns:
-            names = ", ".join(str(c.get("name", "?")) for c in warns[:4])
+            names = ", ".join(str(c.get("check", c.get("name", "?"))) for c in warns[:4])
             return "WARN", f"0 FAIL, {len(warns)} WARN ({names})"
         return "PASS", f"All {len(checks)} qa_video checks passed"
     except Exception as exc:
-        return "WARN", f"Could not parse qa/report.json: {exc}"
+        return "WARN", f"Could not parse qa report.json: {exc}"
 
 
 def main() -> int:
@@ -157,8 +158,8 @@ def main() -> int:
         rc, out = run_step(qc_cmd)
         qc_rep = verify_dir / "qc_report.md"
         rep_txt = qc_rep.read_text(encoding="utf-8", errors="replace") if qc_rep.exists() else out
-        has_fail = rc != 0 or "| FAIL |" in rep_txt or "**FAIL**" in rep_txt
-        has_warn = "| WARN |" in rep_txt or "**WARN**" in rep_txt
+        has_fail = rc != 0 or "| FAIL |" in rep_txt or "**FAIL**" in rep_txt or "- [FAIL]" in rep_txt
+        has_warn = "| WARN |" in rep_txt or "**WARN**" in rep_txt or "- [WARN]" in rep_txt
         if has_fail:
             add_gate("Technical QC (qc_render)", "FAIL", True, out.splitlines()[-1] if out else "QC check failed", str(qc_rep))
         elif has_warn:
@@ -167,23 +168,48 @@ def main() -> int:
             add_gate("Technical QC (qc_render)", "PASS", True, f"1080p/CFR/LUFS/contact-sheet passed ({video_path.name})", str(qc_rep))
 
         if beats_path:
-            qa_st, qa_det = parse_qa_status(verify_dir / "qa" / "report.json")
-            add_gate("Deep Video QA (qa_video)", qa_st, qa_st == "FAIL", qa_det, str(verify_dir / "qa" / "report.md"))
+            qa_dir = verify_dir / "video_director_qa"
+            if not (qa_dir / "report.json").exists():
+                qa_dir = verify_dir / "qa"
+            qa_st, qa_det = parse_qa_status(qa_dir / "report.json")
+            add_gate("Deep Video QA (qa_video)", qa_st, qa_st == "FAIL", qa_det, str(qa_dir / "report.md"))
     else:
         add_gate("Technical QC (qc_render)", "FAIL", True, "No rendered .mp4 found in project root.")
 
-    # 3. Earshot Audio Telemetry
-    if video_path and video_path.exists() and EARSHOT_PY.exists():
-        rc, out = run_step([str(EARSHOT_PY), "-m", "earshot", "timeline", str(video_path)], timeout=180)
-        ear_log = verify_dir / "earshot_timeline.txt"
-        ear_log.write_text(out + "\n", encoding="utf-8", newline="\n")
-        if rc == 0:
-            summary_line = next((ln.strip() for ln in out.splitlines() if ln.strip()), "Audio timeline captured")
-            add_gate("Earshot Audio Telemetry", "PASS", False, summary_line[:180], str(ear_log))
-        else:
-            add_gate("Earshot Audio Telemetry", "WARN", False, f"earshot timeline returned {rc}: {out[-180:]}", str(ear_log))
+    # 3. Audio Telemetry (earshot timeline if [listen] installed, else FFmpeg ebur128 + silencedetect)
+    if video_path and video_path.exists():
+        ear_log = verify_dir / "audio_telemetry.txt"
+        used_earshot = False
+        if EARSHOT_PY.exists():
+            rc, out = run_step([str(EARSHOT_PY), "-m", "earshot", "timeline", str(video_path)], timeout=180)
+            if rc == 0:
+                ear_log.write_text(out + "\n", encoding="utf-8", newline="\n")
+                summary_line = next((ln.strip() for ln in out.splitlines() if ln.strip()), "Earshot audio timeline captured")
+                add_gate("Audio Telemetry", "PASS", False, summary_line[:180], str(ear_log))
+                used_earshot = True
+        if not used_earshot:
+            rc_ff, out_ff = run_step([
+                "ffmpeg", "-hide_banner", "-i", str(video_path),
+                "-af", "ebur128=peak=true,silencedetect=n=-35dB:d=0.4", "-f", "null", "-",
+            ])
+            ear_log.write_text(out_ff + "\n", encoding="utf-8", newline="\n")
+            i_m = re.findall(r"I:\s+(-?[\d.]+)\s+LUFS", out_ff)
+            p_m = re.findall(r"Peak:\s+(-?[\d.]+)\s+dBFS", out_ff)
+            sils = re.findall(r"silence_duration:\s+([\d.]+)", out_ff)
+            if rc_ff == 0 and i_m:
+                lufs_v = float(i_m[-1])
+                pk_v = float(p_m[-1]) if p_m else -1.0
+                add_gate(
+                    "Audio Telemetry",
+                    "PASS" if abs(lufs_v + 14.0) <= 2.0 and pk_v <= -0.8 else "WARN",
+                    False,
+                    f"FFmpeg ebur128: {lufs_v:.1f} LUFS, Peak {pk_v:.1f} dBFS, silences={len(sils)}",
+                    str(ear_log),
+                )
+            else:
+                add_gate("Audio Telemetry", "WARN", False, "Audio telemetry analysis incomplete.", str(ear_log))
     else:
-        add_gate("Earshot Audio Telemetry", "WARN", False, "Skipped (missing .mp4 or earshot venv).")
+        add_gate("Audio Telemetry", "WARN", False, "Skipped (missing .mp4).")
 
     # 4. Asset Firewall (Hard P0)
     if ASSET_FIREWALL.exists():
@@ -201,11 +227,13 @@ def main() -> int:
         gd_rep = verify_dir / "compliance_report.md"
         rc, out = run_step([sys.executable, str(GREEN_DOLLAR), str(project_dir), "--report", str(gd_rep)])
         rep_txt = gd_rep.read_text(encoding="utf-8", errors="replace") if gd_rep.exists() else out
-        if rc == 0 and "BLOCKED" not in rep_txt and "RED" not in rep_txt:
-            st = "WARN" if ("YELLOW" in rep_txt or "WARN" in rep_txt) else "PASS"
+        is_red = bool(re.search(r"(?i)Overall Verdict:\*\*\s*\*\*(?:RED|BLOCKED)\b", rep_txt))
+        is_yellow = bool(re.search(r"(?i)Overall Verdict:\*\*\s*\*\*YELLOW\b", rep_txt))
+        if rc == 0 and not is_red:
+            st = "WARN" if is_yellow else "PASS"
             add_gate("Green-Dollar Compliance", st, False, f"Audit complete ({st})", str(gd_rep))
         else:
-            add_gate("Green-Dollar Compliance", "FAIL", True, "Green-Dollar hard blocker detected (see compliance_report.md)", str(gd_rep))
+            add_gate("Green-Dollar Compliance", "FAIL", True, "Green-Dollar RED blocker detected (see compliance_report.md)", str(gd_rep))
     else:
         add_gate("Green-Dollar Compliance", "SKIP", False, "Skipped by flag (--skip-green-dollar).")
 

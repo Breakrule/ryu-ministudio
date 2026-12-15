@@ -55,6 +55,7 @@ def main() -> int:
     ap.add_argument("--fps", type=int, default=0, help="Override FPS (default: read window.FPS)")
     ap.add_argument("--stills-only", action="store_true", help="Save 4 Look Proof PNGs instead of full MP4")
     ap.add_argument("--fail-on-collision", action="store_true", help="Exit 1 if window.__collisionAudit() reports > 0 overlaps")
+    ap.add_argument("--gl", default="auto", choices=["auto", "swiftshader"], help="WebGL backend (default: auto)")
     args = ap.parse_args()
 
     web_dir = args.web_dir.resolve()
@@ -65,11 +66,15 @@ def main() -> int:
     console_errors: list[str] = []
     try:
         with sync_playwright() as p:
+            gl_args = (
+                ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+                if args.gl == "swiftshader"
+                else ["--use-gl=angle", "--enable-unsafe-swiftshader"]
+            )
             browser = p.chromium.launch(
                 headless=True,
                 args=[
-                    "--use-gl=angle",
-                    "--use-angle=swiftshader",
+                    *gl_args,
                     "--enable-webgl",
                     "--ignore-gpu-blocklist",
                     "--no-sandbox",
@@ -80,7 +85,9 @@ def main() -> int:
             page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
 
             page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="load", timeout=60000)
-            page.evaluate("() => window.READY")
+            if not console_errors:
+                page.wait_for_function("() => Boolean(window.READY && typeof window.seek === 'function')", timeout=30000)
+                page.evaluate("() => window.READY")
 
             meta = page.evaluate(
                 """() => {
@@ -100,6 +107,11 @@ def main() -> int:
 
             collisions = page.evaluate("() => window.__collisionAudit ? window.__collisionAudit() : []")
             print(f"[render_clay] Stage {w}x{h} @ {fps}fps, dur={dur:.2f}s | collisions={len(collisions)} | errs={len(console_errors)}")
+            if console_errors:
+                for ce in console_errors:
+                    print(f"[render_clay] BROWSER_ERR: {ce}", file=sys.stderr)
+                browser.close()
+                return 1
             if collisions:
                 print(f"[render_clay] Collision audit details: {json.dumps(collisions[:5])}")
                 if args.fail_on_collision:
@@ -121,8 +133,8 @@ def main() -> int:
             total_frames = max(1, int(round(dur * fps)))
 
             ff_cmd = [
-                "ffmpeg", "-y",
-                "-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "pipe:0",
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
             ]
             if args.audio and args.audio.is_file():
                 ff_cmd.extend(["-i", str(args.audio)])
@@ -130,31 +142,48 @@ def main() -> int:
                 ff_cmd.extend(["-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo"])
 
             ff_cmd.extend([
+                "-vf", "format=yuv420p",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-                "-pix_fmt", "yuv420p",
+                "-pix_fmt", "yuv420p", "-color_range", "tv",
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                "-r", str(fps), "-vsync", "cfr",
+                "-r", str(fps), "-fps_mode", "cfr",
+                "-af", "apad",
                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
-                "-shortest", "-movflags", "+faststart",
+                "-t", f"{dur:.3f}", "-movflags", "+faststart",
                 str(args.out),
             ])
 
-            proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            assert proc.stdin is not None
+            err_chunks: list[bytes] = []
+            proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            assert proc.stdin is not None and proc.stderr is not None
+
+            def _drain_stderr() -> None:
+                while True:
+                    chunk = proc.stderr.read(4096)
+                    if not chunk:
+                        break
+                    err_chunks.append(chunk)
+
+            err_th = threading.Thread(target=_drain_stderr, daemon=True)
+            err_th.start()
             try:
                 for f in range(total_frames):
                     t = f / float(fps)
                     page.evaluate("(t) => window.seek(t)", t)
-                    png_bytes = page.screenshot(type="png")
-                    proc.stdin.write(png_bytes)
+                    jpg_bytes = page.screenshot(type="jpeg", quality=94)
+                    proc.stdin.write(jpg_bytes)
+                    if (f + 1) % max(1, fps) == 0 or f == total_frames - 1:
+                        print(f"[render_clay] frame {f + 1}/{total_frames} (t={t:.2f}s)", flush=True)
                 proc.stdin.close()
-            except BrokenPipeError:
+            except (BrokenPipeError, OSError):
                 pass
-            _, err_bytes = proc.communicate()
+            rc = proc.wait()
+            err_th.join(timeout=5)
+            err_bytes = b"".join(err_chunks)
             browser.close()
 
-            if proc.returncode != 0:
-                raise RuntimeError(f"FFmpeg encode failed ({proc.returncode}): {err_bytes.decode('utf-8', errors='replace')[-600:]}")
+            if rc != 0:
+                raise RuntimeError(f"FFmpeg encode failed ({rc}): {err_bytes.decode('utf-8', errors='replace')[-600:]}")
             if console_errors:
                 print(f"[render_clay] WARN console errors ({len(console_errors)}): {console_errors[:3]}", file=sys.stderr)
                 return 1

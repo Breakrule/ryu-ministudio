@@ -353,13 +353,13 @@ export function createSeededCrowd(THREE, {
     const bodyMat = new THREE.MeshStandardMaterial({ color: coatHex, roughness: 0.88, metalness: 0.02 });
     const headMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.82, metalness: 0.0 });
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.52, 6, 12), bodyMat);
-    torso.position.y = 0.62;
+    torso.position.y = 0.50;
     torso.castShadow = true;
     torso.receiveShadow = true;
     fig.add(torso);
 
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), headMat);
-    head.position.y = 1.18;
+    head.position.y = 1.06;
     head.castShadow = true;
     fig.add(head);
 

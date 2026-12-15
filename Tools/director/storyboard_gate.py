@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
 import os
@@ -172,10 +173,10 @@ def run_check_timeline(timeline_path: Path) -> tuple[list[str], list[str], str]:
     output = (proc.stdout + "\n" + proc.stderr).strip()
     for line in output.splitlines():
         s = line.strip()
-        if s.startswith("ERROR:"):
-            errors.append(f"[check_timeline] {s[6:].strip()}")
-        elif s.startswith("WARN:"):
-            warns.append(f"[check_timeline] {s[5:].strip()}")
+        if re.match(r"^ERROR(?::|\s+)", s):
+            errors.append(f"[check_timeline] {re.sub(r'^ERROR[:\\s]+', '', s)}")
+        elif re.match(r"^WARN(?::|\s+)", s):
+            warns.append(f"[check_timeline] {re.sub(r'^WARN[:\\s]+', '', s)}")
     if proc.returncode != 0 and not errors:
         errors.append(f"[check_timeline] exited {proc.returncode}: {output[-300:]}")
     return errors, warns, output
@@ -283,11 +284,20 @@ def build_animatic_html(tl: dict[str, Any], out_path: Path, title: str) -> None:
     if isinstance(interactive, dict):
         interactive = [interactive]
 
-    # Compute relative path from out_path to Tools/vendor/fonts/
-    try:
-        fonts_rel = os.path.relpath(STUDIO_ROOT / "Tools" / "vendor" / "fonts", out_path.parent).replace("\\", "/")
-    except ValueError:
-        fonts_rel = (STUDIO_ROOT / "Tools" / "vendor" / "fonts").as_uri()
+    # Embed small OFL woff2 fonts as data URIs so animatic.html is 100% portable over both file:// and http://
+    def _font_data_uri(filename: str, mime: str) -> str:
+        fp = STUDIO_ROOT / "Tools" / "vendor" / "fonts" / filename
+        if not fp.is_file():
+            return ""
+        return f"data:{mime};base64," + base64.b64encode(fp.read_bytes()).decode("ascii")
+
+    f_barlow = _font_data_uri("BarlowCondensed-600.woff2", "font/woff2")
+    f_mono = _font_data_uri("jetbrains-mono-latin-500-normal.woff2", "font/woff2")
+    font_faces = ""
+    if f_barlow:
+        font_faces += f"@font-face {{ font-family: 'Barlow Condensed'; src: url('{f_barlow}') format('woff2'); font-weight: 600 700; font-display: swap; }}\n"
+    if f_mono:
+        font_faces += f"@font-face {{ font-family: 'JetBrains Mono'; src: url('{f_mono}') format('woff2'); font-weight: 400 500; font-display: swap; }}\n"
 
     payload = json.dumps(
         {
@@ -311,24 +321,7 @@ def build_animatic_html(tl: dict[str, Any], out_path: Path, title: str) -> None:
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Animatic Pitch Board — {html.escape(title)}</title>
 <style>
-  @font-face {{
-    font-family: 'Barlow Condensed';
-    src: url('{fonts_rel}/BarlowCondensed-600.woff2') format('woff2');
-    font-weight: 600 700;
-    font-display: swap;
-  }}
-  @font-face {{
-    font-family: 'JetBrains Mono';
-    src: url('{fonts_rel}/jetbrains-mono-latin-500-normal.woff2') format('woff2');
-    font-weight: 400 500;
-    font-display: swap;
-  }}
-  @font-face {{
-    font-family: 'Nunito';
-    src: url('{fonts_rel}/Nunito-Var.ttf') format('truetype');
-    font-weight: 400 700;
-    font-display: swap;
-  }}
+  {font_faces}
   :root {{
     --bg: #0c1118;
     --panel: #141b25;
@@ -664,8 +657,8 @@ function seek(t) {{
   stageBeat.textContent = (activeBeats[0] && (activeBeats[0].note || activeBeats[0].id)) || activeItem.note || 'Active shot';
 
   const activeText = (DATA.texts || []).find(tx => {{
-    const s = Number(tx.start ?? tx.t ?? tx.s ?? 0);
-    const e = Number(tx.end ?? tx.e ?? (s + 2.5));
+    const s = Number(tx.from ?? tx.start ?? tx.t ?? tx.s ?? 0);
+    const e = Number(tx.to ?? tx.end ?? tx.e ?? (s + 2.5));
     return curT >= s && curT <= e;
   }});
   if (activeText) {{
