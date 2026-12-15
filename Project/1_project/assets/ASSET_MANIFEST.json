@@ -1,0 +1,104 @@
+{
+  "project": "1_project",
+  "schema_version": 1,
+  "allowed_licenses": [
+    "ai_generated_original",
+    "apache-2.0",
+    "bsd-3-clause",
+    "by",
+    "cc-by",
+    "cc-by-3.0",
+    "cc-by-4.0",
+    "cc0",
+    "mit",
+    "ofl",
+    "original_handcrafted",
+    "original_procedural",
+    "pdm",
+    "public_domain",
+    "sil-ofl"
+  ],
+  "synthetic_ai_media_used": false,
+  "assets": [
+    {
+      "file": "assets/bgm_sumba_editorial.wav",
+      "type": "wav",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/master_audio.wav",
+      "type": "wav",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/sfx_track.wav",
+      "type": "wav",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/voiceover.mp3",
+      "type": "mp3",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/fonts/playfair-display-italic-latin-ext.woff2",
+      "type": "woff2",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/fonts/playfair-display-italic-latin.woff2",
+      "type": "woff2",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/fonts/playfair-display-latin-ext.woff2",
+      "type": "woff2",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/fonts/playfair-display-latin.woff2",
+      "type": "woff2",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/fonts/plus-jakarta-sans-latin-ext.woff2",
+      "type": "woff2",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    },
+    {
+      "file": "assets/fonts/plus-jakarta-sans-latin.woff2",
+      "type": "woff2",
+      "source": "mini-studio-local",
+      "license": "ORIGINAL_PROCEDURAL",
+      "attribution": "Original procedural asset generated in Mini Studio",
+      "verified": false
+    }
+  ]
+}

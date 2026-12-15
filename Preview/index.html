@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mini Studio — Style Package Visual Catalog</title>
+<style>
+  :root {
+    --bg: #0b0e15; --card: #131825; --border: rgba(255,255,255,0.10);
+    --text: #f1f5f9; --muted: #94a3b8; --gold: #f5b942; --green: #34d399; --amber: #fbbf24; --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 28px 32px 56px; line-height: 1.45; }
+  header { max-width: 1480px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  h1 span { color: var(--gold); }
+  .lead { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
+  .btn:hover, .btn.active, .btn:focus-visible { background: var(--gold); color: #0b0e15; border-color: var(--gold); outline: none; }
+  .section-title { max-width: 1480px; margin: 34px auto 14px; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .grid { max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 18px; }
+  .subgrid { max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; text-align: left; color: inherit; font: inherit; transition: transform .15s, border-color .15s; cursor: pointer; padding: 0; width: 100%; }
+  .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: rgba(245,185,66,0.75); outline: 2px solid var(--gold); outline-offset: 2px; }
+  .card img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; background: #0d1018; }
+  .subcard img { aspect-ratio: 9/16; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .name { font-weight: 800; font-size: 15px; }
+  .id { font-family: ui-monospace, monospace; font-size: 12px; color: var(--gold); background: rgba(245,185,66,0.12); padding: 2px 8px; border-radius: 6px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .ok { color: var(--green); background: rgba(52,211,153,0.14); }
+  .sim { color: var(--amber); background: rgba(251,191,36,0.14); }
+  .flagship { color: #0b0e15; background: var(--gold); }
+  .meta { font-size: 12.5px; color: var(--muted); }
+  .quarantine-note { max-width: 1480px; margin: 28px auto 0; padding: 14px 18px; border-radius: 10px; background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.35); color: #fecaca; font-size: 13px; }
+  .modal { position: fixed; inset: 0; background: rgba(6,8,12,0.92); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal img { max-width: 95vw; max-height: 92vh; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 24px 70px rgba(0,0,0,0.8); }
+  .close-hint { position: fixed; top: 14px; right: 20px; color: #cbd5e1; font-size: 13px; background: rgba(0,0,0,0.6); padding: 6px 12px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mini Studio · <span>Style Catalog</span></h1>
+    <p class="lead">16 Active <code>SKILL/</code> Style Packages · 25 Distinct Styles · Zero-Copyright Verified · Click or press Enter on any card to zoom.</p>
+  </div>
+  <div class="filters" id="filters">
+    <button class="btn active" data-g="all">All (16)</button>
+    <button class="btn" data-g="cutaway">Cutaway (2)</button>
+    <button class="btn" data-g="2d">2D &amp; Cinema (4)</button>
+    <button class="btn" data-g="3d">3D &amp; Diorama (4)</button>
+    <button class="btn" data-g="explainer">Explainer &amp; STEM (5)</button>
+    <button class="btn" data-g="suite">Reels Suite (1)</button>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="quarantine-note" style="background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.35);color:#a7f3d0;">
+  <strong>Zero-Copyright Workspace Clean:</strong> All 16 active <code>SKILL/</code> packages are audited and patched (legacy <code>zelva-story-video</code>, unlicensed <code>3b1b</code> Manim scripts, and raw Pixabay MP3s have been permanently purged). Illustrated cinema runs on <strong><code>SKILL/handdrawn-cinema/</code></strong>.
+</div>
+
+<h2 class="section-title">artemnovitcki-style — 10 Official Sub-Styles (<code>9:16 · 1080×1920 · 30 fps</code>)</h2>
+<div class="subgrid" id="subgrid"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" onclick="closeModal()">
+  <span class="close-hint">Click / ESC to close</span>
+  <div id="modalSlot"></div>
+</div>
+
+<script>
+const PKGS = [
+  { img:'17_clay-diorama-3d.png', pkg:'SKILL/clay-diorama-3d', id:'clay-diorama-3d', g:'3d', tone:'flagship', badge:'Flagship Engine', meta:'24fps cam / 12fps twos · build_clay + render_clay · Indoor/Outdoor + Lip-Sync + Collision Audit' },
+  { img:'16_editorial-collage.png', pkg:'SKILL/editorial-collage', id:'editorial-collage', g:'explainer', tone:'flagship', badge:'Flagship Engine', meta:'30fps HyperFrames · build_collage · Evidence Board Camera + Torn Masks + Yarn SVG + Stats' },
+  { img:'15_handdrawn-cinema.png', pkg:'SKILL/handdrawn-cinema', id:'handdrawn-cinema', g:'2d', tone:'flagship', badge:'Flagship Engine', meta:'24fps HyperFrames · build_cinema · 2.5D Parallax + Motivated Transitions + SFX Cues' },
+  { img:'06_papercraft.png', pkg:'SKILL/papercraft', id:'papercraft-popup', g:'3d', tone:'flagship', badge:'Flagship Clean', meta:'Any ratio · 30fps · Three.js r187 + Playwright + Paper Foley' },
+  { img:'08_pov-painted-3d.png', pkg:'SKILL/pov-painted-3d', id:'pov-painted-3d', g:'3d', tone:'ok', badge:'Live Native CDP Stills', meta:'9:16 · 30fps · CastRegistry + Interactive Cards + Collision Audit' },
+  { img:'03_cartoon-premium-kit.png', pkg:'SKILL/cartoon-premium-kit', id:'2d-in-3d-toon', g:'2d', tone:'sim', badge:'3D Toon Preview', meta:'9:16 · 30fps · Sun Shadows + Face Light (Pair modern_props_and_cast.js)' },
+  { img:'10_robmotion.png', pkg:'SKILL/robmotion', id:'blocky-3d-showcase', g:'3d', tone:'sim', badge:'3D Blocky Preview', meta:'9:16 · 60fps · R3F + GTAO + 4096 Shadows (Pair modern_props_and_cast.js)' },
+  { img:'02_bedah-klasik.png', pkg:'SKILL/bedah-klasik', id:'3d-blueprint-cutaway', g:'cutaway', tone:'ok', badge:'Official Example', meta:'9:16 · ~40s · Three.js + HyperFrames (Use earshot instead of Pixabay MP3s)' },
+  { img:'13_pixel-animation-v2.png', pkg:'SKILL/pixel-animation-v2', id:'pixel-animation-v2', g:'explainer', tone:'ok', badge:'Official Render-Kit', meta:'9:16 · 60fps · 360×640 3× Nearest + Directing Gate' },
+  { img:'14_manim.png', pkg:'SKILL/manim', id:'manim', g:'explainer', tone:'ok', badge:'Live ManimCE 0.22.1', meta:'16:9 / 9:16 · 30/60fps · Pango Text STEM Vectors (No pdflatex needed)' },
+  { img:'07_pixel-engineering-cutaway.png', pkg:'SKILL/pixel-engineering-cutaway', id:'pixel-xray-cutaway', g:'cutaway', tone:'ok', badge:'Live starter.html', meta:'9:16 · 60fps · 270×480 4× Nearest Loop (Pair compose_bgm.py)' },
+  { img:'09_psych-parable.png', pkg:'SKILL/psych-parable', id:'silhouette-psych-parable', g:'2d', tone:'ok', badge:'Official Template PNGs', meta:'9:16 · 60–80s · 30fps · HyperFrames (Apply SKILL_WRAPPERS §3)' },
+  { img:'11_stikman-cerita.png', pkg:'SKILL/stikman-cerita', id:'pastel-stickman-story', g:'2d', tone:'ok', badge:'Official Kit Assets', meta:'16:9 / 9:16 · 30fps · pw_python + Pillow (Custom cast + shadows)' },
+  { img:'04_konten-animasi.png', pkg:'SKILL/konten-animasi', id:'29-style-html-anim', g:'explainer', tone:'ok', badge:'Native HTML/SVG', meta:'16:9 / 9:16 · 29 Styles · 4-Stage CHECKPOINT (Use compose_bgm.py)' },
+  { img:'05_motion-graphics.png', pkg:'SKILL/motion-graphics', id:'rez-motion-custom', g:'explainer', tone:'ok', badge:'Use video-director', meta:'16:9 / 9:16 · 30fps · Route via video-director + HyperFrames Registry' },
+  { img:'01_artemnovitcki-style.png', pkg:'SKILL/artemnovitcki-style', id:'10-style suite', g:'suite', tone:'ok', badge:'Official (10/10)', meta:'9:16 · 30fps · Use win_npx_run.py + SKILL_WRAPPERS §5' },
+];
+const SUBS = [
+  ['graph','Self-drawing line graph + count-up'],
+  ['minimalistic-graphics','B&W rising steps + hopping dot'],
+  ['dan-koe','B&W branching choice tree'],
+  ['map-route','3D white city + route & ETA card'],
+  ['breakdown','3D exploded object + leader lines'],
+  ['kurzgesagt','Glowing flat-vector space/planets'],
+  ['low-poly','PS1 low-poly 3D + dithering'],
+  ['minecraft','Blocky voxel build block-by-block'],
+  ['stick-figure','VO-synced stick-figure reel'],
+  ['zach-d-films','3D cartoon what-if (alias: zach-3d-films)'],
+];
+
+const closeModal = () => { document.getElementById('modal').classList.remove('open'); document.getElementById('modalSlot').textContent = ''; };
+const openModal = (src, alt = 'Preview') => {
+  const img = document.createElement('img');
+  img.src = src; img.alt = alt;
+  document.getElementById('modalSlot').replaceChildren(img);
+  document.getElementById('modal').classList.add('open');
+};
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+function render(g='all') {
+  const el = document.getElementById('grid');
+  el.innerHTML = PKGS.filter(p => g==='all' || p.g===g).map(p => `
+    <button type="button" class="card" onclick="openModal('${p.img}', '${p.pkg} preview')">
+      <img src="${p.img}" alt="${p.pkg} preview" loading="lazy" />
+      <div class="body">
+        <div class="row"><span class="name">${p.pkg}</span><span class="badge ${p.tone}">${p.badge}</span></div>
+        <div class="row"><span class="id">${p.id}</span><span class="meta">${p.meta}</span></div>
+      </div>
+    </button>`).join('');
+}
+render();
+document.getElementById('filters').addEventListener('click', (e) => {
+  if (!e.target.dataset.g) return;
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  render(e.target.dataset.g);
+});
+document.getElementById('subgrid').innerHTML = SUBS.map(([s,d]) => `
+  <button type="button" class="card subcard" onclick="openModal('artemnovitcki-style/${s}.png', '${s} sub-style preview')">
+    <img src="artemnovitcki-style/${s}.png" alt="${s} sub-style preview" loading="lazy" />
+    <div class="body"><span class="id">/${s}</span><span class="meta">${d}</span></div>
+  </button>`).join('');
+</script>
+</body>
+</html>

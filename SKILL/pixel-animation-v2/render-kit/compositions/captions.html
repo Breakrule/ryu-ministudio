@@ -1,0 +1,111 @@
+<!--
+  Universal 8-Bit Pixel Explainer — Optional Standalone Pixel Caption Skin (compositions/captions.html)
+
+  Reads `TIMELINE.captions` directly from `engine/timeline-data.js` (generated from `timeline.json`).
+  Mount ONLY when adding spoken narration (VO mode).
+-->
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .cap-stage {
+      position: absolute;
+      left: 110px;
+      right: 110px;
+      top: 310px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .cap-group {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      opacity: 0;
+    }
+    .cap-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      font-family: "Space Mono", monospace;
+      font-weight: 700;
+      font-size: 50px;
+      line-height: 1.18;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--color-ink, #ffffff);
+      text-shadow:
+        -3px -3px 0 #0b0d17,
+        3px -3px 0 #0b0d17,
+        -3px 3px 0 #0b0d17,
+        3px 3px 0 #0b0d17,
+        0 4px 0 #0b0d17;
+    }
+    .cap-word {
+      display: inline-block;
+      color: var(--color-ink, #ffffff);
+    }
+    .cap-word.is-gold {
+      color: var(--color-accent, #fdd13f);
+    }
+    .cap-word.is-positive {
+      color: #4ee870;
+    }
+    .cap-word.is-alert {
+      color: #ff4d5e;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-stage" class="cap-stage"></div>
+  </div>
+  <script type="module">
+    import { TIMELINE } from "../engine/timeline-data.js";
+
+    const DURATION = Number(TIMELINE.meta?.dur || 20);
+    const CAPTION_BEATS = Array.isArray(TIMELINE.captions) ? TIMELINE.captions : [];
+
+    const stage = document.getElementById("cap-stage");
+    CAPTION_BEATS.forEach((beat, bIdx) => {
+      const grp = document.createElement("div");
+      grp.className = "cap-group";
+      grp.id = "cap-group-" + bIdx;
+      const line = document.createElement("div");
+      line.className = "cap-line";
+      const words = Array.isArray(beat.words)
+        ? beat.words
+        : String(beat.text || "")
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((text) => ({ text, cls: "" }));
+      words.forEach((w, wIdx) => {
+        const span = document.createElement("span");
+        span.className = "cap-word" + (w.cls ? " " + w.cls : "");
+        span.id = "cap-word-" + bIdx + "-" + wIdx;
+        span.textContent = w.text;
+        line.appendChild(span);
+      });
+      grp.appendChild(line);
+      stage.appendChild(grp);
+    });
+
+    window.__timelines = window.__timelines || {};
+    const tl = window.gsap.timeline({ paused: true });
+    CAPTION_BEATS.forEach((beat, bIdx) => {
+      const grp = document.getElementById("cap-group-" + bIdx);
+      const a = Number(beat.from ?? beat.start ?? 0);
+      const b = Number(beat.to ?? beat.end ?? a + 1.5);
+      tl.set(grp, { opacity: 1 }, a);
+      tl.set(grp, { opacity: 0 }, b);
+    });
+    tl.to({}, { duration: DURATION }, 0);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

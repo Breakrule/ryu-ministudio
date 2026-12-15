@@ -1,0 +1,99 @@
+<!--
+  Derinkuyu Forensic Pixel Caption Skin (compositions/captions.html)
+  Renders crisp 16-bit pixel captions directly onto a transparent 360x640 PixelBuffer
+  so subtitles obey the exact 3px@1080p nearest-neighbor pixel grid with >= 12:1 contrast
+  in the lower-safe zone (y = 510..556 vpx = 1530..1668 px, clear of top HUD & bottom/right Shorts chrome).
+-->
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #cap-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <canvas id="cap-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import { PixelBuffer, VIRTUAL_W, VIRTUAL_H, hexToU32 } from "../engine/pixel-renderer.js";
+    import { drawRichPixelLine, measureRichPixelLine } from "../engine/pixel-font.js";
+    import { TIMELINE } from "../engine/timeline-data.js";
+
+    const canvas = document.getElementById("cap-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DURATION = Number(TIMELINE.meta?.dur || 55);
+    const CAPS = Array.isArray(TIMELINE.captions) ? TIMELINE.captions : [];
+
+    const BG_U = hexToU32("#0B0D17", 232);
+    const BORDER_U = hexToU32("#00A3C4", 255);
+    const CORNER_U = hexToU32("#00E5FF", 255);
+
+    function renderAt(t) {
+      fb.clearTransparent();
+      const active = CAPS.find((c) => t >= Number(c.from) && t < Number(c.to));
+      if (active) {
+        const lines = Array.isArray(active.lines) ? active.lines : [String(active.text || "")];
+        const scale = 2; // 14 vpx = 42 px cap height (58 px equiv) — razor-sharp on phone!
+        const lineH = 18;
+        let maxW = 0;
+        for (const l of lines) {
+          const m = measureRichPixelLine(l, scale, 1, false);
+          if (m.width > maxW) maxW = m.width;
+        }
+        const padX = 8;
+        const padY = 5;
+        const boxW = Math.min(316, maxW + padX * 2);
+        const boxH = lines.length * lineH + padY * 2 - 4;
+        const cx = 172; // slight left bias to clear right-side Shorts buttons
+        const bx = Math.max(16, Math.round(cx - boxW / 2));
+        const by = 526 - Math.round(boxH / 2);
+
+        // Crisp 16-bit forensic subtitle plate
+        fb.fillRect(bx, by, boxW, boxH, BG_U);
+        fb.strokeRect1px(bx, by, boxW, boxH, BORDER_U);
+        // Cyan tactical corner ticks
+        fb.fillRect(bx, by, 4, 1, CORNER_U);
+        fb.fillRect(bx, by, 1, 4, CORNER_U);
+        fb.fillRect(bx + boxW - 4, by, 4, 1, CORNER_U);
+        fb.fillRect(bx + boxW - 1, by, 1, 4, CORNER_U);
+        fb.fillRect(bx, by + boxH - 1, 4, 1, CORNER_U);
+        fb.fillRect(bx + boxW - 4, by + boxH - 1, 4, 1, CORNER_U);
+
+        lines.forEach((l, idx) => {
+          drawRichPixelLine(fb, l, bx + Math.round(boxW / 2), by + padY + idx * lineH, {
+            scale,
+            defaultColor: "#FFFFFF",
+            highlightColor: "#FFD000",
+            blueColor: "#00E5FF",
+            redColor: "#FF6E75",
+            greenColor: "#4EE870",
+            outlineColor: "#0B0D17",
+          });
+        });
+      }
+      fb.present(canvas);
+    }
+
+    const clock = { t: 0 };
+    window.__timelines = window.__timelines || {};
+    const tl = window.gsap.timeline({ paused: true });
+    tl.to(clock, {
+      t: DURATION,
+      duration: DURATION,
+      ease: "none",
+      onUpdate: () => renderAt(clock.t),
+    }, 0);
+    window.__timelines["captions"] = tl;
+    renderAt(0);
+  </script>
+</template>

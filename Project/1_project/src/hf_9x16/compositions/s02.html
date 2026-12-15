@@ -1,0 +1,124 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #CFE2E6;
+      font-family: var(--font-sans);
+    }
+    #s02-sea-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    
+    #s02-head {
+      position: absolute; left: 196px; right: 196px; top: 300px; text-align: center;
+    }
+    #s02-terms {
+      position: absolute; left: 196px; right: 196px; top: 825px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+        
+    #s02-title {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.08;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    .s02-entry {
+      padding-top: 22px;
+      border-top: 3px solid rgba(30, 40, 68, 0.28);
+      opacity: 0;
+    }
+    .s02-term {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.08;
+      margin-bottom: 10px;
+    }
+    .s02-entry.alt .s02-term { color: var(--indigo); }
+    .s02-region {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2B4250;
+      margin-bottom: 8px;
+    }
+    .s02-desc {
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1080" data-height="1920">
+
+    <svg id="s02-sea-bg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice" data-layout-ignore>
+      <rect width="1080" height="1920" fill="#CFE2E6"/>
+      <g id="s02-waves" stroke="#B7D2D9" stroke-width="5" fill="none">
+        <path d="M-40,340 Q180,316 400,340 T840,340 T1140,340"/>
+        <path d="M-40,780 Q210,756 460,780 T960,780 T1160,780"/>
+        <path d="M-40,1260 Q180,1236 400,1260 T840,1260 T1140,1260"/>
+        <path d="M-40,1640 Q210,1616 460,1640 T960,1640 T1160,1640"/>
+      </g>
+      <!-- Sculpted Full-Width Pulau Sumba centered around y=580 (All 4 Kabupaten clearly drawn!) -->
+      <g id="s02-island" transform="translate(80, 415) scale(1.12)">
+        <ellipse cx="410" cy="245" rx="375" ry="118" fill="#A9C7CE" opacity="0.52"/>
+        <!-- Sumba Timur -->
+        <path d="M445,130 L590,105 L710,170 L750,275 L665,330 L535,310 L445,235 Z" fill="#6F9D63"/>
+        <path d="M535,215 L710,170 L750,275 L665,330 L535,310 Z" fill="#598550"/>
+        <!-- Sumba Tengah -->
+        <path d="M330,120 L445,130 L445,235 L345,245 L305,190 Z" fill="#89B374"/>
+        <!-- Sumba Barat (Active Focus) -->
+        <path d="M210,130 L330,120 L305,190 L345,245 L235,250 L185,190 Z" fill="#C25134"/>
+        <!-- Sumba Barat Daya (Active Focus) -->
+        <path d="M95,145 L210,130 L185,190 L235,250 L130,240 L72,190 Z" fill="#9E3A22"/>
+        <g id="s02-pin-sw" transform="translate(150,183)">
+          <circle r="30" fill="#E3B04B" opacity="0.45"/>
+          <circle r="11" fill="#FFFBF4"/><circle r="6" fill="#1E2844"/>
+        </g>
+        <g id="s02-pin-w" transform="translate(262,181)">
+          <circle r="30" fill="#E3B04B" opacity="0.45"/>
+          <circle r="11" fill="#FFFBF4"/><circle r="6" fill="#1E2844"/>
+        </g>
+        <!-- Crisp high-contrast labels >= 28px visual equivalent -->
+        <text x="155" y="96" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" fill="#7D2915">Sumba Barat Daya</text>
+        <line x1="150" y1="108" x2="150" y2="160" stroke="#7D2915" stroke-width="3"/>
+        <text x="275" y="302" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" fill="#7D2915">Sumba Barat</text>
+        <line x1="268" y1="274" x2="262" y2="202" stroke="#7D2915" stroke-width="3"/>
+        <text x="415" y="96" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="24" fill="#1D442B">Sumba Tengah</text>
+        <line x1="395" y1="106" x2="385" y2="150" stroke="#1D442B" stroke-width="3"/>
+        <text x="615" y="242" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" fill="#FFFBF4">Sumba Timur</text>
+      </g>
+    </svg>
+        
+    <div id="s02-head" data-hold>
+      <h2 id="s02-title">Pulau Sumba, NTT</h2>
+    </div>
+    <div id="s02-terms">
+      <div id="s02-entry-1" class="s02-entry">
+        <div class="s02-term">Piti Rambang</div>
+        <div class="s02-region">Sumba Barat &amp; Sumba Barat Daya</div>
+        <div class="s02-desc">Harfiah: <strong>mengambil</strong> atau <strong>menarik paksa</strong>.</div>
+      </div>
+      <div id="s02-entry-2" class="s02-entry alt">
+        <div class="s02-term">Yappa Mawinne</div>
+        <div class="s02-region">Wilayah Anakalang</div>
+        <div class="s02-desc">Harfiah: <strong>menangkap perempuan</strong>.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s02-head", { y: 4 }, { y: -6, duration: 11.2, ease: "none" }, 0.4);
+    tl.fromTo("#s02-waves", { x: -20 }, { x: 24, duration: 11.6, ease: "none" }, 0.2);
+    tl.fromTo("#s02-pin-sw", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 1.2);
+    tl.fromTo("#s02-pin-w", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 1.8);
+    tl.fromTo("#s02-entry-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 3.8);
+    tl.fromTo("#s02-entry-2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 8.3);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

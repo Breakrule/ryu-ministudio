@@ -1,0 +1,148 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #hook-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-hook" data-width="1080" data-height="1920">
+    <canvas id="hook-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      clamp01,
+      easeInOutCubic,
+      easeOutCubic,
+      lerp,
+      seg,
+      springStep,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawHudScrim, drawSpeechBubble } from "../engine/ui-widgets.js";
+    import {
+      drawCircadianDial,
+      drawOpeningNightstandScene,
+    } from "../engine/alarm-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("hook-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const termT = getBeat("scene-hook.termIn");
+    const zoomT = getBeat("scene-hook.zoomIn");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      // Exact pivotY: 360; hold clean zoom: 1.0 until zoomT (eliminates 5.317s quantization pop!), then zoom smoothly into dial
+      const cam = new Camera2D({ x: 180, y: 360, pivotY: 360, zoom: 1.0 });
+      cam.evalTrack(tGlobal, [
+        { t: 0.0, x: 180, y: 360, zoom: 1.0 },
+        { t: zoomT, x: 180, y: 360, zoom: 1.0 },
+        { t: scene.end, x: 190, y: 294, zoom: 2.8, ease: easeInOutCubic },
+      ]);
+      cam.addBeatPunch(tGlobal, termT, 0.025, 14);
+
+      // 1. Frame 0 Alive -> eyes SNAP wide open at 0.45s and glance straight over at 06:59!
+      const awakeNow = tGlobal >= 0.45 ? 1.0 : 0.0;
+      const eyeLookX = lerp(0.0, 0.92, seg(tGlobal, 0.55, 0.35, easeOutCubic));
+      drawOpeningNightstandScene(fb, tGlobal, DUR, {
+        cam,
+        dawn: 0.16,
+        timeStr: "06:59",
+        awake: awakeNow,
+        lookX: eyeLookX,
+        happy: false,
+        switchOff: false,
+        ledMode: "red",
+      });
+
+      // 2. Relatable pixel speech bubble ("1 MIN EARLY?!") pops cleanly clear of left curtain (x = 136)
+      if (tGlobal >= 1.15 && tGlobal < termT + 0.1) {
+        const popIn = springStep(tGlobal - 1.15, 0, 1, { freq: 2.8, zeta: 0.72 });
+        const fadeOut = 1 - seg(tGlobal, termT - 0.35, 0.35, easeInOutCubic);
+        const pop = popIn * fadeOut;
+        if (pop > 0.05) {
+          drawSpeechBubble(fb, cam.tx(136), cam.ty(374), "1 MIN EARLY?!", {
+            scale: 1,
+            tall: true,
+            tailDir: "bottom-left",
+            popProgress: pop,
+          });
+        }
+      }
+
+      // 3. On `termIn` (3.6s), the golden 24-hour Circadian Dial blooms clearly off the window muntin
+      if (tGlobal >= termT - 0.05) {
+        const pop = springStep(tGlobal - termT, 0, 1, { freq: 2.5, zeta: 0.75 });
+        const dialR = Math.max(4, cam.tr(52 * clamp01(pop * 1.06)));
+        const dialX = cam.tx(190);
+        const dialY = cam.ty(lerp(372, 294, easeOutCubic(clamp01((tGlobal - termT) / 0.65))));
+
+        // Dashed golden tether rising cleanly ABOVE sleeper's cowlick (starts at k = 2)
+        const tetherAlpha = clamp01((tGlobal - termT) / 0.35) * (1 - seg(tGlobal, zoomT, 0.4, easeInOutCubic));
+        if (tetherAlpha > 0.1) {
+          const sx = cam.tx(106);
+          const sy = cam.ty(394);
+          for (let k = 2; k <= 6; k++) {
+            const f = k / 7;
+            const px = Math.round(lerp(sx, dialX, f));
+            const py = Math.round(lerp(sy, dialY + dialR * 0.5, f));
+            fb.fillCircle(px, py, 2, "#FDD13F", "#10090B");
+          }
+        }
+
+        const hour24 = 6.2 + ((tGlobal - termT) / 3.6) * 0.8;
+        drawCircadianDial(fb, dialX, dialY, dialR, hour24, { glow: true });
+
+        // Warm brass iris close at end of scene (6.85 -> 7.20s) bridging smoothly into scene-scn
+        const irisP = seg(tGlobal, scene.end - 0.35, 0.35, easeInOutCubic);
+        if (irisP > 0.02) {
+          const maxR = 420;
+          const holeR = Math.max(0, maxR * (1 - irisP));
+          const cx = 180;
+          const cy = 340;
+          const r2 = holeR * holeR;
+          const rim2 = (holeR + 4) * (holeR + 4);
+          for (let y = 184; y < fb.h; y++) {
+            const dy = y - cy;
+            const dy2 = dy * dy;
+            for (let x = 0; x < fb.w; x++) {
+              const dx = x - cx;
+              const d2 = dx * dx + dy2;
+              if (d2 > rim2) fb.setPixel(x, y, 0xff100e1f);
+              else if (d2 > r2) fb.setPixel(x, y, 0xff67b2db);
+            }
+          }
+        }
+      }
+
+      // 4. Seamless top atmospheric HUD canopy (y = 0..184, Bayer fade along bottom edge only)
+      drawHudScrim(fb, 0, 184, { color: pal.bgBottom, maxAlpha: 0.94, fadeRows: 18, fadeTop: false });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-hook" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-hook", renderAt);
+  </script>
+</template>

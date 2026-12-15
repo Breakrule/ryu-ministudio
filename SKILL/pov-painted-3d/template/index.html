@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POV Painted 3D — Demo Episode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #07090f;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: #0b0e17;
+      overflow: hidden;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    (function () {
+      function showBootError(msg) {
+        if (window.renderAt || document.getElementById("pov-boot-err")) return;
+        const stage = document.getElementById("stage");
+        if (!stage) return;
+        const box = document.createElement("div");
+        box.id = "pov-boot-err";
+        box.setAttribute("role", "alert");
+        box.style.cssText =
+          "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;" +
+          "padding:64px;text-align:center;color:#f2f5fc;background:#0b0e17;font:600 28px/1.45 system-ui,sans-serif;z-index:50;";
+        box.innerHTML =
+          "<strong style='font-size:38px;color:#ffd84d;margin-bottom:16px;'>Scene Failed to Initialize</strong>" +
+          "<span>" + msg + "</span>" +
+          "<span style='margin-top:18px;font-size:22px;color:#9aa8c4;'>Verify internet access for Three.js CDN or map &quot;three&quot; to local ./vendor/three/ in index.html.</span>";
+        stage.appendChild(box);
+      }
+      window.addEventListener("error", function (ev) {
+        if (!window.renderAt) showBootError(ev.message || "Unable to load episode module.");
+      });
+      setTimeout(function () {
+        if (!window.renderAt) showBootError("Three.js ESM module timed out while loading.");
+      }, 9000);
+    })();
+  </script>
+  <script type="module" src="./episode.js"></script>
+</body>
+</html>

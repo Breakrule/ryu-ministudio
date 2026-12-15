@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scene 2 — Hidden Door Switch Cutaway</title>
+    <script src="../engine/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body, #root {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0f163b;
+      }
+      canvas {
+        display: block;
+        width: 1080px;
+        height: 1920px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root-switch"
+      data-composition-id="scene-switch"
+      data-start="10"
+      data-duration="8.125"
+      data-width="1080"
+      data-height="1920"
+    >
+      <canvas id="stage-switch" width="1080" height="1920" data-layout-allow-overflow></canvas>
+    </div>
+
+    <script type="module">
+      import {
+        PixelBuffer,
+        VIRTUAL_W,
+        VIRTUAL_H,
+        easeInOutCubic,
+        easeOutCubic,
+        lerp,
+        seg,
+      } from "../engine/pixel-renderer.js";
+      import { drawHudScrim } from "../engine/ui-widgets.js";
+      import {
+        TIMELINE,
+        drawActiveHeadline,
+        getBeat,
+        getPalette,
+        mountScene,
+      } from "../engine/timeline.js";
+      import {
+        drawImpactBurst,
+        drawSwitchCutawayFrame,
+      } from "../engine/fridge-stage.js";
+
+      const canvas = document.getElementById("stage-switch");
+      const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+
+      const bReveal = getBeat("scene-switch.reveal");
+      const bPressStart = getBeat("scene-switch.pressStart");
+      const bSnapOff = getBeat("scene-switch.snapOff");
+      const dur = TIMELINE.meta.dur;
+
+      function renderScene(tLocal, tGlobal) {
+        const pal = getPalette();
+
+        // Active, zero-dead-air plunger demonstration:
+        // 10.00 -> 10.70s: door nudges inward slightly (0.0 -> 0.08)
+        // 10.70 -> 12.10s: playful HALF-PRESS demo (0.08 -> 0.56): spring compresses while contacts stay CLOSED & bulb stays ON!
+        // 12.10 -> 13.40s: spring rebounds cleanly back out (0.56 -> 0.04)
+        // 13.40 -> 14.375s: door glides smoothly back up to start decisive push (0.04 -> 0.16)
+        // 14.375 -> 16.25s: decisive continuous compression (0.16 -> 0.945)
+        // 16.25 -> 18.125s: snaps past 95% threshold -> brass contacts break -> bulb clicks OFF!
+        let pressFrac = 0.0;
+        let postBreakZoom = 0.0;
+        if (tGlobal < 10.70) {
+          pressFrac = lerp(0.0, 0.08, seg(tGlobal, bReveal, 0.70, easeOutCubic));
+        } else if (tGlobal < 12.10) {
+          pressFrac = lerp(0.08, 0.56, seg(tGlobal, 10.70, 1.40, easeInOutCubic));
+        } else if (tGlobal < 13.40) {
+          pressFrac = lerp(0.56, 0.04, seg(tGlobal, 12.10, 1.30, easeInOutCubic));
+        } else if (tGlobal < bPressStart) {
+          pressFrac = lerp(0.04, 0.16, seg(tGlobal, 13.40, bPressStart - 13.40, easeInOutCubic));
+        } else if (tGlobal < bSnapOff) {
+          pressFrac = lerp(0.16, 0.945, seg(tGlobal, bPressStart, bSnapOff - bPressStart, easeInOutCubic));
+        } else {
+          const dt = tGlobal - bSnapOff;
+          const pSettle = seg(tGlobal, bSnapOff, 0.22, easeOutCubic);
+          pressFrac = lerp(0.955, 1.0, pSettle) + Math.sin(dt * 12) * 0.014 * Math.exp(-dt * 1.1);
+          postBreakZoom = seg(tGlobal, bSnapOff, 1.6, easeInOutCubic);
+        }
+
+        // 1. Uncluttered macro cutaway of spring-loaded switch + live bulb circuit (safe-zone cleared!)
+        drawSwitchCutawayFrame(fb, tGlobal, dur, pal, { pressFrac, showLabels: true, postBreakZoom });
+
+        // 2. Crisp electric spark starburst right on the 95% contact break!
+        drawImpactBurst(fb, 174, 384, tGlobal, bSnapOff, 0.042, "#9EEBFF");
+
+        // 3. Feathered top HUD scrim + active pixel headline
+        drawHudScrim(fb, 64, 178, { color: "#0B102B", maxAlpha: 0.86, fadeRows: 24 });
+        const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-switch" });
+
+        fb.present(canvas);
+        return texts;
+      }
+
+      mountScene("scene-switch", renderScene);
+    </script>
+  </body>
+</html>

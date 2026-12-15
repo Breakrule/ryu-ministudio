@@ -1,0 +1,160 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #hook-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-hook" data-width="1080" data-height="1920">
+    <img id="compass-emblem" src="../assets/sprites/derinkuyu-compass.svg" alt="" style="display: none" />
+    <canvas id="hook-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      clamp01,
+      easeInOutCubic,
+      lerp,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawHudScrim } from "../engine/ui-widgets.js";
+    import { PARTICLE_PRESETS, drawSpeedLines, emitParticles, glitchRGB } from "../engine/fx.js";
+    import { applySignatureLook } from "../engine/starter-stage.js";
+    import {
+      DERINKUYU,
+      drawDepthGauge,
+      drawDerinkuyuTower,
+      drawForensicFrame,
+      drawHazardOverlay,
+    } from "../engine/derinkuyu-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("hook-canvas");
+    const emblemImg = document.getElementById("compass-emblem");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+
+    const plungeT = getBeat("scene-hook.plungeStart");
+    const deepT = getBeat("scene-hook.deepReveal");
+    const co2T = getBeat("scene-hook.co2Trigger");
+    const critT = getBeat("scene-hook.co2Critical");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      // Vertical plunge camera: holds exact Frame 0 surface village until plungeStart,
+      // plunges smoothly down all 18 levels to -85m (-280 FT), holds deep for CO2 alarm.
+      const plungeP = seg(tGlobal, plungeT, deepT - plungeT, easeInOutCubic);
+      const settleP = seg(tGlobal, deepT, 1.8, easeInOutCubic);
+      let scrollY = lerp(0, 410, plungeP) + lerp(0, 75, settleP);
+
+      // Subtle damped micro-recoil when CO2 hazard alarm triggers at 6.25s (zero flash spike)
+      const shakeTau = tGlobal - co2T;
+      let shakeY = 0;
+      if (shakeTau >= 0 && shakeTau < 0.35) {
+        shakeY = Math.sin(shakeTau * 42) * Math.exp(-12 * shakeTau) * 1.2;
+      }
+
+      const co2Level = seg(tGlobal, co2T, 1.4, easeInOutCubic);
+      const dimChambers = co2Level * 0.65;
+
+      // 1. Isometric 18-level Derinkuyu cutaway tower
+      drawDerinkuyuTower(fb, scrollY + shakeY, tGlobal, DUR, {
+        co2Level,
+        dimChambers,
+        siegeActive: false,
+        showShaftFlow: co2Level < 0.6,
+      });
+
+      // 2. Plunge speedlines & falling stone dust particles (shot h2-plunge-slice)
+      if (tGlobal >= plungeT && tGlobal < deepT + 0.35) {
+        drawSpeedLines(fb, tGlobal, {
+          cx: 180,
+          cy: 340,
+          count: 16,
+          inner: 110,
+          outer: 340,
+          color: DERINKUYU.hudSky,
+        });
+        emitParticles(fb, tGlobal, plungeT, {
+          ...PARTICLE_PRESETS.dust,
+          x: 180,
+          y: 260,
+          count: 18,
+          colors: [DERINKUYU.tuffLight, DERINKUYU.tuffHi, DERINKUYU.torchAmber],
+        });
+      }
+
+      // 3. Depth lock sparks at -85m (shot h3-levels-lock)
+      if (tGlobal >= deepT && tGlobal < deepT + 1.2) {
+        emitParticles(fb, tGlobal, deepT, {
+          ...PARTICLE_PRESETS.sparks,
+          x: 84,
+          y: 430,
+          colors: [DERINKUYU.hudCyan, DERINKUYU.torchGold, "#FFFFFF"],
+        });
+      }
+
+      // 4. Retro forensic corner frame + depth telemetry gauge
+      drawForensicFrame(fb, { alert: co2Level > 0.25 });
+
+      const depthMeters = lerp(0, 85, clamp01(plungeP * 0.88 + settleP * 0.12));
+      if (tGlobal >= plungeT - 0.15 && tGlobal < co2T + 0.25) {
+        drawDepthGauge(fb, depthMeters, { x: 18, topY: 204, height: 242 });
+      }
+
+      // 5. Top-right forensic telemetry banner (identical at Frame 0 and Frame DUR for loop seam!)
+      if (tGlobal < co2T) {
+        fb.fillRect(204, 192, 138, 22, DERINKUYU.uiBg);
+        fb.strokeRect1px(204, 192, 138, 22, DERINKUYU.hudMid);
+        fb.blitExternalImage(emblemImg, 207, 195, 16, 16);
+        drawPixelText(fb, "18 LVL | 20,000", 227, 199, {
+          scale: 1,
+          tall: true,
+          align: "left",
+          color: DERINKUYU.hudIce,
+          outlineColor: DERINKUYU.uiBg,
+        });
+      }
+
+      // 6. CO2 Hazard Clock + O2 depletion bar + SCHEMATIC SIM badge (shots h4/h5)
+      if (tGlobal >= co2T) {
+        drawHazardOverlay(fb, tGlobal, co2T);
+      }
+
+      // Brief retro RGB glitch burst on shot h5-o2-drain
+      if (tGlobal >= critT && tGlobal < critT + 0.16) {
+        glitchRGB(fb, 2, tGlobal);
+      }
+
+      // Signature hardware CRT pass on world BEFORE crisp HUD scrim + headline
+      applySignatureLook(fb);
+
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.92, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-hook" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-hook", renderAt, { preloadImgIds: ["compass-emblem"] });
+  </script>
+</template>

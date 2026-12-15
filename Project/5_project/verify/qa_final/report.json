@@ -1,0 +1,238 @@
+{
+  "file": "d:\\animation\\Mini Studio\\Project\\5_project\\catching_fridge_light.mp4",
+  "info": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 60.0,
+    "dur": 30.0,
+    "vfr": false,
+    "avg_fps": 60.0,
+    "audio": true
+  },
+  "picture": {
+    "frame0": {
+      "mean": 88.9,
+      "contrast": 78.3
+    },
+    "flashes": [],
+    "pops": [
+      2.383,
+      3.75,
+      4.7,
+      5.083,
+      5.417,
+      10.0,
+      14.383,
+      27.15
+    ],
+    "cuts": [
+      6.917,
+      7.5,
+      7.517,
+      8.6,
+      16.25,
+      18.133,
+      18.217,
+      18.233,
+      18.25,
+      18.267,
+      18.283,
+      20.0,
+      20.017,
+      20.033,
+      20.05,
+      21.25,
+      21.883,
+      22.55,
+      23.15,
+      23.75,
+      24.95,
+      25.95
+    ],
+    "frozen": [],
+    "flat": [],
+    "median_step": 0.185,
+    "loop": {
+      "seam": 0.373,
+      "seam_vs_median": 2.01,
+      "duplicate": false,
+      "speed_ratio": 0.58
+    }
+  },
+  "cuts_vs_plan": null,
+  "audio": {
+    "lufs": -14.4,
+    "true_peak": -1.3,
+    "loudest_at": 20.05,
+    "loudest_db": -5.3,
+    "p90_db": -9.0,
+    "silence_threshold_db": -30.0,
+    "silences": [
+      {
+        "from": 19.35,
+        "to": 19.95
+      }
+    ],
+    "silence_before_peak": true,
+    "planned_silences": [
+      {
+        "from": 19.35,
+        "to": 19.95,
+        "max_db": -101.9,
+        "depth_db": 92.9,
+        "ok": true
+      }
+    ]
+  },
+  "texts": [
+    {
+      "text": "EVERY KID TRIED TO CATCH THIS",
+      "role": "hook",
+      "from": 0.0,
+      "box": [
+        135.0,
+        264.0,
+        810.0,
+        165.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 18.7,
+      "lines": 2,
+      "clipped": false,
+      "at": 0.1,
+      "off_frame": false
+    },
+    {
+      "text": "CLOSING THE DOOR TO CATCH THE FRIDGE LIGHT",
+      "role": "term",
+      "from": 3.75,
+      "box": [
+        141.0,
+        300.0,
+        798.0,
+        117.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 18.5,
+      "lines": 2,
+      "clipped": false,
+      "at": 3.85,
+      "off_frame": false
+    },
+    {
+      "text": "THE TRICK? A HIDDEN DOOR SWITCH INSIDE!",
+      "role": "term",
+      "from": 10.0,
+      "box": [
+        195.0,
+        300.0,
+        690.0,
+        117.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 18.4,
+      "lines": 2,
+      "clipped": false,
+      "at": 10.1,
+      "off_frame": false
+    },
+    {
+      "text": "PRESS THE SECRET BUTTON WIDE OPEN: CAUGHT IT!",
+      "role": "term",
+      "from": 20.0,
+      "box": [
+        123.0,
+        300.0,
+        834.0,
+        117.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 12.9,
+      "lines": 2,
+      "clipped": false,
+      "at": 20.1,
+      "off_frame": false
+    }
+  ],
+  "sheets": {
+    "beats": "d:\\animation\\Mini Studio\\Project\\5_project\\verify\\qa_final\\beats_sheet.jpg",
+    "phone": "d:\\animation\\Mini Studio\\Project\\5_project\\verify\\qa_final\\phone_sheet.jpg",
+    "hook": "d:\\animation\\Mini Studio\\Project\\5_project\\verify\\qa_final\\hook_sheet.jpg"
+  },
+  "checks": [
+    {
+      "level": "PASS",
+      "check": "render vs plan",
+      "detail": "1080x1920, 60 fps, 30 s"
+    },
+    {
+      "level": "PASS",
+      "check": "frame 0",
+      "detail": "mean 88.9, contrast 78.3; still confirm it's a finished composition"
+    },
+    {
+      "level": "PASS",
+      "check": "hook text",
+      "detail": "'EVERY KID TRIED TO CATCH THIS' at 0.1 s: ~87.5 px font, largest of 2 lines (>= 84), contrast 18.7:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'CLOSING THE DOOR TO CATCH THE FRIDGE LIG' at 3.85 s: ~58.3 px font, largest of 2 lines (>= 48), contrast 18.5:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'THE TRICK? A HIDDEN DOOR SWITCH INSIDE!' at 10.1 s: ~58.3 px font, largest of 2 lines (>= 48), contrast 18.4:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'PRESS THE SECRET BUTTON WIDE OPEN: CAUGH' at 20.1 s: ~58.3 px font, largest of 2 lines (>= 48), contrast 12.9:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "single-frame flashes",
+      "detail": "none"
+    },
+    {
+      "level": "WARN",
+      "check": "pops",
+      "detail": "small spikes at [2.383, 3.75, 4.7, 5.083, 5.417, 10.0, 14.383, 27.15]: intended hits, or glitches/stray transitions?"
+    },
+    {
+      "level": "INFO",
+      "check": "detected cuts",
+      "detail": "[6.917, 7.5, 7.517, 8.6, 16.25, 18.133, 18.217, 18.233, 18.25, 18.267, 18.283, 20.0, 20.017, 20.033, 20.05, 21.25, 21.883, 22.55, 23.15, 23.75, 24.95, 25.95]"
+    },
+    {
+      "level": "PASS",
+      "check": "loop seam",
+      "detail": "seam 0.373/255 = 2.01x median step (<=2, or <0.5/255), speed in/out ratio 0.58 (0.5-2)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudness",
+      "detail": "-14.4 LUFS (target -14.0 +/-1), true peak -1.3 dBTP (<= -1.0)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudest moment",
+      "detail": "loudest 100 ms at 20.05 s (-5.3 dBFS); hero moment at 20.0 s (offset +0.05 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "silence before peak",
+      "detail": "silences >= 0.4 s below -30.0 dBFS: [{'from': 19.35, 'to': 19.95}]"
+    },
+    {
+      "level": "PASS",
+      "check": "planned silence",
+      "detail": "19.35-19.95 s peaks at -101.9 dBFS, 92.9 dB under p90 (needs < -30.0 dBFS)"
+    }
+  ]
+}

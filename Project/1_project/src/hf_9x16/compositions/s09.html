@@ -1,0 +1,228 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      /* Deeper coral-apricot sunrise so pale sun radiates with true depth (F19) */
+      background: linear-gradient(180deg, #D57D53 0%, #EEAE78 44%, #FBE0BC 100%);
+      font-family: var(--font-sans);
+    }
+    #s09-bg { position: absolute; left: 0; bottom: 0; width: 100%; height: 760px; }
+    #s09-tenun-top { position: absolute; left: 0; top: 252px; width: 100%; height: 24px; }
+
+    #s09-beat1 {
+      position: absolute;
+      left: 196px;
+      right: 196px;
+      top: 385px;
+      text-align: center;
+    }
+    #s09-q1 {
+      font-family: var(--font-display);
+      font-size: 60px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.08;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    #s09-verdict {
+      display: inline-block;
+      margin-top: 28px;
+      background: var(--indigo);
+      color: #FCE29C;
+      font-family: var(--font-sans);
+      font-size: 30px;
+      font-weight: 800;
+      padding: 18px 34px;
+      border-radius: 12px;
+      opacity: 0;
+    }
+
+    #s09-beat2 {
+      position: absolute;
+      left: 196px;
+      right: 196px;
+      top: 315px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      opacity: 0;
+    }
+    #s09-b2-title {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+    #s09-pillars {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .s09-col {
+      flex: 1;
+      padding-top: 16px;
+      border-top: 3px solid rgba(24, 30, 48, 0.3);
+      text-align: center;
+      opacity: 0;
+    }
+    .s09-c-title {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .s09-c-desc {
+      font-size: 28px;
+      font-weight: 500;
+      color: #362219;
+      line-height: 1.34;
+    }
+
+    /* Sky-Integrated Editorial Outro (ZERO heavy yellow-bordered modal box! F19) */
+    #s09-outro {
+      position: absolute;
+      left: 196px;
+      right: 196px;
+      top: 390px;
+      background: rgba(24, 30, 48, 0.84);
+      border-radius: 22px;
+      padding: 42px 34px;
+      text-align: center;
+      box-shadow: 0 26px 60px rgba(20, 18, 36, 0.28);
+      opacity: 0;
+    }
+    #s09-outro-q {
+      font-family: var(--font-display);
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1.18;
+      color: #FFFBF4;
+      text-wrap: balance;
+    }
+    #s09-outro-rule {
+      margin: 26px auto;
+      width: 96px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--gold);
+    }
+    #s09-outro-cta {
+      font-size: 28px;
+      font-weight: 600;
+      color: #F6D88C;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="s09" data-width="1080" data-height="1920">
+    <div id="s09-tenun-top" data-layout-ignore>
+<svg viewBox="0 0 1080 24" width="1080" height="24" style="width:100%;height:24px;display:block;" data-layout-ignore>
+  <defs>
+    <pattern id="s09-pat" width="72" height="24" patternUnits="userSpaceOnUse">
+      <rect width="72" height="24" fill="#1E2844"/>
+      <rect y="2" width="72" height="2" fill="#E3B04B"/>
+      <rect y="20" width="72" height="2" fill="#E3B04B"/>
+      <polygon points="18,12 28,5 38,12 28,19" fill="#B84B32"/>
+      <polygon points="54,12 60,7 66,12 60,17" fill="#F6E6CF"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="24" fill="url(#s09-pat)"/>
+</svg>
+</div>
+
+    <svg id="s09-bg" viewBox="0 0 1080 760" preserveAspectRatio="xMidYMax slice" data-layout-allow-overflow>
+      <g id="s09-sunbeams" opacity="0.24">
+        <polygon points="540,420 120,0 320,0" fill="#FFF4D6"/>
+        <polygon points="540,420 440,0 640,0" fill="#FFF4D6"/>
+        <polygon points="540,420 760,0 960,0" fill="#FFF4D6"/>
+      </g>
+      <circle id="s09-sunrise" cx="540" cy="435" r="185" fill="#FFF7DF" opacity="0.95"/>
+      <circle cx="540" cy="435" r="245" fill="#FDE0B2" opacity="0.28"/>
+      <path d="M-40,560 Q260,445 540,510 T1120,485 L1120,760 L-40,760 Z" fill="#6AA161"/>
+      <path d="M-40,635 Q320,555 660,610 T1120,585 L1120,760 L-40,760 Z" fill="#366643"/>
+      <path d="M-40,700 Q360,665 780,702 T1120,685 L1120,760 L-40,760 Z" fill="#234830"/>
+      <g transform="translate(225,385) scale(0.84)">
+        <rect x="-48" y="130" width="96" height="52" fill="#7D4C33"/>
+        <polygon points="0,-10 -40,80 -98,134 98,134 40,80" fill="#BA794C"/>
+        <polygon points="0,-10 40,80 98,134 0,134" fill="#8F5432"/>
+      </g>
+      <!-- Graceful Faceted Sumba Woman facing sunrise (Safe x=700, arms/neck/profile/tenun drape! F7 & F10 FIXED!) -->
+      <g id="s09-woman" transform="translate(700,398)">
+        <ellipse cx="0" cy="272" rx="58" ry="11" fill="#1B3925" opacity="0.48"/>
+        <!-- Flowing Tenun Lau Sarong -->
+        <path d="M-28,118 L30,118 L48,268 L-44,268 Z" fill="#1E2844"/>
+        <path d="M2,118 L30,118 L48,268 L8,268 Z" fill="#151D34"/>
+        <rect x="-39" y="206" width="80" height="16" fill="#E3B04B"/>
+        <rect x="-42" y="234" width="86" height="12" fill="#B84B32"/>
+        <!-- Draped Kebaya & Woven Shoulder Sash + Graceful Arm -->
+        <path d="M-36,56 Q0,44 36,56 L30,122 L-28,122 Z" fill="#B84B32"/>
+        <path d="M-32,56 L12,122 L28,122 L-14,54 Z" fill="#E3B04B" opacity="0.88"/>
+        <path d="M-36,60 L-46,116 L-28,124 L-20,78 Z" fill="#C4825E"/>
+        <path d="M36,60 L44,114 L26,120 L20,78 Z" fill="#A66748"/>
+        <!-- Neck & Three-Quarter Profile Head facing sunrise (left) -->
+        <rect x="-10" y="28" width="20" height="28" fill="#B97855"/>
+        <path d="M-22,-8 C-22,-30 -4,-40 14,-34 C28,-28 32,-10 26,10 C20,26 4,34 -12,28 C-24,22 -26,8 -22,-8 Z" fill="#C98762"/>
+        <path d="M4,-34 C22,-30 32,-10 26,10 C20,26 8,32 -2,32 C10,22 14,4 10,-22 Z" fill="#AE6D4C"/>
+        <!-- Hair + Traditional Sumba Bun (Konde) + Gold Haikara Comb -->
+        <path d="M-18,-26 C-6,-42 22,-42 30,-18 C34,-4 30,12 18,16 C18,2 10,-14 -16,-14 Z" fill="#1D1A24"/>
+        <circle cx="30" cy="-16" r="16" fill="#1D1A24"/>
+        <path d="M18,-36 Q32,-44 40,-30" stroke="#E3B04B" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+        
+    <div id="s09-beat1">
+      <h2 id="s09-q1">Masih Relevan di Zaman Sekarang?</h2>
+      <div id="s09-verdict">Tidak ada tempat untuk pemaksaan.</div>
+    </div>
+
+    <div id="s09-beat2">
+      <h2 id="s09-b2-title">Budaya Kuat Tumbuh Bersama Kemanusiaan</h2>
+      <div id="s09-pillars">
+        <div id="s09-c1" class="s09-col">
+          <div class="s09-c-title">Merawat Tenun</div>
+          <div class="s09-c-desc">Jati diri agung tanah Sumba.</div>
+        </div>
+        <div id="s09-c2" class="s09-col">
+          <div class="s09-c-title">Musyawarah</div>
+          <div class="s09-c-desc">Dialog terbuka dan restu tulus.</div>
+        </div>
+        <div id="s09-c3" class="s09-col">
+          <div class="s09-c-title">Kemerdekaan</div>
+          <div class="s09-c-desc">Perempuan penentu masa depannya.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s09-outro" data-hold>
+      <div id="s09-outro-q">“Bagaimana cara terbaik menjaga tradisi sekaligus melindungi hak asasi manusia?”</div>
+      <div id="s09-outro-rule"></div>
+      <div id="s09-outro-cta">Bagikan pandanganmu di kolom komentar</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s09-sunrise", { y: 75, scale: 0.88 }, { y: -35, scale: 1.1, duration: 26.8, ease: "power1.out" }, 0);
+    tl.fromTo("#s09-sunbeams", { opacity: 0.14 }, { opacity: 0.34, duration: 26.8, ease: "power1.inOut" }, 0);
+    tl.fromTo("#s09-woman", { y: 430, opacity: 0 }, { y: 398, opacity: 1, duration: 1.1, ease: "power3.out" }, 7.4);
+    tl.fromTo("#s09-q1", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.3);
+    tl.fromTo("#s09-verdict", { opacity: 0, y: 16, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.3)" }, 3.5);
+    tl.to("#s09-beat1", { opacity: 0, y: -18, duration: 0.45, ease: "power2.in" }, 7.2);
+    tl.fromTo("#s09-beat2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 7.6);
+    tl.fromTo("#s09-c1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 11.1);
+    tl.fromTo("#s09-c2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 12.9);
+    tl.fromTo("#s09-c3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 15.1);
+    tl.to("#s09-beat2", { opacity: 0, y: -16, duration: 0.45, ease: "power2.in" }, 19.2);
+    tl.fromTo("#s09-outro", { opacity: 0, y: 22, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "expo.out" }, 19.6);
+    tl.fromTo("#s09-outro-cta", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 22.0);
+    tl.to("#s09-outro", { y: -6, duration: 4.5, ease: "power1.inOut" }, 22.5);
+    window.__timelines["s09"] = tl;
+  </script>
+</template>

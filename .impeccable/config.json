@@ -1,0 +1,33 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "Tools/vendor/fonts/fonts.css"
+        ],
+        "createdAt": "2026-12-14T16:28:20.584Z",
+        "reason": "Offline vendor font manifest required by read-only SKILL/psych-parable and SKILL/robmotion templates"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "Tools/vendor/fonts/fonts.css"
+        ],
+        "createdAt": "2026-12-14T16:28:20.671Z",
+        "reason": "Offline vendor font manifest required by read-only SKILL/bedah-klasik and SKILL/artemnovitcki-style templates"
+      }
+    ]
+  }
+}

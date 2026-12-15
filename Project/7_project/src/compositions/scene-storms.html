@@ -1,0 +1,288 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #storms-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-storms" data-width="1080" data-height="1920">
+    <canvas id="storms-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      clamp01,
+      easeInOutCubic,
+      easeOutCubic,
+      lerp,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawHudScrim } from "../engine/ui-widgets.js";
+    import {
+      ORBIT_CY,
+      drawEarthBadge,
+      drawPixelChevron,
+      drawPixelEarth,
+      drawShorelineStage,
+      drawSpaceBackdrop,
+      drawSpeedometerHud,
+      integratedPulse,
+    } from "../engine/earth-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("storms-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const shoreFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const boost4xT = getBeat("scene-storms.boost4x");
+    const stormPulseT = getBeat("scene-storms.stormPulse");
+    const boost8xT = getBeat("scene-storms.boost8x");
+    const scaleDropT = getBeat("scene-storms.scaleDrop");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      // Pivot locked strictly to ORBIT_CY (314); enters seamlessly at 104x86 matching scene-baseline zoom (zero drop/bounce!)
+      const cam = new Camera2D({ x: 180, y: ORBIT_CY, pivotY: ORBIT_CY, zoom: 1.0 });
+      cam.addImpactShake(tGlobal, boost4xT, 0.24, 3.0, 14);
+      cam.addBeatPunch(tGlobal, boost4xT, 0.032, 12);
+      cam.addImpactShake(tGlobal, boost8xT, 0.26, 3.6, 14);
+      cam.addBeatPunch(tGlobal, boost8xT, 0.04, 12);
+
+      const is8x = tGlobal >= boost8xT;
+      const stretchP = is8x ? easeOutCubic(clamp01((tGlobal - boost8xT) / 1.35)) : 0;
+
+      // Continuous prograde spin phase carried seamlessly from scene-baseline!
+      const spinAt10 = (5.0 / DUR) * Math.PI * 2 * 12.0 + 5.0 * 3.77;
+      const spinPhase = is8x
+        ? spinAt10 + 5.0 * 5.6 + (tGlobal - boost8xT) * 8.4
+        : spinAt10 + (tGlobal - boost4xT) * 5.6;
+
+      // Persistent storm escalation at 12.50s (0.12 -> 0.62 -> 0.94) so 4X never plateaus across 10.5->15.0s!
+      const storm2P = easeOutCubic(clamp01((tGlobal - stormPulseT) / 0.45));
+      const stormLvl = is8x
+        ? 0.88
+        : lerp(0.12, 0.62, easeOutCubic(clamp01((tGlobal - boost4xT) / 0.5))) + storm2P * 0.32;
+
+      drawSpaceBackdrop(fb, tGlobal, DUR, {
+        alertTint: is8x ? 0.36 : 0.12 + storm2P * 0.12,
+        speedStreaks: is8x ? 0.65 : 0.42 + storm2P * 0.28,
+      });
+
+      const ex = cam.tx(180);
+      const ey = cam.ty(ORBIT_CY);
+      // Holds 4X storm close-up BIG (106x92), then flattens to realistic oblate 102x62 at 8X (reserving 106x48 extreme for 17X!)
+      const enter4xP = easeOutCubic(clamp01((tGlobal - boost4xT) / 0.45));
+      const baseRx = is8x ? lerp(106, 102, stretchP) : lerp(104, 106, enter4xP);
+      const baseRy = is8x ? lerp(92, 62, stretchP) : lerp(91, 92, enter4xP);
+      const erx = Math.round(cam.tr(baseRx));
+      const ery = Math.round(cam.tr(baseRy));
+
+      drawPixelEarth(fb, ex, ey, erx, ery, {
+        spinPhase,
+        oceanBulge: 0.96,
+        stormLevel: stormLvl,
+        strainLevel: is8x ? 0.2 : 0,
+      });
+
+      if (!is8x) {
+        // Varied 10.0s boost accent: horizontal cyan Coriolis shear flash streaks (distinct from 5s ring!)
+        const shearP = seg(tGlobal, boost4xT, 0.34, easeOutCubic);
+        if (shearP > 0.01 && shearP < 0.99) {
+          for (let s = -2; s <= 2; s++) {
+            const sy = ey + s * 28;
+            const sw = Math.round(lerp(24, 170, shearP));
+            const sx = Math.round(ex - sw / 2 + (s % 2 === 0 ? 1 : -1) * shearP * 40);
+            fb.fillRect(sx, sy, sw, 2, s === 0 ? "#FFFFFF" : "#BDF7FF");
+          }
+        }
+
+        // 10.0 -> 15.0s: 4X CORIOLIS EFFECT — primary 3 belts locked at y=ey±26 (ZERO vertical jump!);
+        // outer belts b=±2 grow smoothly in via storm2P across 12.50->12.95s (ZERO 1-frame snap!)
+        const gustPulse = tGlobal >= stormPulseT && tGlobal < stormPulseT + 0.45
+          ? Math.pow(1 - clamp01((tGlobal - stormPulseT) / 0.45), 1.8)
+          : 0;
+        const jetDisp = tLocal * 84 + integratedPulse(tGlobal, stormPulseT, 0.45, 38);
+        for (const b of [-2, -1, 0, 1, 2]) {
+          const isOuter = Math.abs(b) === 2;
+          if (isOuter && storm2P < 0.12) continue;
+          const by = ey + b * 24;
+          const dir = Math.abs(b) % 2 === 0 ? 1 : -1;
+          const xOff = Math.round((((jetDisp * dir + b * 42) % 148) + 148) % 148) - 74;
+          const sx = ex + xOff;
+          const scaleF = isOuter ? storm2P : 1;
+          drawPixelChevron(fb, sx + (dir > 0 ? 14 : -14), by, dir > 0 ? "right" : "left", {
+            stemLen: Math.max(4, Math.round((16 + storm2P * 4 + gustPulse * 5) * scaleF)),
+            headSize: isOuter ? Math.max(3, Math.round(5 * scaleF)) : (gustPulse > 0.25 ? 6 : 5),
+            color: gustPulse > 0.25 ? "#FFFFFF" : isOuter ? "#BDF7FF" : "#FDD13F",
+            hiColor: "#FFFFFF",
+          });
+        }
+
+        drawEarthBadge(fb, 180, 194, "SCHEMATIC", { align: "center", color: "#A3DCFF", borderHex: "#2591A3" });
+        drawSpeedometerHud(fb, tGlobal, {
+          multStr: "4X",
+          speedStr: "6,680 KM/H",
+          dayStr: "6 HR",
+          tierColor: "#FDD13F",
+        });
+      } else {
+        // Varied 15.0s boost accent: outward equatorial bracket pulse emphasizing oblate flattening!
+        const brkP = seg(tGlobal, boost8xT, 0.38, easeOutCubic);
+        if (brkP > 0.01 && brkP < 0.99) {
+          const span = Math.round(erx + 8 + brkP * 44);
+          fb.fillRect(ex - span, ey - 24, 3, 48, "#FDD13F");
+          fb.fillRect(ex + span - 3, ey - 24, 3, 48, "#FDD13F");
+        }
+
+        // Bigger phone-readable outward centrifugal chevrons cleanly OUTSIDE Earth's left & right rims (<= 292 safe!)
+        const arrOff = Math.round(Math.sin(tLocal * 8) * 2);
+        drawPixelChevron(fb, ex - erx - 10 - arrOff, ey, "left", {
+          stemLen: 14,
+          headSize: 6,
+          color: "#FDD13F",
+          hiColor: "#FFF7C2",
+        });
+        drawPixelChevron(fb, Math.min(292, ex + erx + 10 + arrOff), ey, "right", {
+          stemLen: 14,
+          headSize: 6,
+          color: "#FDD13F",
+          hiColor: "#FFF7C2",
+        });
+
+        // Keep BOLD scale=2 SCHEMATIC visible across ALL of 15.00 -> 19.60s (slides up ONLY with irisP!)
+        const cardInStart = scaleDropT - 0.55; // 16.95s
+        const rollStart = scaleDropT - 0.35; // 17.15s
+        const cardSlideP = seg(tGlobal, cardInStart, 0.22, easeOutCubic);
+        const irisP = seg(tGlobal, scene.end - 0.4, 0.4, easeInOutCubic);
+
+        if (irisP < 0.85) {
+          drawEarthBadge(fb, 180 - Math.round(irisP * 360), 192, "SCHEMATIC", {
+            align: "center",
+            color: "#FFF0B5",
+            borderHex: "#FDD13F",
+          });
+        }
+        if (cardSlideP >= 0.02 && irisP < 0.85) {
+          const dropFlash = tGlobal >= scaleDropT && tGlobal < scaleDropT + 0.35
+            ? 1 - (tGlobal - scaleDropT) / 0.35
+            : 0;
+          const cardX = Math.round(lerp(-240, 68, cardSlideP) - irisP * 290);
+          const cardY = 382;
+          const cardW = 224;
+          const cardH = 62;
+          fb.fillRect(cardX - 2, cardY - 2, cardW + 4, cardH + 4, "#060C16");
+          fb.fillRect(cardX, cardY, cardW, cardH, "#0B1829");
+          fb.strokeRect1px(cardX, cardY, cardW, cardH, dropFlash > 0.15 ? "#FFFFFF" : "#FDD13F");
+
+          // Dead-centered (x=68..292, cx=180) 100% scale=2 WEIGHT card!
+          drawPixelText(fb, "WEIGHT", cardX + cardW / 2, cardY + 6, {
+            scale: 2,
+            color: "#A3DCFF",
+            outlineColor: "#060C16",
+          });
+
+          drawPixelText(fb, "70 KG", cardX + 42, cardY + 32, {
+            scale: 2,
+            color: "#8BB8D9",
+            outlineColor: "#060C16",
+          });
+          drawPixelText(fb, "->", cardX + 106, cardY + 32, {
+            scale: 2,
+            color: "#FFFFFF",
+            outlineColor: "#060C16",
+          });
+
+          if (tGlobal < rollStart) {
+            drawPixelText(fb, "?? KG", cardX + 174, cardY + 32, {
+              scale: 2,
+              color: "#A3DCFF",
+              outlineColor: "#060C16",
+            });
+          } else if (tGlobal < scaleDropT) {
+            const rp = easeOutCubic(clamp01((tGlobal - rollStart) / 0.35));
+            const val = Math.round(lerp(70, 55, rp));
+            drawPixelText(fb, `${val}`, cardX + 174, cardY + 32, {
+              scale: 2,
+              color: "#FFF099",
+              outlineColor: "#060C16",
+            });
+          } else {
+            drawPixelText(fb, "55 KG", cardX + 174, cardY + 32, {
+              scale: 2,
+              color: dropFlash > 0.25 ? "#FFFFFF" : "#FDD13F",
+              outlineColor: "#060C16",
+            });
+          }
+        }
+
+        drawSpeedometerHud(fb, tGlobal, {
+          multStr: "8X",
+          speedStr: "13,360 KM/H",
+          dayStr: "3 HR",
+          tierColor: "#FDD13F",
+          yOffset: Math.round(irisP * 195),
+        });
+
+        // Live circular iris portal (19.60 -> 20.00s) opening into ALREADY-MOVING UI-free equatorial world!
+        // ZERO sliced double-HUD overlap (14X HUD slides cleanly in on scene-weightless at 20.00->20.25s)!
+        if (irisP > 0.01) {
+          drawShorelineStage(shoreFb, tGlobal - scene.end, tGlobal, {
+            is17x: false,
+            floatP: 0,
+            boost14xT: scene.end,
+            boost17xT: 25.0,
+            windTickT: 22.5,
+            floatLiftT: 25.6,
+            hideUi: true,
+          });
+          const holeR = irisP * 430;
+          const r2 = holeR * holeR;
+          const rim2 = (holeR + 4) * (holeR + 4);
+          // Composite across full y = 0..fb.h BEFORE drawHudScrim so circular iris rim NEVER truncates flat at y=188!
+          for (let y = 0; y < fb.h; y++) {
+            const dy = y - ey;
+            const dy2 = dy * dy;
+            const row = y * fb.w;
+            for (let x = 0; x < fb.w; x++) {
+              const dx = x - ex;
+              const d2 = dx * dx + dy2;
+              if (d2 <= r2) {
+                fb.u32[row + x] = shoreFb.u32[row + x];
+              } else if (d2 <= rim2) {
+                fb.u32[row + x] = 0xffe0d152;
+              }
+            }
+          }
+        }
+      }
+
+      drawHudScrim(fb, 0, 188, { color: pal.bgBottom, maxAlpha: 0.94, fadeRows: 34, fadeTop: false });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-storms" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-storms", renderAt);
+  </script>
+</template>

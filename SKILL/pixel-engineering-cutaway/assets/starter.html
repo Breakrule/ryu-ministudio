@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pixel Engineering Cutaway — Real-World Zero-Cut 270x480 Engine</title>
+<style>
+  :root { --bg: #0c0d1c; --panel: #161830; --ink: #f0ecde; --accent: #f2c73c; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    display: flex; min-height: 100vh; align-items: center; justify-content: center; gap: 24px; padding: 16px;
+  }
+  .stage-wrap {
+    position: relative; border: 3px solid #2b2f55; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65); background: #0e102a;
+  }
+  canvas#display {
+    display: block; width: 360px; height: 640px;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  .controls {
+    width: 300px; background: var(--panel); border: 1px solid #2d325c;
+    border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  h1 { font-size: 14px; margin: 0; color: var(--accent); letter-spacing: 0.5px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    flex: 1; padding: 8px 10px; border: 1px solid #3c4275; background: #23274a;
+    color: var(--ink); border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px;
+  }
+  button.active { background: #d94640; border-color: #ff7a73; font-weight: 700; }
+  label { font-size: 11px; display: flex; flex-direction: column; gap: 4px; color: #b9c0e6; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .meta { font-size: 11px; color: #8c95c2; line-height: 1.45; border-top: 1px solid #282d52; padding-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="display" width="270" height="480"></canvas>
+  </div>
+  <div class="controls">
+    <h1>ZERO-CUT PIXEL CUTAWAY</h1>
+    <div class="row">
+      <button id="btnAuto" class="active">Auto 24s Loop</button>
+      <button id="btnAudio">Sound: OFF</button>
+    </div>
+    <div class="row">
+      <button id="btnTheme">Bg: Barbershop</button>
+      <button id="btnPlay">Pause</button>
+    </div>
+    <label>
+      Time Dilation: <span id="lblSlow">REAL SPEED (1x)</span>
+      <input id="rngSlow" type="range" min="0" max="7" step="0.05" value="0" />
+    </label>
+    <label>
+      X-Ray Shell Opacity: <span id="lblXray">100%</span>
+      <input id="rngXray" type="range" min="0" max="1" step="0.02" value="1" />
+    </label>
+    <label>
+      Camera Zoom: <span id="lblZoom">1.00x</span>
+      <input id="rngZoom" type="range" min="0.9" max="3.6" step="0.05" value="1.0" />
+    </label>
+    <label>
+      Camera Yaw: <span id="lblYaw">0 deg</span>
+      <input id="rngYaw" type="range" min="-0.9" max="0.9" step="0.02" value="0" />
+    </label>
+    <div class="meta">
+      Buffer: <b>270 x 480</b> (4x nearest-neighbor -> 1080x1920)<br/>
+      Camera: <b>Zero Cuts — Punchy Snap-Ease Zooms &amp; Moves Only</b><br/>
+      Shading: <b>Cylindrical Speculars + 4x4 Bayer Dither + 1px Ink</b><br/>
+      HUD: <b>Minimal Viral Pill + &le;3 Word Callouts</b>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const VW = 270, VH = 480;
+  const canvas = document.getElementById('display');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+
+  const bgOff = document.createElement('canvas'); bgOff.width = VW; bgOff.height = VH;
+  const bctx = bgOff.getContext('2d', { willReadFrequently: true }); bctx.imageSmoothingEnabled = false;
+
+  const fgOff = document.createElement('canvas'); fgOff.width = VW; fgOff.height = VH;
+  const fctx = fgOff.getContext('2d', { willReadFrequently: true }); fctx.imageSmoothingEnabled = false;
+
+  const BAYER4 = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5]
+  ];
+
+  let autoDirector = true, playing = true, soundOn = false, themeIdx = 0;
+  const THEMES = [
+    { id: 'barber', name: 'Barbershop', base: [212, 58, 54], hi: [255, 178, 168], sh: [104, 22, 28] },
+    { id: 'bathroom', name: 'Bathroom', base: [58, 112, 214], hi: [176, 214, 255], sh: [26, 48, 108] },
+    { id: 'workshop', name: 'Workshop', base: [236, 188, 48], hi: [255, 242, 172], sh: [124, 86, 18] }
+  ];
+
+  let loopT = 0;
+  const LOOP_DUR = 24.0;
+  let phase = 0, lastSnipHalf = 0;
+  let rings = [];
+
+  const elAuto = document.getElementById('btnAuto');
+  const elAudio = document.getElementById('btnAudio');
+  const elTheme = document.getElementById('btnTheme');
+  const elPlay = document.getElementById('btnPlay');
+  const rngSlow = document.getElementById('rngSlow');
+  const rngXray = document.getElementById('rngXray');
+  const rngZoom = document.getElementById('rngZoom');
+  const rngYaw = document.getElementById('rngYaw');
+
+  // --- WebAudio Original 120 BPM Synth-Funk + Punchy SFX ---
+  let ac = null, masterGain = null, nextStepTime = 0, stepIdx = 0;
+  const BASS_MIDI = [38, 0, 38, 41, 0, 43, 45, 0, 48, 0, 45, 43, 41, 0, 40, 0];
+
+  function initAudio() {
+    if (ac) return;
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = ac.createGain(); masterGain.gain.value = 0.28; masterGain.connect(ac.destination);
+    nextStepTime = ac.currentTime + 0.05;
+  }
+  function playNote(freq, dur, type, gainVal, t) {
+    if (!ac || !soundOn) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(gainVal, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function playSnipClick(pitchMult = 1.0) {
+    if (!ac || !soundOn) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(2200 * pitchMult, t);
+    o.frequency.exponentialRampToValueAtTime(680 * pitchMult, t + 0.022);
+    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+    o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.032);
+  }
+  function scheduleMusic() {
+    if (!ac || !soundOn) return;
+    const stepDur = 60 / 120 / 4;
+    while (nextStepTime < ac.currentTime + 0.12) {
+      const m = BASS_MIDI[stepIdx % 16];
+      if (m > 0) playNote(440 * Math.pow(2, (m - 69) / 12), stepDur * 1.4, 'triangle', 0.32, nextStepTime);
+      if (stepIdx % 4 === 0) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.setValueAtTime(124, nextStepTime);
+        o.frequency.exponentialRampToValueAtTime(44, nextStepTime + 0.09);
+        g.gain.setValueAtTime(0.4, nextStepTime); g.gain.exponentialRampToValueAtTime(0.001, nextStepTime + 0.11);
+        o.connect(g); g.connect(masterGain); o.start(nextStepTime); o.stop(nextStepTime + 0.12);
+      }
+      if (stepIdx % 8 === 2 || stepIdx % 8 === 6) {
+        [62, 65, 69, 72].forEach(n => playNote(440 * Math.pow(2, (n - 69) / 12), 0.18, 'sine', 0.055, nextStepTime));
+      }
+      stepIdx++; nextStepTime += stepDur;
+    }
+  }
+
+  elAuto.onclick = () => { autoDirector = !autoDirector; elAuto.classList.toggle('active', autoDirector); };
+  elAudio.onclick = () => {
+    soundOn = !soundOn;
+    if (soundOn) { initAudio(); if (ac.state === 'suspended') ac.resume(); nextStepTime = ac.currentTime + 0.04; }
+    elAudio.textContent = soundOn ? 'Sound: ON' : 'Sound: OFF';
+    elAudio.classList.toggle('active', soundOn);
+  };
+  elTheme.onclick = () => { themeIdx = (themeIdx + 1) % THEMES.length; elTheme.textContent = 'Bg: ' + THEMES[themeIdx].name; };
+  elPlay.onclick = () => { playing = !playing; elPlay.textContent = playing ? 'Pause' : 'Play'; };
+
+  function snapEase(u, overshoot = 0.06) {
+    u = Math.max(0, Math.min(1, u));
+    if (u <= 0 || u >= 1) return u;
+    const core = 1 - Math.pow(2, -10 * u);
+    const bump = overshoot * Math.sin(u * Math.PI) * Math.pow(1 - u, 1.5);
+    return core + bump;
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function getDirectorState(t) {
+    const u = (t % LOOP_DUR) / LOOP_DUR;
+    let shx = 0, shy = 0;
+    [0.0, LOOP_DUR * 0.80].forEach(ht => {
+      const dt = (t % LOOP_DUR) - ht;
+      if (dt >= 0 && dt <= 0.16) {
+        const dec = Math.exp(-dt * 28);
+        shx += 2.6 * dec * Math.sin(dt * 115);
+        shy += 2.6 * dec * Math.cos(dt * 90) * 0.7;
+      }
+    });
+
+    // Continuous zero-cut keyframes: [u, zoom, camX, camY, yaw, xray, slowPow]
+    const kfs = [
+      [0.00, 1.00, 0, -4, 0.00, 1.00, 0.0],
+      [0.06, 1.14, 0, -10, 0.06, 1.00, 0.0],
+      [0.09, 2.05, 0, -56, -0.18, 0.20, 6.5],
+      [0.24, 2.10, 2, -54, 0.14, 0.18, 6.5],
+      [0.27, 2.45, 0, -14, -0.22, 0.18, 5.5],
+      [0.45, 2.35, -2, -12, 0.24, 0.18, 5.5],
+      [0.48, 2.15, 0, 58, -0.20, 0.18, 4.0],
+      [0.62, 2.25, 0, 60, 0.22, 0.18, 3.5],
+      [0.66, 3.25, 0, -18, 0.06, 0.15, 5.0],
+      [0.78, 3.10, 0, -22, -0.10, 0.16, 2.0],
+      [0.82, 1.04, 0, 2, 0.12, 0.26, 0.0],
+      [0.92, 1.02, 0, -2, -0.05, 0.72, 0.0],
+      [1.00, 1.00, 0, -4, 0.00, 1.00, 0.0],
+    ];
+    let i = 0;
+    while (i < kfs.length - 2 && u >= kfs[i + 1][0]) i++;
+    const k0 = kfs[i], k1 = kfs[i + 1];
+    const segU = (u - k0[0]) / Math.max(1e-6, k1[0] - k0[0]);
+    const e = snapEase(segU, (k1[0] - k0[0]) <= 0.06 ? 0.07 : 0.0);
+
+    let callouts = [];
+    if (u >= 0.10 && u < 0.24) callouts = [{ label: 'BLADES SLIDE', p: [16, -78, 6], dx: 44, dy: -20 }];
+    else if (u >= 0.29 && u < 0.45) callouts = [{ label: 'SPINNING PIN', p: [0, -18, 12], dx: 46, dy: -24 }, { label: 'SIDE-TO-SIDE', p: [-20, -18, 6], dx: -48, dy: 22 }];
+    else if (u >= 0.50 && u < 0.63) callouts = [{ label: 'MAGNETS', p: [34, 58, 0], dx: 40, dy: -16 }, { label: 'COPPER COIL', p: [0, 62, 10], dx: -52, dy: 22 }];
+    else if (u >= 0.68 && u < 0.78) callouts = [{ label: '240 SNIPS/SEC', p: [0, -24, 12], dx: 42, dy: -26 }];
+    else if (u >= 0.82 && u < 0.93) callouts = [{ label: 'FULL POWER!', p: [0, -78, 8], dx: 40, dy: -20 }];
+
+    let payoffGlow = u >= 0.78 ? Math.min(1, (u - 0.78) / 0.12) : 0;
+    if (u > 0.94) payoffGlow *= Math.max(0, (1 - u) / 0.06);
+
+    return {
+      zoom: lerp(k0[1], k1[1], e), camX: lerp(k0[2], k1[2], e), camY: lerp(k0[3], k1[3], e),
+      yaw: lerp(k0[4], k1[4], e), xray: Math.max(0, Math.min(1, lerp(k0[5], k1[5], e))),
+      slowPow: Math.max(0, lerp(k0[6], k1[6], e)), shx, shy, callouts, payoffGlow
+    };
+  }
+
+  function proj(x, y, z, st) {
+    const cy = Math.cos(st.yaw), sy = Math.sin(st.yaw);
+    const rx = (x - st.camX) * cy - z * sy;
+    const rz = (x - st.camX) * sy + z * cy + 360;
+    const f = (330 * st.zoom) / Math.max(70, rz);
+    return { x: Math.round(VW / 2 + rx * f + st.shx), y: Math.round(VH * 0.54 + (y - st.camY) * f + st.shy), s: f };
+  }
+
+  function drawShadedCylinder(c, x0, y0, w, h, base, hi, sh, alpha = 1.0) {
+    if (w < 2 || h < 2) return;
+    c.save(); c.globalAlpha = alpha;
+    for (let dx = 0; dx < w; dx++) {
+      const nx = (dx / Math.max(1, w - 1)) * 2 - 1;
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx));
+      const diff = Math.max(0, nx * -0.45 + nz * 0.89);
+      const spec = Math.pow(Math.max(0, nx * -0.35 + nz * 0.93), 14);
+      const rim = Math.pow(Math.max(0, 1 - nz), 2.2) * (nx > 0.2 ? 0.45 : 0.15);
+      const r = Math.min(255, Math.round(sh[0] * (1 - diff) + base[0] * diff + hi[0] * (spec * 0.85 + rim * 0.25)));
+      const g = Math.min(255, Math.round(sh[1] * (1 - diff) + base[1] * diff + hi[1] * (spec * 0.85 + rim * 0.25)));
+      const b = Math.min(255, Math.round(sh[2] * (1 - diff) + base[2] * diff + hi[2] * (spec * 0.85 + rim * 0.25)));
+      c.fillStyle = `rgb(${r},${g},${b})`;
+      c.fillRect(Math.round(x0 + dx), Math.round(y0), 1, Math.round(h));
+    }
+    c.restore();
+  }
+
+  function drawPixelBackground(theme, st, t) {
+    const px = Math.round(-st.yaw * 48 - st.camX * 0.5 + st.shx * 0.4);
+    const py = Math.round(-st.camY * 0.42 + st.shy * 0.4);
+    if (theme.id === 'barber') {
+      bctx.fillStyle = '#1A3E4C'; bctx.fillRect(0, 0, VW, VH);
+      const floorY = 338 + py;
+      bctx.fillStyle = '#D6CDB6'; bctx.fillRect(0, floorY, VW, VH - floorY);
+      bctx.fillStyle = '#785230'; bctx.fillRect(0, floorY, VW, 4);
+      const mx = 44 + px, my = 118 + py, mw = 182, mh = 190;
+      bctx.fillStyle = '#764422'; bctx.fillRect(mx - 6, my - 6, mw + 12, mh + 12);
+      bctx.fillStyle = '#CEE0E8'; bctx.fillRect(mx, my, mw, mh);
+      for (let i = 0; i < 5; i++) {
+        const by = my + 16 + i * 38;
+        [mx - 12, mx + mw + 12].forEach(bx => {
+          bctx.fillStyle = 'rgba(255,236,155,0.35)'; bctx.fillRect(bx - 7, by - 7, 14, 14);
+          bctx.fillStyle = '#FFF6C4'; bctx.fillRect(bx - 4, by - 4, 8, 8);
+          bctx.fillStyle = '#FFFFFF'; bctx.fillRect(bx - 2, by - 2, 4, 4);
+        });
+      }
+      const dim = (1 - st.xray) * 0.64;
+      if (dim > 0.02) { bctx.fillStyle = `rgba(16,14,36,${dim.toFixed(2)})`; bctx.fillRect(0, 0, VW, VH); }
+    } else if (theme.id === 'bathroom') {
+      bctx.fillStyle = '#303652'; bctx.fillRect(0, 0, VW, VH);
+      bctx.strokeStyle = '#1C2036'; bctx.lineWidth = 1;
+      for (let row = -2; row < VH / 14 + 2; row++) {
+        const y = row * 14 + (py % 14);
+        bctx.beginPath(); bctx.moveTo(0, y + 0.5); bctx.lineTo(VW, y + 0.5); bctx.stroke();
+      }
+    } else {
+      bctx.fillStyle = '#121428'; bctx.fillRect(0, 0, VW, VH);
+      const grad = bctx.createRadialGradient(VW * 0.64 + px, VH * 0.46 + py, 12, VW * 0.64 + px, VH * 0.46 + py, 235);
+      grad.addColorStop(0, '#804C28'); grad.addColorStop(0.45, '#36222C'); grad.addColorStop(1, '#0E1026');
+      bctx.fillStyle = grad; bctx.fillRect(0, 0, VW, VH);
+    }
+  }
+
+  function compositePixelFrame() {
+    const bgImg = bctx.getImageData(0, 0, VW, VH);
+    const fgImg = fctx.getImageData(0, 0, VW, VH);
+    const bd = bgImg.data, fd = fgImg.data;
+    const mask = new Uint8Array(VW * VH);
+    for (let y = 0; y < VH; y++) {
+      for (let x = 0; x < VW; x++) {
+        const idx = y * VW + x, i = idx * 4;
+        const b = (BAYER4[y & 3][x & 3] / 16 - 0.5) * 18;
+        if (fd[i + 3] > 24) {
+          mask[idx] = 1;
+          const a = fd[i + 3] / 255;
+          bd[i] = Math.min(255, Math.max(0, Math.round((fd[i] * a + bd[i] * (1 - a) + b) / 24) * 24));
+          bd[i + 1] = Math.min(255, Math.max(0, Math.round((fd[i + 1] * a + bd[i + 1] * (1 - a) + b) / 24) * 24));
+          bd[i + 2] = Math.min(255, Math.max(0, Math.round((fd[i + 2] * a + bd[i + 2] * (1 - a) + b) / 24) * 24));
+        } else {
+          bd[i] = Math.min(255, Math.max(0, Math.round((bd[i] + b) / 26) * 26));
+          bd[i + 1] = Math.min(255, Math.max(0, Math.round((bd[i + 1] + b) / 26) * 26));
+          bd[i + 2] = Math.min(255, Math.max(0, Math.round((bd[i + 2] + b) / 26) * 26));
+        }
+      }
+    }
+    for (let y = 1; y < VH - 1; y++) {
+      for (let x = 1; x < VW - 1; x++) {
+        const idx = y * VW + x;
+        if (mask[idx] === 0 && (mask[idx - 1] || mask[idx + 1] || mask[idx - VW] || mask[idx + VW])) {
+          const i = idx * 4; bd[i] = 18; bd[i + 1] = 16; bd[i + 2] = 36; bd[i + 3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(bgImg, 0, 0);
+  }
+
+  function drawMinimalHUD(st) {
+    const isReal = st.slowPow < 0.35;
+    const slowFac = Math.pow(2, Math.round(st.slowPow));
+    const txt = st.payoffGlow > 0.35 ? 'READY!' : (isReal ? '▶ REAL' : `${slowFac}x SLOWER`);
+    ctx.font = 'bold 9px monospace';
+    const pw = Math.round(ctx.measureText(txt).width + 14);
+    ctx.fillStyle = st.payoffGlow > 0.35 ? '#16A34A' : (isReal ? '#D94640' : '#2563EB');
+    ctx.fillRect(10, 12, pw, 15);
+    ctx.strokeStyle = '#121024'; ctx.lineWidth = 1; ctx.strokeRect(10.5, 12.5, pw - 1, 14);
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.fillText(txt, 17, 23);
+
+    st.callouts.forEach(c => {
+      const p = proj(c.p[0], c.p[1], c.p[2], st);
+      const ex = Math.max(18, Math.min(VW - 18, p.x + c.dx));
+      const ey = Math.max(48, Math.min(VH - 92, p.y + c.dy));
+      ctx.strokeStyle = '#121024'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = '#FFE875'; ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+      ctx.font = 'bold 8px monospace';
+      const lw = Math.round(ctx.measureText(c.label).width + 8);
+      const lx = Math.max(14, Math.min(VW - lw - 14, c.dx >= 0 ? ex - 4 : ex - lw + 4));
+      ctx.fillStyle = '#F4F0E2'; ctx.fillRect(lx, ey - 7, lw, 13);
+      ctx.strokeStyle = '#121024'; ctx.strokeRect(lx + 0.5, ey - 6.5, lw - 1, 12);
+      ctx.fillStyle = '#121024'; ctx.fillText(c.label, lx + 4, ey + 2);
+    });
+  }
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    const theme = THEMES[themeIdx];
+    if (playing) loopT = (loopT + dt) % LOOP_DUR;
+
+    let st;
+    if (autoDirector) {
+      st = getDirectorState(loopT);
+      rngSlow.value = st.slowPow.toFixed(2);
+      rngXray.value = st.xray.toFixed(2);
+      rngZoom.value = st.zoom.toFixed(2);
+      rngYaw.value = st.yaw.toFixed(2);
+    } else {
+      st = {
+        slowPow: parseFloat(rngSlow.value), xray: parseFloat(rngXray.value),
+        zoom: parseFloat(rngZoom.value), yaw: parseFloat(rngYaw.value),
+        camX: 0, camY: -10, shx: 0, shy: 0, payoffGlow: 0,
+        callouts: [{ label: 'SPINNING PIN', p: [0, -18, 12], dx: 46, dy: -24 }]
+      };
+    }
+
+    document.getElementById('lblSlow').textContent = st.slowPow < 0.3 ? 'REAL SPEED (1x)' : `${Math.round(Math.pow(2, st.slowPow))}x SLOWER`;
+    document.getElementById('lblXray').textContent = `${Math.round(st.xray * 100)}%`;
+    document.getElementById('lblZoom').textContent = `${st.zoom.toFixed(2)}x`;
+    document.getElementById('lblYaw').textContent = `${Math.round(st.yaw * 57.3)} deg`;
+
+    const timeScale = Math.pow(2, -st.slowPow);
+    if (playing) {
+      phase += dt * (2 * Math.PI * 120) * timeScale;
+      const half = Math.floor(phase / Math.PI);
+      if (half !== lastSnipHalf) {
+        lastSnipHalf = half; rings.push({ r: 14, a: 0.72 });
+        if (st.slowPow > 0.5) playSnipClick(1 + (6.5 - st.slowPow) * 0.1);
+      }
+    }
+    scheduleMusic();
+    drawPixelBackground(theme, st, loopT);
+
+    const tipP = proj(0, -82, 0, st);
+    rings = rings.filter(r => r.a > 0.04);
+    rings.forEach(r => {
+      if (playing) { r.r += dt * (45 + 140 * timeScale); r.a -= dt * 0.75; }
+      bctx.strokeStyle = `rgba(220,235,255,${(r.a * 0.5).toFixed(2)})`;
+      bctx.lineWidth = 1; bctx.beginPath(); bctx.arc(tipP.x, tipP.y, r.r, 0, Math.PI * 2); bctx.stroke();
+    });
+
+    fctx.clearRect(0, 0, VW, VH);
+    const mTop = proj(0, 20, 0, st), mBot = proj(0, 108, 0, st);
+    const mw = Math.round(46 * mTop.s), mh = mBot.y - mTop.y;
+    drawShadedCylinder(fctx, mTop.x - mw, mTop.y, mw * 0.38, mh, [52, 118, 232], [165, 208, 255], [24, 52, 118]);
+    drawShadedCylinder(fctx, mTop.x + mw * 0.62, mTop.y, mw * 0.38, mh, [218, 66, 66], [255, 178, 170], [112, 26, 34]);
+    const cw = Math.round(mw * 1.18);
+    drawShadedCylinder(fctx, mTop.x - cw / 2, mTop.y + 4, cw, mh - 8, [206, 118, 56], [255, 224, 152], [96, 44, 18]);
+
+    const bTop = proj(0, 116, 0, st);
+    const bw = Math.round(40 * bTop.s), bh = Math.round(68 * bTop.s);
+    drawShadedCylinder(fctx, bTop.x - bw / 2, bTop.y, bw, bh, [56, 176, 122], [178, 248, 210], [26, 88, 62]);
+
+    const eccX = Math.sin(phase) * 14, eccZ = Math.cos(phase) * 14;
+    const ykP = proj(eccX, -18, 0, st);
+    const yw = Math.round(44 * ykP.s), yh = Math.round(28 * ykP.s);
+    drawShadedCylinder(fctx, ykP.x - yw / 2, ykP.y - yh / 2, yw, yh, [206, 214, 226], [255, 255, 255], [98, 108, 124]);
+    fctx.fillStyle = '#262A42'; fctx.fillRect(ykP.x - yw * 0.16, ykP.y - yh * 0.36, yw * 0.32, yh * 0.72);
+    const pinP = proj(eccX, -18, eccZ * 0.6, st);
+    fctx.fillStyle = '#E24C44'; fctx.beginPath(); fctx.arc(pinP.x, pinP.y, Math.max(4, 7.5 * pinP.s), 0, Math.PI * 2); fctx.fill();
+
+    const blBase = proj(0, -78, 0, st);
+    const blW = Math.round(112 * blBase.s), blH = Math.round(34 * blBase.s);
+    drawShadedCylinder(fctx, blBase.x - blW / 2, blBase.y, blW, blH, [212, 162, 74], [255, 240, 178], [112, 78, 30]);
+    for (let i = 0; i < 10; i++) {
+      const tx = blBase.x - blW / 2 + i * (blW / 10);
+      fctx.fillStyle = '#DAAA56'; fctx.fillRect(tx + 1, blBase.y - Math.round(15 * blBase.s), Math.max(3, blW / 14), Math.round(16 * blBase.s));
+    }
+    const slidePx = Math.round(eccX * 0.78 * blBase.s);
+    for (let i = 0; i < 9; i++) {
+      const tx = blBase.x - blW / 2 + slidePx + 5 + i * (blW / 10);
+      fctx.fillStyle = '#D0DAE8'; fctx.fillRect(tx, blBase.y - Math.round(12 * blBase.s), Math.max(3, blW / 16), Math.round(14 * blBase.s));
+    }
+
+    const hTop = proj(0, -48, 0, st), hBot = proj(0, 198, 0, st);
+    const hw = Math.round(118 * hTop.s);
+    if (st.xray > 0.02) {
+      drawShadedCylinder(fctx, hTop.x - hw / 2, hTop.y, hw, hBot.y - hTop.y, theme.base, theme.hi, theme.sh, st.xray);
+      fctx.strokeStyle = 'rgba(220,236,255,0.85)'; fctx.lineWidth = 1;
+      fctx.strokeRect(hTop.x - hw / 2 + 0.5, hTop.y + 0.5, hw - 1, hBot.y - hTop.y - 1);
+    }
+
+    compositePixelFrame();
+    drawMinimalHUD(st);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

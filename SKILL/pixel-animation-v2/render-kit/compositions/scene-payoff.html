@@ -1,0 +1,150 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #payoff-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-payoff" data-width="1080" data-height="1920">
+    <canvas id="payoff-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      easeInOutCubic,
+      lerp,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawRichPixelLine } from "../engine/pixel-font.js";
+    import { drawHudScrim, drawSplitDivider, drawXRayFlash } from "../engine/ui-widgets.js";
+    import { PARTICLE_PRESETS, drawShockwave, emitParticles } from "../engine/fx.js";
+    import { hitStopTime, motion } from "../engine/motion.js";
+    import {
+      applySignatureLook,
+      drawFlatBandedOrb,
+      drawHeroDitherOrb,
+      drawPixelGridBackdrop,
+      drawStageHost,
+    } from "../engine/starter-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("payoff-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const verdictT = getBeat("scene-payoff.verdict");
+    const loopT = getBeat("scene-payoff.loopReturn");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      const cam = new Camera2D({ x: 180, y: 360, zoom: 1.0 });
+      cam.addImpactShake(tGlobal, verdictT, 0.22, 2.8, 16);
+      cam.addBeatPunch(tGlobal, verdictT, 0.03, 14);
+
+      drawPixelGridBackdrop(fb, tGlobal, DUR, pal, 42);
+
+      // Directed hit-stop (2 frames right on verdict impact) for tactile arcade punch; unwinds before loop seam
+      const tAnim = tGlobal < loopT ? hitStopTime(tGlobal, [{ t: verdictT, dur: 0.034 }]) : tGlobal;
+
+      // Dual comparison opens cleanly, then smoothly returns right orb back to exact Frame 0 hero pose
+      const splitIn = seg(tAnim, scene.start, 0.55, easeInOutCubic);
+      const loopReturn = seg(tGlobal, loopT, scene.end - loopT - 0.15, easeInOutCubic);
+      const dualAmt = splitIn * (1 - loopReturn);
+
+      const leftX = lerp(-90, 96, dualAmt);
+      const rightX = lerp(180, 264, dualAmt);
+      const heroR = lerp(58, 42, dualAmt);
+      const verdictReady = tGlobal >= verdictT;
+
+      // Left comparison: flat 4-band orb (slides off cleanly during loop return)
+      if (dualAmt > 0.04) {
+        const phase = (tGlobal / DUR) * Math.PI * 2;
+        const bobY = Math.sin(phase * 5) * 4.5;
+        drawFlatBandedOrb(fb, cam.tx(leftX), cam.ty(350 + bobY), cam.tr(42), pal.heroRamp, pal.outline);
+      }
+
+      // Right comparison -> zooms smoothly back into exact Frame 0 center Hero Bayer Orb!
+      drawHeroDitherOrb(fb, cam.tx(rightX), cam.ty(350), cam.tr(heroR), tGlobal, DUR, pal);
+
+      // Split divider + tall 24px-floor labels while in dual view
+      if (dualAmt > 0.72) {
+        drawSplitDivider(fb, 180, {
+          topY: 225,
+          botY: 485,
+          lineHex: pal.textSubtle,
+          outlineHex: pal.outline,
+          badgeText: "VS",
+          badgeY: 350,
+        });
+        drawRichPixelLine(fb, verdictReady ? "{red:FLAT BANDS}" : "FLAT", 96, 446, {
+          scale: 1,
+          tall: true,
+          defaultColor: pal.textPrimary,
+          redColor: pal.textAlert,
+          outlineColor: pal.outline,
+        });
+        drawRichPixelLine(fb, verdictReady ? "{green:BAYER 4X4}" : "BAYER", 264, 446, {
+          scale: 1,
+          tall: true,
+          defaultColor: pal.textPrimary,
+          greenColor: pal.textPositive,
+          outlineColor: pal.outline,
+        });
+      }
+
+      // Directed payoff burst (p2-verdict: shockwave + confetti + sparks, all finish well before loop seam)
+      if (tGlobal >= verdictT && tGlobal < loopT + 0.6) {
+        drawShockwave(fb, cam.tx(rightX), cam.ty(350), tGlobal - verdictT, {
+          dur: 0.52,
+          maxR: 96,
+          color: pal.textPositive,
+        });
+        emitParticles(fb, tGlobal, verdictT, {
+          ...PARTICLE_PRESETS.confetti,
+          x: cam.tx(rightX),
+          y: cam.ty(330),
+          colors: [pal.textHighlight, pal.textPositive, pal.heroRamp[2], "#FFFFFF"],
+        });
+      }
+
+      // Host celebrates the verdict ("slam" + "happy"), then returns to exact neutral Frame 0 pose on loopReturn
+      const celebrating = tGlobal >= verdictT && loopReturn < 0.85;
+      const hostM =
+        tGlobal >= verdictT && tGlobal < verdictT + 0.65
+          ? motion("slam", tGlobal - verdictT, { height: 22 })
+          : undefined;
+      drawStageHost(fb, tGlobal, DUR, { expr: celebrating ? "happy" : "neutral", m: hostM });
+
+      // Crisp 3-frame (0.05s) flash BELOW top HUD band so the freshly arrived headline stays >= 7:1 contrast!
+      drawXRayFlash(fb, tGlobal, verdictT, 0.05, { startY: 186, maxStrength: 0.68 });
+
+      applySignatureLook(fb);
+
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.9, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-payoff" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-payoff", renderAt);
+  </script>
+</template>

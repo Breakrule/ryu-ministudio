@@ -1,0 +1,300 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #payoff-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-payoff" data-width="1080" data-height="1920">
+    <canvas id="payoff-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      clamp01,
+      easeInOutCubic,
+      easeOutCubic,
+      lerp,
+      seg,
+      springStep,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawPixelText, drawRichPixelLine } from "../engine/pixel-font.js";
+    import {
+      drawHudScrim,
+      drawSpeechBubble,
+      drawSplitDivider,
+      drawXRayFlash,
+    } from "../engine/ui-widgets.js";
+    import {
+      drawBedsideClock,
+      drawBedroomBackdrop,
+      drawOpeningNightstandScene,
+      drawSchematicBadge,
+      drawSleeperCharacter,
+    } from "../engine/alarm-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("payoff-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const verdictT = getBeat("scene-payoff.verdict");
+    const switchT = getBeat("scene-payoff.switchClick");
+    const splitT = getBeat("scene-payoff.splitIn");
+    const loopT = getBeat("scene-payoff.loopReturn");
+
+    /** Draw compact animated mini sleep-vs-jolt waveform inside comparison card. */
+    function drawMiniWave(fb, x, y, w, h, isJolt, t) {
+      fb.fillRect(x - 1, y - 1, w + 2, h + 2, "#10090B");
+      fb.fillRect(x, y, w, h, "#140B10");
+      fb.strokeRect1px(x, y, w, h, isJolt ? "#BA3840" : "#5CE88A");
+      let py = y + h - 8;
+      for (let dx = 4; dx < w - 4; dx++) {
+        const u = (dx - 4) / Math.max(1, w - 9);
+        let val = 0.2;
+        if (isJolt) {
+          val = u < 0.62 ? 0.16 + Math.sin(u * 20) * 0.04 : 0.92 - Math.abs(Math.sin(u * 55 + t * 8)) * 0.45;
+        } else {
+          val = 0.18 + 0.72 * easeInOutCubic(u);
+        }
+        const cy = Math.round(lerp(y + h - 6, y + 6, clamp01(val)));
+        if (dx > 4) {
+          const col = isJolt ? (u >= 0.62 ? "#FF6470" : "#78B0C4") : "#7CE87E";
+          fb.drawLine(x + dx - 1, py, x + dx, cy, col);
+          fb.drawLine(x + dx - 1, py + 1, x + dx, cy + 1, col);
+        }
+        py = cy;
+      }
+    }
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+      fb.clear(pal.bgBottom);
+
+      // =========================================================================
+      // PHASE A (27.80 -> 28.80s): SILENT ANTICIPATION ON 06:58 CLOCK
+      // Vertically centered hero framing (shiftY: -44) matching scene-surge dissolve pixel-for-pixel!
+      // =========================================================================
+      if (tGlobal < verdictT) {
+        const holdP = clamp01((tGlobal - scene.start) / Math.max(0.01, verdictT - scene.start));
+        drawBedroomBackdrop(fb, tGlobal, DUR, { dawn: lerp(0.32, 0.48, holdP), hideCenterMullion: true, shiftY: -44 });
+
+        fb.drawBayerRadialGlow(180, 390, Math.round(lerp(92, 136, holdP)), "#FDD13F", 0.24 + holdP * 0.32, false);
+
+        const clockS = lerp(1.32, 1.42, easeInOutCubic(holdP));
+        drawBedsideClock(fb, 180, 390, clockS, {
+          timeStr: "06:58",
+          colonOn: true,
+          switchOff: false,
+          tremblePhase: (tGlobal - scene.start) * 1.4 + 0.2,
+          ledMode: "red",
+          t: tGlobal,
+        });
+
+        drawSchematicBadge(fb, 180, 466, "ALMOST 07:00...", {
+          align: "center",
+          color: "#FFF0B5",
+          bgHex: "#140B10",
+          borderHex: "#DBB267",
+        });
+
+        fb.present(canvas);
+        return [];
+      }
+
+      // =========================================================================
+      // PHASE B (28.80 -> 32.00s): PAYOFF REVEAL (EYES SNAP OPEN + SWITCH OFF!)
+      // =========================================================================
+      if (tGlobal < splitT) {
+        const cam = new Camera2D({ x: 180, y: 360, pivotY: 360, zoom: 1.0 });
+        cam.evalTrack(tGlobal, [
+          { t: verdictT, x: 196, y: 382, zoom: 1.15 },
+          { t: verdictT + 0.45, x: 180, y: 360, zoom: 1.0, ease: easeOutCubic },
+          { t: splitT, x: 180, y: 360, zoom: 1.0 },
+        ]);
+        cam.addImpactShake(tGlobal, verdictT, 0.22, 3.0, 16);
+        cam.addBeatPunch(tGlobal, verdictT, 0.032, 14);
+        cam.addBeatPunch(tGlobal, switchT, 0.02, 16);
+
+        const dawnBoost = lerp(0.55, 0.96, seg(tGlobal, verdictT, 0.65, easeOutCubic));
+        const reachIn = seg(tGlobal, verdictT + 0.35, switchT - (verdictT + 0.35), easeInOutCubic);
+        const switchOff = tGlobal >= switchT;
+        // Eyes snap open on payoff beat (28.80 -> 28.92s), then arm promptly retracts at switchT + 0.25s!
+        const awakePayoff = tGlobal >= verdictT + 0.08 ? 1.0 : 0.0;
+        const retract = seg(tGlobal, switchT + 0.08, 0.25, easeOutCubic);
+        const dropArm = seg(tGlobal, switchT + 0.25, 0.42, easeInOutCubic);
+        const clickSparks = seg(tGlobal, switchT, 0.45, easeOutCubic);
+
+        drawOpeningNightstandScene(fb, tGlobal, DUR, {
+          cam,
+          dawn: dawnBoost,
+          timeStr: "06:59",
+          awake: awakePayoff,
+          happy: switchOff,
+          switchOff,
+          handReach: reachIn * (1 - dropArm),
+          handRetractOffset: retract,
+          clickSparks,
+          ledMode: switchOff ? "mint" : "gold",
+        });
+
+        if (tGlobal >= switchT) {
+          const pop = springStep(tGlobal - switchT, 0, 1, { freq: 3.0, zeta: 0.7 });
+          // x = 136 keeps "BEAT IT!" cleanly clear of the left maroon curtain!
+          drawSpeechBubble(fb, cam.tx(136), cam.ty(368), "BEAT IT!", {
+            scale: 1,
+            tall: true,
+            bg: "#FFF7E6",
+            ink: "#155C32",
+            tailDir: "bottom-left",
+            popProgress: pop,
+          });
+        }
+
+        // Crisp 3-frame (0.05s) golden-white flash STRICTLY below top HUD band (startY: 186)
+        drawXRayFlash(fb, tGlobal, verdictT, 0.05, { startY: 186, maxStrength: 0.66 });
+
+        drawHudScrim(fb, 0, 184, { color: pal.bgBottom, maxAlpha: 0.94, fadeRows: 18, fadeTop: false });
+        const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-payoff" });
+        fb.present(canvas);
+        return texts;
+      }
+
+      // =========================================================================
+      // PHASE C (32.00 -> 35.15s) & PHASE D (35.30 -> 38.40s): FAST VS EXIT -> EXACT FRAME 0 LOOP
+      // =========================================================================
+      const splitIn = seg(tGlobal, splitT, 0.42, easeOutCubic);
+      // Fast 0.45s VS exit (34.80 -> 35.25s) so split is 100% GONE before payoff-loop text arrives at 35.30s!
+      const loopReturn = seg(tGlobal, loopT, 0.45, easeOutCubic);
+      const splitVis = splitIn * (1 - loopReturn);
+
+      // 1. Underlying exact Frame 0 bedroom scene (eyes gently rest closed at 37.85s matching Frame 0.00s awake:0!)
+      if (splitVis < 0.98) {
+        const camRest = new Camera2D({ x: 180, y: 360, pivotY: 360, zoom: 1.0 });
+        const dawnReturn = lerp(0.88, 0.16, seg(tGlobal, loopT, 1.35, easeInOutCubic));
+        const awakeClose = tGlobal >= 37.85 ? 0.0 : 1.0;
+        drawOpeningNightstandScene(fb, tGlobal, DUR, {
+          cam: camRest,
+          dawn: dawnReturn,
+          timeStr: "06:59",
+          awake: awakeClose,
+          lookX: tGlobal >= 37.55 ? lerp(0.92, 0.0, seg(tGlobal, 37.55, 0.3, easeInOutCubic)) : 0.92,
+          happy: false,
+          switchOff: false,
+          ledMode: "red",
+        });
+      }
+
+      // 2. Compressed VS comparison panels fitting 100% inside y = 198..514 (safe_bottom <= 520 vpx!)
+      if (splitVis > 0.02) {
+        const leftShift = Math.round(lerp(-180, 0, splitVis));
+        const rightShift = Math.round(lerp(180, 0, splitVis));
+
+        // Left Panel: 07:00 ALARM JOLT
+        const lx0 = leftShift;
+        fb.fillRect(lx0, 184, 180, 456, "#241016");
+        fb.fillRect(lx0 + 26, 200, 128, 18, "#10090B");
+        fb.strokeRect1px(lx0 + 27, 201, 126, 16, "#FF6470");
+        drawRichPixelLine(fb, "{red:07:00 ALARM}", lx0 + 90, 205, {
+          scale: 1,
+          tall: true,
+          redColor: "#FF7882",
+          outlineColor: "#10090B",
+        });
+        drawBedsideClock(fb, lx0 + 90, 276, 0.62, {
+          timeStr: "07:00",
+          colonOn: true,
+          switchOff: false,
+          ringing: true,
+          ledMode: "red",
+          t: tGlobal,
+        });
+        drawSleeperCharacter(fb, lx0 + 90, 368, {
+          t: tGlobal,
+          dur: DUR,
+          awake: 1.0,
+          jolted: true,
+          scale: 0.68,
+        });
+        drawMiniWave(fb, lx0 + 20, 440, 140, 46, true, tGlobal);
+        drawPixelText(fb, "SUDDEN JOLT", lx0 + 90, 496, {
+          scale: 1,
+          tall: true,
+          color: "#FF8A8A",
+          outlineColor: "#10090B",
+        });
+
+        // Right Panel: 06:59 NATURAL CLOCK (tightened glow r = 60 clear of pill & hair)
+        const rx0 = 180 + rightShift;
+        fb.fillRect(rx0, 184, 180, 456, "#2E1C1A");
+        fb.drawBayerRadialGlow(rx0 + 90, 276, 60, "#FDD13F", 0.3, false);
+        fb.fillRect(rx0 + 26, 200, 128, 18, "#10090B");
+        fb.strokeRect1px(rx0 + 27, 201, 126, 16, "#7CE87E");
+        drawRichPixelLine(fb, "{green:06:59 CLOCK}", rx0 + 90, 205, {
+          scale: 1,
+          tall: true,
+          greenColor: "#85FF9A",
+          outlineColor: "#10090B",
+        });
+        drawBedsideClock(fb, rx0 + 90, 276, 0.62, {
+          timeStr: "06:59",
+          colonOn: true,
+          switchOff: true,
+          ringing: false,
+          ledMode: "mint",
+          t: tGlobal,
+        });
+        drawSleeperCharacter(fb, rx0 + 90, 368, {
+          t: tGlobal,
+          dur: DUR,
+          awake: 1.0,
+          happy: true,
+          scale: 0.68,
+        });
+        drawMiniWave(fb, rx0 + 20, 440, 140, 46, false, tGlobal);
+        drawPixelText(fb, "SMOOTH LIFT", rx0 + 90, 496, {
+          scale: 1,
+          tall: true,
+          color: "#7CE87E",
+          outlineColor: "#10090B",
+        });
+
+        if (splitVis > 0.7) {
+          drawSplitDivider(fb, 180, {
+            topY: 194,
+            botY: 514,
+            lineHex: "#FDD13F",
+            outlineHex: "#10090B",
+            badgeText: "VS",
+            badgeY: 326,
+          });
+        }
+      }
+
+      drawHudScrim(fb, 0, 184, { color: pal.bgBottom, maxAlpha: 0.94, fadeRows: 18, fadeTop: false });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-payoff" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-payoff", renderAt);
+  </script>
+</template>

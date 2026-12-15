@@ -1,0 +1,170 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #moisture-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-moisture" data-width="1080" data-height="1920">
+    <canvas id="moisture-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      easeInOutCubic,
+      easeOutCubic,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawHudScrim } from "../engine/ui-widgets.js";
+    import {
+      drawCaptionPill,
+      drawGummyBear,
+      drawLabBackdrop,
+      drawMoistureBridgeFrame,
+      drawToastSlice,
+      drawWatermelonSlice,
+    } from "../engine/five-sec-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("moisture-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const lineupT = getBeat("scene-moisture.lineup");
+    const wetBridgeT = getBeat("scene-moisture.wetBridge");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+      const cam = new Camera2D({ x: 180, y: 320, zoom: 1.0 });
+      cam.addBeatPunch(tGlobal, lineupT, 0.02, 14);
+      cam.addBeatPunch(tGlobal, wetBridgeT, 0.025, 14);
+
+      // Fast 0.20s horizontal slide at 15.00s -> 100% settled before 15.30s beats_sheet!
+      const bridgeP = seg(tGlobal, wetBridgeT, 0.2, easeInOutCubic);
+
+      if (bridgeP < 0.99) {
+        drawLabBackdrop(fb, tGlobal, DUR, pal);
+        const slideX = Math.round(-VIRTUAL_W * bridgeP);
+
+        drawCaptionPill(fb, 180 + slideX, 196, "RUTGERS 2016", {
+          scale: 2,
+          color: "#FFE0A8",
+          bgHex: "#1C0E16",
+          borderHex: "#6E3B4A",
+        });
+
+        // Staggered bar landings across 11.35..14.35s (eliminates 13.53..15.0s frozen stretch!)
+        const pMelon = seg(tGlobal, lineupT + 0.1, 1.05, easeOutCubic);
+        const pBread = seg(tGlobal, lineupT + 1.25, 0.95, easeOutCubic);
+        const pGummy = seg(tGlobal, lineupT + 2.3, 0.9, easeOutCubic);
+
+        const bobA = Math.sin(tGlobal * 5.6) * 4.5;
+        const bobB = Math.sin(tGlobal * 5.6 + 1.6) * 4.5;
+        const bobC = Math.sin(tGlobal * 5.6 + 3.2) * 4.5;
+
+        drawWatermelonSlice(fb, 86 + slideX, 260 + bobA, {
+          scale: 0.94,
+          t: tGlobal,
+          droplets: true,
+        });
+        drawToastSlice(fb, 180 + slideX, 260 + bobB, { scale: 0.9 });
+        drawGummyBear(fb, 274 + slideX, 260 + bobC, {
+          scale: 0.72,
+          t: tGlobal,
+          mood: pGummy >= 0.99 ? "happy" : "relief",
+          armAngle: 0.1,
+        });
+
+        const baseY = 482;
+        const maxH = 128;
+        fb.fillRect(24 + slideX, baseY, 312, 3, "#9C6578");
+        fb.fillRect(24 + slideX, baseY + 3, 312, 1, pal.outline);
+
+        const bars = [
+          { cx: 86, prog: pMelon, frac: 0.97, col: "#FF5266", hi: "#FFA1AC", val: ["UP TO", "97%"], lbl: "MELON" },
+          { cx: 180, prog: pBread, frac: 0.54, col: "#F29452", hi: "#FFE0A8", val: ["MID"], lbl: "BREAD" },
+          { cx: 274, prog: pGummy, frac: 0.22, col: "#58E074", hi: "#C2FFD0", val: ["LOW"], lbl: "GUMMY" },
+        ];
+        for (const b of bars) {
+          const bw = 68;
+          const bh = Math.max(4, Math.round(maxH * b.frac * b.prog));
+          const bx = Math.round(b.cx + slideX - bw / 2);
+          const by = baseY - bh;
+          fb.fillRect(bx - 1, by - 1, bw + 2, bh + 1, pal.outline);
+          fb.fillRect(bx, by, bw, bh, b.col);
+          fb.fillRect(bx, by, bw, 3, b.hi);
+
+          // transitSafe: exact "UP TO 97%" appears ONLY once bar finishes rising!
+          if (b.prog >= 0.995) {
+            if (b.val.length === 2) {
+              drawPixelText(fb, b.val[0], b.cx + slideX, by - 35, {
+                scale: 2,
+                color: "#FFE0A8",
+                outlineColor: pal.outline,
+                align: "center",
+              });
+              drawPixelText(fb, b.val[1], b.cx + slideX, by - 18, {
+                scale: 2,
+                color: "#FFFFFF",
+                outlineColor: pal.outline,
+                align: "center",
+              });
+            } else {
+              drawPixelText(fb, b.val[0], b.cx + slideX, by - 18, {
+                scale: 2,
+                color: "#FFFFFF",
+                outlineColor: pal.outline,
+                align: "center",
+              });
+            }
+          }
+          drawPixelText(fb, b.lbl, b.cx + slideX, baseY + 10, {
+            scale: 2,
+            color: "#FFE8D6",
+            outlineColor: pal.outline,
+            align: "center",
+          });
+        }
+
+        drawCaptionPill(fb, 180 + slideX, 540, "RELATIVE RANK", {
+          scale: 2,
+          color: "#E8C8D4",
+          bgHex: "#1C0E16",
+          borderHex: "#57313D",
+        });
+      }
+
+      // --- PART B: Live Animated Water-Bridge Split (15.00s .. 18.75s, hands off cleanly to scene-twist's top-down cutaway wipe!) ---
+      if (bridgeP > 0.01) {
+        const enterX = Math.round(VIRTUAL_W * (1 - bridgeP));
+        drawMoistureBridgeFrame(fb, tGlobal, DUR, pal, enterX, bridgeP > 0.72);
+      }
+
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.9, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-moisture" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-moisture", renderAt);
+  </script>
+</template>

@@ -1,0 +1,294 @@
+{
+  "file": "Project\\2_project\\What_Doomscrolling_Does_To_Your_Brain_9x16.mp4",
+  "info": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 60.0,
+    "dur": 48.0,
+    "vfr": false,
+    "avg_fps": 60.0,
+    "audio": true
+  },
+  "picture": {
+    "frame0": {
+      "mean": 41.4,
+      "contrast": 40.2
+    },
+    "flashes": [],
+    "pops": [
+      9.333,
+      12.817,
+      22.15,
+      36.55
+    ],
+    "cuts": [
+      9.0,
+      20.5,
+      27.5,
+      31.5,
+      31.517,
+      31.533,
+      31.55,
+      31.567,
+      31.583,
+      31.6,
+      36.5,
+      40.5
+    ],
+    "frozen": [],
+    "flat": [],
+    "median_step": 0.646
+  },
+  "cuts_vs_plan": {
+    "max_err_frames": 0.0,
+    "errors_frames": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "missing": [],
+    "unplanned": []
+  },
+  "audio": {
+    "lufs": -14.3,
+    "true_peak": -1.2,
+    "loudest_at": 36.6,
+    "loudest_db": -5.4,
+    "p90_db": -10.1,
+    "silence_threshold_db": -30.0,
+    "silences": [
+      {
+        "from": 36.05,
+        "to": 36.5
+      }
+    ],
+    "silence_before_peak": true,
+    "planned_silences": [
+      {
+        "from": 36.05,
+        "to": 36.5,
+        "max_db": -54.3,
+        "depth_db": 44.2,
+        "ok": true
+      }
+    ]
+  },
+  "texts": [
+    {
+      "text": "YOUR BRAIN ON 2 AM SCROLLING",
+      "role": "hook",
+      "from": 0.0,
+      "box": [
+        36.0,
+        240.0,
+        1008.0,
+        240.0
+      ],
+      "px": 116,
+      "font_px": 116.7,
+      "contrast": 18.7,
+      "lines": 2,
+      "clipped": false,
+      "at": 0.1,
+      "off_frame": false
+    },
+    {
+      "text": "1. DOPAMINE SLOT MACHINE",
+      "role": "term",
+      "from": 9.0,
+      "box": [
+        108.0,
+        252.0,
+        864.0,
+        180.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 18.2,
+      "lines": 2,
+      "clipped": false,
+      "at": 9.1,
+      "off_frame": false
+    },
+    {
+      "text": "VARIABLE REWARD HOOKS YOUR THUMB",
+      "role": "term",
+      "from": 12.5,
+      "box": [
+        72.0,
+        252.0,
+        936.0,
+        180.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 13.1,
+      "lines": 2,
+      "clipped": false,
+      "at": 12.6,
+      "off_frame": false
+    },
+    {
+      "text": "2. AMYGDALA THREAT ALARM",
+      "role": "term",
+      "from": 20.5,
+      "box": [
+        108.0,
+        252.0,
+        864.0,
+        180.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 18.8,
+      "lines": 4,
+      "clipped": false,
+      "at": 20.6,
+      "off_frame": false
+    },
+    {
+      "text": "CORTISOL SURGES",
+      "role": "term",
+      "from": 24.2,
+      "box": [
+        120.0,
+        252.0,
+        840.0,
+        180.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 18.7,
+      "lines": 1,
+      "clipped": false,
+      "at": 24.3,
+      "off_frame": false
+    },
+    {
+      "text": "3. BLUE LIGHT CUTS MELATONIN",
+      "role": "term",
+      "from": 27.5,
+      "box": [
+        90.0,
+        252.0,
+        900.0,
+        180.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 13.4,
+      "lines": 2,
+      "clipped": false,
+      "at": 27.6,
+      "off_frame": false
+    },
+    {
+      "text": "4. PREFRONTAL CORTEX LOSES POWER",
+      "role": "term",
+      "from": 31.5,
+      "box": [
+        60.0,
+        252.0,
+        960.0,
+        180.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 12.2,
+      "lines": 2,
+      "clipped": false,
+      "at": 31.6,
+      "off_frame": false
+    }
+  ],
+  "sheets": {
+    "beats": "Project\\2_project\\verify\\vd_qa_v21\\beats_sheet.jpg",
+    "phone": "Project\\2_project\\verify\\vd_qa_v21\\phone_sheet.jpg",
+    "hook": "Project\\2_project\\verify\\vd_qa_v21\\hook_sheet.jpg"
+  },
+  "checks": [
+    {
+      "level": "PASS",
+      "check": "render vs plan",
+      "detail": "1080x1920, 60 fps, 48 s"
+    },
+    {
+      "level": "PASS",
+      "check": "frame 0",
+      "detail": "mean 41.4, contrast 40.2; still confirm it's a finished composition"
+    },
+    {
+      "level": "PASS",
+      "check": "hook text",
+      "detail": "'YOUR BRAIN ON 2 AM SCROLLING' at 0.1 s: ~116.7 px font, largest of 2 lines (>= 84), contrast 18.7:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'1. DOPAMINE SLOT MACHINE' at 9.1 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 18.2:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'VARIABLE REWARD HOOKS YOUR THUMB' at 12.6 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 13.1:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'2. AMYGDALA THREAT ALARM' at 20.6 s: ~87.5 px font, largest of 4 lines (>= 48), contrast 18.8:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'CORTISOL SURGES' at 24.3 s: ~87.5 px font (>= 48), contrast 18.7:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'3. BLUE LIGHT CUTS MELATONIN' at 27.6 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 13.4:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'4. PREFRONTAL CORTEX LOSES POWER' at 31.6 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 12.2:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "single-frame flashes",
+      "detail": "none"
+    },
+    {
+      "level": "WARN",
+      "check": "pops",
+      "detail": "small spikes at [9.333, 12.817, 22.15, 36.55]: intended hits, or glitches/stray transitions?"
+    },
+    {
+      "level": "PASS",
+      "check": "cuts vs plan",
+      "detail": "max error 0.0 f; missing []; unplanned []"
+    },
+    {
+      "level": "PASS",
+      "check": "loudness",
+      "detail": "-14.3 LUFS (target -14.0 +/-1), true peak -1.2 dBTP (<= -1.0)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudest moment",
+      "detail": "loudest 100 ms at 36.6 s (-5.4 dBFS); hero moment at 36.5 s (offset +0.10 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "silence before peak",
+      "detail": "silences >= 0.4 s below -30.0 dBFS: [{'from': 36.05, 'to': 36.5}]"
+    },
+    {
+      "level": "PASS",
+      "check": "planned silence",
+      "detail": "36.05-36.5 s peaks at -54.3 dBFS, 44.2 dB under p90 (needs < -30.0 dBFS)"
+    }
+  ]
+}

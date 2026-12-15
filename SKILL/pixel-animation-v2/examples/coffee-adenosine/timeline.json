@@ -1,0 +1,316 @@
+{
+  "meta": {
+    "slug": "coffee-adenosine",
+    "title": "Why Coffee Fools Your Brain",
+    "palette": "cobaltBone",
+    "audioMood": "upbeat",
+    "watermark": "",
+    "w": 1080,
+    "h": 1920,
+    "fps": 60,
+    "dur": 32.0,
+    "clock": "music",
+    "register": "handmade",
+    "loop": true,
+    "bpm": 120,
+    "meter": "4/4",
+    "bars": 16,
+    "grid": "designed",
+    "hookWaiver": null
+  },
+  "objects": [
+    { "id": "receptor", "role": "constant", "what": "Central adenosine receptor stems & bulbs (shared hero-receptor.js)" },
+    { "id": "caffeine_orb", "role": "hero", "what": "Golden caffeine molecule blocking the dock" }
+  ],
+  "bgm": {
+    "id": "bgm-main",
+    "src": "assets/audio/bgm-8bit-loop.wav",
+    "start": 0,
+    "dur": 32.0,
+    "volume": 0.52
+  },
+  "hook": {
+    "countdownFrom": 10,
+    "countdownUnit": "HRS AWAKE",
+    "bubble": { "start": 4.2, "end": 7.6, "text": "YAWN..." }
+  },
+  "mechanism": {
+    "leftLabel": "ADENOSINE",
+    "rightLabel": "CAFFEINE",
+    "bubble": { "start": 16.0, "end": 19.2, "text": "OCCUPIED!" }
+  },
+  "payoff": {
+    "flashAt": 26.0,
+    "statFrom": 0,
+    "statTo": 5,
+    "statSuffix": " HRS",
+    "statStart": 22.8,
+    "statDuration": 1.5,
+    "leftTag": "BLOCKED",
+    "rightTag": "CRASH",
+    "leftVerdict": "{green:ALERT}",
+    "rightVerdict": "{red:TIRED}"
+  },
+  "scenes": [
+    {
+      "id": "scene-hook",
+      "src": "compositions/scene-hook.html",
+      "start": 0.0,
+      "end": 12.0,
+      "beats": {
+        "open": 0.0,
+        "pressure": 3.2,
+        "yawn": 4.2,
+        "adenosine": 6.4,
+        "caffeineIn": 9.4
+      },
+      "reads": [
+        { "what": "Hook: Coffee doesn't give you energy", "from": 0.0, "to": 3.2 },
+        { "what": "Brain builds sleep pressure over 10 hrs", "from": 3.2, "to": 6.4 },
+        { "what": "Adenosine docks to make you tired", "from": 6.4, "to": 9.4 },
+        { "what": "Caffeine arrives", "from": 9.4, "to": 12.0 }
+      ],
+      "transitionOut": {
+        "type": "pan-down",
+        "dur": 0.85,
+        "why": "Camera pans down into magnified receptor dock to show blocking mechanism",
+        "bridge": "receptor"
+      }
+    },
+    {
+      "id": "scene-mechanism",
+      "src": "compositions/scene-mechanism.html",
+      "start": 12.0,
+      "end": 22.0,
+      "beats": {
+        "panIn": 12.0,
+        "dockLock": 15.4,
+        "occupied": 16.0,
+        "pileUp": 18.8
+      },
+      "reads": [
+        { "what": "Same shape, different signal", "from": 12.0, "to": 15.4 },
+        { "what": "Caffeine blocks the sleep dock", "from": 15.4, "to": 18.8 },
+        { "what": "Adenosine still piles up outside", "from": 18.8, "to": 22.0 }
+      ],
+      "transitionOut": {
+        "type": "pull-back",
+        "dur": 0.85,
+        "why": "Camera pulls out to split blocked vs crashed receptors",
+        "bridge": "receptor"
+      }
+    },
+    {
+      "id": "scene-payoff",
+      "src": "compositions/scene-payoff.html",
+      "start": 22.0,
+      "end": 32.0,
+      "beats": {
+        "splitIn": 22.0,
+        "silenceStart": 25.3,
+        "verdict": 26.0,
+        "loopReturn": 29.2
+      },
+      "reads": [
+        { "what": "Half-life in blood: ~5 hours counter lands and holds 1.0s", "from": 22.0, "to": 25.3 },
+        { "what": "Silence hold before crash reveal", "from": 25.3, "to": 26.0 },
+        { "what": "Crash hits all at once verdict", "from": 26.0, "to": 29.2 },
+        { "what": "Loop closure returning cleanly to Frame 0", "from": 29.2, "to": 32.0 }
+      ]
+    }
+  ],
+  "cuts": [],
+  "hero": {
+    "t": 26.0,
+    "what": "3-frame flash + payoff impact reveals ALERT vs TIRED crash after ~5-hour caffeine half-life"
+  },
+  "silences": [
+    { "from": 25.3, "to": 25.95 }
+  ],
+  "sfx": [
+    {
+      "id": "sfx-pressure-bloop",
+      "at": "scene-hook.pressure",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-bloop.wav",
+      "gain": 0.28,
+      "why": "Sleep pressure droplets appear"
+    },
+    {
+      "id": "sfx-yawn-pop",
+      "at": "scene-hook.yawn",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-pop.wav",
+      "gain": 0.3,
+      "why": "YAWN speech bubble pop"
+    },
+    {
+      "id": "sfx-pan-down",
+      "at": "scene-mechanism.panIn",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-whoosh.wav",
+      "gain": 0.25,
+      "why": "Vertical pan into receptor dock"
+    },
+    {
+      "id": "sfx-dock-lock",
+      "at": "scene-mechanism.dockLock",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-pop.wav",
+      "gain": 0.32,
+      "why": "Caffeine locks into receptor"
+    },
+    {
+      "id": "sfx-occupied-tick",
+      "at": "scene-mechanism.occupied",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-tick.wav",
+      "gain": 0.3,
+      "why": "OCCUPIED bubble accent"
+    },
+    {
+      "id": "sfx-zoom-out",
+      "at": "scene-payoff.splitIn",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-whoosh.wav",
+      "gain": 0.25,
+      "why": "Pull out into dual comparison"
+    },
+    {
+      "id": "sfx-payoff-verdict",
+      "at": "scene-payoff.verdict",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-payoff.wav",
+      "gain": 1.0,
+      "why": "Loudest payoff impact after 0.65s silence drop"
+    }
+  ],
+  "terms": ["ADENOSINE", "CAFFEINE", "HALF-LIFE"],
+  "texts": [
+    {
+      "id": "hook-1",
+      "role": "hook",
+      "from": 0.0,
+      "to": 3.2,
+      "px": 88,
+      "scale": 3,
+      "lineGap": 9,
+      "topY": 90,
+      "box": [147, 264, 786, 165],
+      "text": "COFFEE DOESN'T GIVE YOU ENERGY",
+      "lines": ["COFFEE DOESN'T", "GIVE YOU {ENERGY}"]
+    },
+    {
+      "id": "hook-2",
+      "role": null,
+      "from": 3.2,
+      "to": 6.4,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "YOUR BRAIN BUILDS SLEEP PRESSURE",
+      "lines": ["YOUR BRAIN BUILDS", "{SLEEP PRESSURE}"]
+    },
+    {
+      "id": "hook-3",
+      "role": "term",
+      "from": 6.4,
+      "to": 9.4,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "box": [243, 300, 594, 117],
+      "text": "ADENOSINE MAKES YOU TIRED",
+      "lines": ["{ADENOSINE} DOCKS", "TO MAKE YOU {TIRED}"]
+    },
+    {
+      "id": "hook-4",
+      "role": "term",
+      "from": 9.4,
+      "to": 12.0,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "box": [288, 300, 504, 117],
+      "text": "UNTIL CAFFEINE STEPS IN",
+      "lines": ["UNTIL {CAFFEINE}", "STEPS IN"]
+    },
+    {
+      "id": "mech-1",
+      "role": null,
+      "from": 12.0,
+      "to": 15.4,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "SAME SHAPE, DIFFERENT SIGNAL",
+      "lines": ["SAME SHAPE,", "DIFFERENT {SIGNAL}"]
+    },
+    {
+      "id": "mech-2",
+      "role": null,
+      "from": 15.4,
+      "to": 18.8,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "CAFFEINE BLOCKS THE SLEEP DOCK",
+      "lines": ["CAFFEINE {BLOCKS}", "THE SLEEP DOCK"]
+    },
+    {
+      "id": "mech-3",
+      "role": null,
+      "from": 18.8,
+      "to": 22.0,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "ADENOSINE PILES UP OUTSIDE",
+      "lines": ["ADENOSINE PILES", "UP {OUTSIDE}"]
+    },
+    {
+      "id": "payoff-1",
+      "role": "term",
+      "from": 22.0,
+      "to": 25.3,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "box": [210, 300, 660, 117],
+      "text": "HALF-LIFE IN BLOOD: ~5 HOURS",
+      "lines": ["{HALF-LIFE} IN", "BLOOD: {~5 HOURS}"]
+    },
+    {
+      "id": "payoff-2",
+      "role": null,
+      "from": 26.0,
+      "to": 29.2,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "CUP #3 UNLOCKS THE CRASH",
+      "lines": ["CUP {#3} UNLOCKS", "THE {red:CRASH} AT ONCE"]
+    },
+    {
+      "id": "payoff-loop",
+      "role": null,
+      "from": 29.2,
+      "to": 32.0,
+      "px": 88,
+      "scale": 3,
+      "lineGap": 9,
+      "topY": 90,
+      "text": "COFFEE DOESN'T GIVE YOU ENERGY",
+      "lines": ["COFFEE DOESN'T", "GIVE YOU {ENERGY}"]
+    }
+  ],
+  "captions": []
+}

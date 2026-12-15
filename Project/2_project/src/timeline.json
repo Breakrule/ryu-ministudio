@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "What Doomscrolling Does To Your Brain (8-Bit v2.1)",
+    "w": 1080,
+    "h": 1920,
+    "fps": 60,
+    "dur": 48.0,
+    "clock": "music",
+    "bpm": 120,
+    "meter": "4/4",
+    "loop": false,
+    "decisions": [
+      "DECISION: End on a living peaceful nightstand poster frame (loop=false) instead of rewinding back to 2 AM so the takeaway lands cleanly.",
+      "DECISION: Replace all procedural marble mascots and BG_NODES with 6 distinct 16-bit illustrated worlds quantized to 360x640 Bayer pixel art.",
+      "DECISION: Use persistent SCHEMATIC tags on all 3 qualitative meters instead of invented percentages/BPM to satisfy Truth principle 11.",
+      "DECISION: Snap every transition across the exact cut frame (0.56..1.00 over 0.16s) with 5 distinct transition kinds (scale-through, horizontal scan, vertical blue-light curtain, upward whip-pan, amber iris)."
+    ]
+  },
+  "terms": [
+    "dopamine",
+    "variable reward",
+    "amygdala",
+    "cortisol",
+    "melatonin",
+    "prefrontal cortex"
+  ],
+  "hero": {
+    "t": 36.5,
+    "what": "Targeted cyan/gold split-screen climax after 0.45s silence: Logic Offline (dark cockpit) vs Impulse Running (scaled full arcade slot)"
+  },
+  "silences": [
+    { "from": 36.05, "to": 36.5, "why": "0.45s breath drop before the 36.50s climax verdict split" }
+  ],
+  "cuts": [9.0, 20.5, 27.5, 31.5, 36.5, 40.5],
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 9.0,
+      "beats": {
+        "open": 0.0,
+        "brainGlow": 0.55,
+        "swipe1": 0.6,
+        "clock2": 1.6,
+        "swipe2": 2.2,
+        "clock3": 2.7,
+        "copy2": 3.5,
+        "reticle": 6.3,
+        "zoomIn": 7.2
+      },
+      "transitionOut": { "kind": "scale-through", "why": "Zoom into the glowing pixel brain to enter the reward circuit" }
+    },
+    {
+      "id": "dopamine",
+      "start": 9.0,
+      "end": 20.5,
+      "beats": {
+        "enter": 9.0,
+        "pull1": 9.8,
+        "spin1": 10.1,
+        "stop1": 12.5,
+        "pull2": 15.1,
+        "spin2": 15.3,
+        "jackpot": 16.2,
+        "pull3": 18.5
+      },
+      "transitionOut": { "kind": "horizontal-wipe", "why": "Fast cyan scanner wipe across the slot reels into the threat bunker" }
+    },
+    {
+      "id": "amygdala",
+      "start": 20.5,
+      "end": 31.5,
+      "beats": {
+        "enter": 20.5,
+        "alarm": 22.0,
+        "cortisol": 24.2,
+        "clockWipe": 27.5,
+        "melatoninDrop": 28.4
+      },
+      "transitionOut": { "kind": "whip-pan", "why": "True vertical upward whip-pan from circadian sleep clock to frontal control cockpit" }
+    },
+    {
+      "id": "pfc",
+      "start": 31.5,
+      "end": 40.5,
+      "beats": {
+        "enter": 31.5,
+        "drain": 33.4,
+        "silenceStart": 36.05,
+        "verdictSplit": 36.5,
+        "impulseSpin": 38.0
+      },
+      "transitionOut": { "kind": "iris-over-outgoing", "why": "Fast warm amber iris opens over the dark split-screen to reveal the physical reset" }
+    },
+    {
+      "id": "reset",
+      "start": 40.5,
+      "end": 48.0,
+      "beats": {
+        "enter": 40.5,
+        "phoneTouchdown": 42.2,
+        "lampWarm": 42.8,
+        "posterHold": 44.2
+      }
+    }
+  ],
+  "texts": [
+    { "id": "t_hook", "role": "hook", "text": "YOUR BRAIN ON 2 AM SCROLLING", "from": 0.0, "to": 3.5, "px": 116, "box": [36, 240, 1008, 240] },
+    { "id": "t_loop", "text": "ENDLESS FEEDS TRAP YOUR MIND", "from": 3.5, "to": 6.3, "px": 88, "box": [120, 252, 840, 180] },
+    { "id": "t_inside", "text": "LOOK INSIDE", "from": 6.3, "to": 9.0, "px": 88, "box": [180, 252, 720, 180] },
+    { "id": "t_dopamine", "role": "term", "text": "1. DOPAMINE SLOT MACHINE", "from": 9.0, "to": 12.5, "px": 88, "box": [108, 252, 864, 180] },
+    { "id": "t_varreward", "role": "term", "text": "VARIABLE REWARD HOOKS YOUR THUMB", "from": 12.5, "to": 16.2, "px": 88, "box": [72, 252, 936, 180] },
+    { "id": "t_nextpost", "text": "MAYBE THE NEXT POST", "from": 16.2, "to": 20.5, "px": 88, "box": [90, 252, 900, 180] },
+    { "id": "t_amygdala", "role": "term", "text": "2. AMYGDALA THREAT ALARM", "from": 20.5, "to": 24.2, "px": 88, "box": [108, 252, 864, 180] },
+    { "id": "t_cortisol", "role": "term", "text": "CORTISOL SURGES", "from": 24.2, "to": 27.5, "px": 88, "box": [120, 252, 840, 180] },
+    { "id": "t_melatonin", "role": "term", "text": "3. BLUE LIGHT CUTS MELATONIN", "from": 27.5, "to": 31.5, "px": 88, "box": [90, 252, 900, 180] },
+    { "id": "t_pfc", "role": "term", "text": "4. PREFRONTAL CORTEX LOSES POWER", "from": 31.5, "to": 36.5, "px": 88, "box": [60, 252, 960, 180] },
+    { "id": "t_verdict", "text": "LOGIC OFFLINE IMPULSE ON", "from": 36.5, "to": 40.5, "px": 88, "box": [90, 252, 900, 180] },
+    { "id": "t_reset", "text": "PHONE FACE DOWN BREAKS THE LOOP", "from": 40.5, "to": 44.2, "px": 88, "box": [84, 252, 912, 180] },
+    { "id": "t_ending", "text": "GIVE YOUR BRAIN AN ENDING", "from": 44.2, "to": 48.0, "px": 88, "box": [90, 252, 900, 180] }
+  ],
+  "sfx": [
+    { "id": "swipe1", "at": "hook.swipe1" },
+    { "id": "clock2", "at": "hook.clock2" },
+    { "id": "swipe2", "at": "hook.swipe2" },
+    { "id": "clock3", "at": "hook.clock3" },
+    { "id": "reticle", "at": "hook.reticle" },
+    { "id": "zoom", "at": "hook.zoomIn" },
+    { "id": "pull1", "at": "dopamine.pull1" },
+    { "id": "spin1", "at": "dopamine.spin1" },
+    { "id": "stop1", "at": "dopamine.stop1" },
+    { "id": "pull2", "at": "dopamine.pull2" },
+    { "id": "spin2", "at": "dopamine.spin2" },
+    { "id": "jackpot", "at": "dopamine.jackpot" },
+    { "id": "alarm", "at": "amygdala.alarm" },
+    { "id": "melatonin", "at": "amygdala.melatoninDrop" },
+    { "id": "drain", "at": "pfc.drain" },
+    { "id": "verdict", "at": "pfc.verdictSplit" },
+    { "id": "impulse", "at": "pfc.impulseSpin" },
+    { "id": "touchdown", "at": "reset.phoneTouchdown" },
+    { "id": "lampWarm", "at": "reset.lampWarm" }
+  ]
+}

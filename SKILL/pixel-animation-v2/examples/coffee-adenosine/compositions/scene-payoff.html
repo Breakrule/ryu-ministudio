@@ -1,0 +1,123 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #payoff-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  </style>
+  <div id="root" data-composition-id="scene-payoff" data-width="1080" data-height="1920">
+    <canvas id="payoff-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      easeInOutCubic,
+      lerp,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { drawRichPixelLine } from "../engine/pixel-font.js";
+    import { drawHudScrim, drawRollingCounter, drawXRayFlash } from "../engine/ui-widgets.js";
+    import { drawReceptorHero } from "../engine/hero-receptor.js";
+    import { TIMELINE, drawActiveHeadline, getBeat, getPalette, mountScene } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("payoff-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const payoffCfg = TIMELINE.payoff || {};
+    const verdictT = getBeat("scene-payoff.verdict");
+    const loopT = getBeat("scene-payoff.loopReturn");
+    const silStart = getBeat("scene-payoff.silenceStart");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      fb.fillBayerVerticalGradient([pal.bgTop, pal.bgMid, pal.bgBottom]);
+      fb.drawBioBackground(tGlobal, pal, 101);
+
+      const splitIn = seg(tGlobal, scene.start, 0.85, easeInOutCubic);
+      const loopReturn = seg(tGlobal, loopT, scene.end - loopT - 0.15, easeInOutCubic);
+      const dualAmt = splitIn * (1 - loopReturn);
+
+      // Left receptor returns to exact Frame 0 coordinates (cx=180, cy=336, scale=1.0, empty center, 2 faces!)
+      const leftX = lerp(180, 106, dualAmt);
+      const rightX = lerp(430, 254, dualAmt);
+      const leftScale = lerp(1.0, 0.62, dualAmt);
+      const verdictReady = tGlobal >= verdictT;
+      const molClear = 1 - seg(tGlobal, loopT, 0.65, easeInOutCubic);
+
+      drawReceptorHero(fb, leftX, 336, leftScale, tGlobal, DUR, pal, {
+        upperMood: verdictReady && loopReturn < 0.35 ? "happy" : "neutral",
+        lowerMood: "neutral",
+        upperLookX: Math.sin((tGlobal / DUR) * Math.PI * 2 * 5) * 0.4,
+        upperLookY: -0.3,
+        molecule: molClear > 0.05 ? "caffeine" : null,
+        moleculeAlpha: molClear,
+      });
+
+      if (dualAmt > 0.05) {
+        drawReceptorHero(fb, rightX, 336, 0.62, tGlobal, DUR, pal, {
+          upperMood: verdictReady ? "sleepy" : "neutral",
+          lowerMood: verdictReady ? "sleepy" : "neutral",
+          molecule: "adenosine",
+          moleculeAlpha: 1,
+        });
+      }
+
+      // Tall 24px-floor labels over dark scrim
+      if (dualAmt > 0.72) {
+        drawHudScrim(fb, 416, 444, { color: pal.bgBottom, maxAlpha: 0.85, fadeRows: 6 });
+        const leftText = verdictReady ? payoffCfg.leftVerdict : payoffCfg.leftTag;
+        const rightText = verdictReady ? payoffCfg.rightVerdict : payoffCfg.rightTag;
+        drawRichPixelLine(fb, leftText, leftX, 424, {
+          scale: 1,
+          tall: true,
+          defaultColor: pal.textPrimary,
+          greenColor: pal.textPositive,
+          redColor: pal.textAlert,
+          outlineColor: pal.outline,
+        });
+        drawRichPixelLine(fb, rightText, rightX, 424, {
+          scale: 1,
+          tall: true,
+          defaultColor: pal.textPrimary,
+          greenColor: pal.textPositive,
+          redColor: pal.textAlert,
+          outlineColor: pal.outline,
+        });
+      }
+
+      // Transit-safe counter: lands at 24.3s, holds "5 HRS" cleanly for full 1.0s until 25.3s silence
+      if (tGlobal >= payoffCfg.statStart && tGlobal < silStart) {
+        drawHudScrim(fb, 452, 496, { color: pal.bgBottom, maxAlpha: 0.88, fadeRows: 8 });
+        drawRollingCounter(
+          fb,
+          180,
+          460,
+          tGlobal,
+          payoffCfg.statStart,
+          payoffCfg.statDuration,
+          payoffCfg.statFrom,
+          payoffCfg.statTo,
+          {
+            suffix: payoffCfg.statSuffix,
+            color: pal.textHighlight,
+            scale: 3,
+            outlineColor: pal.outline,
+            transitSafe: true,
+          },
+        );
+      }
+
+      // Crisp 3-frame flash strictly below top HUD band (y >= 186)
+      drawXRayFlash(fb, tGlobal, verdictT, 0.05, { startY: 186, maxStrength: 0.68 });
+
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.92, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-payoff" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-payoff", renderAt);
+  </script>
+</template>

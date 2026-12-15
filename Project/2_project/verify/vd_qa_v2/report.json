@@ -1,0 +1,358 @@
+{
+  "file": "d:\\animation\\Mini Studio\\Project\\2_project\\What_Doomscrolling_Does_To_Your_Brain_9x16.mp4",
+  "info": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 60.0,
+    "dur": 48.0,
+    "vfr": false,
+    "avg_fps": 60.0,
+    "audio": true
+  },
+  "picture": {
+    "frame0": {
+      "mean": 38.7,
+      "contrast": 35.2
+    },
+    "flashes": [],
+    "pops": [
+      3.5,
+      6.3,
+      7.333,
+      9.35,
+      12.55,
+      12.583,
+      16.35,
+      16.4,
+      20.5,
+      27.5,
+      44.2
+    ],
+    "cuts": [
+      9.0,
+      12.5,
+      16.2,
+      16.25,
+      36.5,
+      40.5,
+      40.767,
+      40.783
+    ],
+    "frozen": [
+      {
+        "from": 13.17,
+        "to": 15.12,
+        "secs": 1.95,
+        "to_end": false
+      },
+      {
+        "from": 17.33,
+        "to": 18.38,
+        "secs": 1.05,
+        "to_end": false
+      },
+      {
+        "from": 35.13,
+        "to": 36.5,
+        "secs": 1.37,
+        "to_end": false
+      },
+      {
+        "from": 45.0,
+        "to": 46.1,
+        "secs": 1.1,
+        "to_end": false
+      },
+      {
+        "from": 46.2,
+        "to": 47.28,
+        "secs": 1.08,
+        "to_end": false
+      }
+    ],
+    "flat": [],
+    "median_step": 0.273
+  },
+  "cuts_vs_plan": {
+    "max_err_frames": 0.0,
+    "errors_frames": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "missing": [
+      20.5,
+      27.5,
+      31.5
+    ],
+    "unplanned": [
+      12.5,
+      16.2,
+      16.25
+    ]
+  },
+  "audio": {
+    "lufs": -14.3,
+    "true_peak": -1.2,
+    "loudest_at": 36.6,
+    "loudest_db": -5.4,
+    "p90_db": -10.1,
+    "silence_threshold_db": -30.0,
+    "silences": [
+      {
+        "from": 36.05,
+        "to": 36.5
+      }
+    ],
+    "silence_before_peak": true,
+    "planned_silences": [
+      {
+        "from": 36.05,
+        "to": 36.5,
+        "max_db": -54.3,
+        "depth_db": 44.2,
+        "ok": true
+      }
+    ]
+  },
+  "texts": [
+    {
+      "text": "YOUR BRAIN AT 2 AM",
+      "role": "hook",
+      "from": 0.0,
+      "box": [
+        165.0,
+        248.0,
+        750.0,
+        224.0
+      ],
+      "px": 84,
+      "font_px": 116.7,
+      "contrast": 12.9,
+      "lines": 2,
+      "clipped": false,
+      "at": 0.1,
+      "off_frame": false
+    },
+    {
+      "text": "1. DOPAMINE SLOT",
+      "role": "term",
+      "from": 9.0,
+      "box": [
+        120.0,
+        260.0,
+        840.0,
+        165.0
+      ],
+      "px": 63,
+      "font_px": 87.5,
+      "contrast": 18.5,
+      "lines": 2,
+      "clipped": false,
+      "at": 9.1,
+      "off_frame": false
+    },
+    {
+      "text": "VARIABLE REWARD HOOK",
+      "role": "term",
+      "from": 12.5,
+      "box": [
+        90.0,
+        260.0,
+        900.0,
+        165.0
+      ],
+      "px": 63,
+      "font_px": 87.5,
+      "contrast": 13.2,
+      "lines": 2,
+      "clipped": false,
+      "at": 12.6,
+      "off_frame": false
+    },
+    {
+      "text": "2. AMYGDALA ALARM",
+      "role": "term",
+      "from": 20.5,
+      "box": [
+        120.0,
+        260.0,
+        840.0,
+        165.0
+      ],
+      "px": 63,
+      "font_px": 87.5,
+      "contrast": 18.7,
+      "lines": 4,
+      "clipped": false,
+      "at": 20.6,
+      "off_frame": false
+    },
+    {
+      "text": "CORTISOL SURGES",
+      "role": "term",
+      "from": 24.2,
+      "box": [
+        120.0,
+        260.0,
+        840.0,
+        165.0
+      ],
+      "px": 63,
+      "font_px": 87.5,
+      "contrast": 18.7,
+      "lines": 1,
+      "clipped": false,
+      "at": 24.3,
+      "off_frame": false
+    },
+    {
+      "text": "BLUE LIGHT CUTS MELATONIN",
+      "role": "term",
+      "from": 27.5,
+      "box": [
+        90.0,
+        260.0,
+        900.0,
+        165.0
+      ],
+      "px": 63,
+      "font_px": 87.5,
+      "contrast": 12.6,
+      "lines": 2,
+      "clipped": false,
+      "at": 27.6,
+      "off_frame": false
+    },
+    {
+      "text": "PREFRONTAL CORTEX LOSES POWER",
+      "role": "term",
+      "from": 31.5,
+      "box": [
+        72.0,
+        260.0,
+        936.0,
+        165.0
+      ],
+      "px": 63,
+      "font_px": 87.5,
+      "contrast": 9.6,
+      "lines": 2,
+      "clipped": false,
+      "at": 31.6,
+      "off_frame": false
+    }
+  ],
+  "sheets": {
+    "beats": "d:\\animation\\Mini Studio\\Project\\2_project\\verify\\vd_qa_v2\\beats_sheet.jpg",
+    "phone": "d:\\animation\\Mini Studio\\Project\\2_project\\verify\\vd_qa_v2\\phone_sheet.jpg",
+    "hook": "d:\\animation\\Mini Studio\\Project\\2_project\\verify\\vd_qa_v2\\hook_sheet.jpg"
+  },
+  "checks": [
+    {
+      "level": "PASS",
+      "check": "render vs plan",
+      "detail": "1080x1920, 60 fps, 48 s"
+    },
+    {
+      "level": "PASS",
+      "check": "frame 0",
+      "detail": "mean 38.7, contrast 35.2; still confirm it's a finished composition"
+    },
+    {
+      "level": "WARN",
+      "check": "hook text",
+      "detail": "'YOUR BRAIN AT 2 AM' at 0.1 s: ~116.7 px font, largest of 2 lines (>= 84), contrast 12.9:1 (>= 7:1); the timeline declares ~84 px, so check the box and px"
+    },
+    {
+      "level": "WARN",
+      "check": "term text",
+      "detail": "'1. DOPAMINE SLOT' at 9.1 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 18.5:1 (>= 7:1); the timeline declares ~63 px, so check the box and px"
+    },
+    {
+      "level": "WARN",
+      "check": "term text",
+      "detail": "'VARIABLE REWARD HOOK' at 12.6 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 13.2:1 (>= 7:1); the timeline declares ~63 px, so check the box and px"
+    },
+    {
+      "level": "WARN",
+      "check": "term text",
+      "detail": "'2. AMYGDALA ALARM' at 20.6 s: ~87.5 px font, largest of 4 lines (>= 48), contrast 18.7:1 (>= 7:1); the timeline declares ~63 px, so check the box and px"
+    },
+    {
+      "level": "WARN",
+      "check": "term text",
+      "detail": "'CORTISOL SURGES' at 24.3 s: ~87.5 px font (>= 48), contrast 18.7:1 (>= 7:1); the timeline declares ~63 px, so check the box and px"
+    },
+    {
+      "level": "WARN",
+      "check": "term text",
+      "detail": "'BLUE LIGHT CUTS MELATONIN' at 27.6 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 12.6:1 (>= 7:1); the timeline declares ~63 px, so check the box and px"
+    },
+    {
+      "level": "WARN",
+      "check": "term text",
+      "detail": "'PREFRONTAL CORTEX LOSES POWER' at 31.6 s: ~87.5 px font, largest of 2 lines (>= 48), contrast 9.6:1 (>= 7:1); the timeline declares ~63 px, so check the box and px"
+    },
+    {
+      "level": "PASS",
+      "check": "single-frame flashes",
+      "detail": "none"
+    },
+    {
+      "level": "WARN",
+      "check": "pops",
+      "detail": "small spikes at [3.5, 6.3, 7.333, 9.35, 12.55, 12.583, 16.35, 16.4, 20.5, 27.5, 44.2]: intended hits, or glitches/stray transitions?"
+    },
+    {
+      "level": "FAIL",
+      "check": "cuts vs plan",
+      "detail": "max error 0.0 f; missing [20.5, 27.5, 31.5]; unplanned [12.5, 16.2, 16.25]"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "13.17-15.12 s (1.95 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "17.33-18.38 s (1.05 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "35.13-36.5 s (1.37 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "45.0-46.1 s (1.1 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "46.2-47.28 s (1.08 s): designed hold or dead air?"
+    },
+    {
+      "level": "PASS",
+      "check": "loudness",
+      "detail": "-14.3 LUFS (target -14.0 +/-1), true peak -1.2 dBTP (<= -1.0)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudest moment",
+      "detail": "loudest 100 ms at 36.6 s (-5.4 dBFS); hero moment at 36.5 s (offset +0.10 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "silence before peak",
+      "detail": "silences >= 0.4 s below -30.0 dBFS: [{'from': 36.05, 'to': 36.5}]"
+    },
+    {
+      "level": "PASS",
+      "check": "planned silence",
+      "detail": "36.05-36.5 s peaks at -54.3 dBFS, 44.2 dB under p90 (needs < -30.0 dBFS)"
+    }
+  ]
+}

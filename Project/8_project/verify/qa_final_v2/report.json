@@ -1,0 +1,416 @@
+{
+  "file": "derinkuyu_underground_city_short.mp4",
+  "info": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 60.0,
+    "dur": 55.0,
+    "vfr": false,
+    "avg_fps": 60.0,
+    "audio": true
+  },
+  "picture": {
+    "frame0": {
+      "mean": 40.6,
+      "contrast": 29.9
+    },
+    "flashes": [],
+    "pops": [
+      0.167,
+      1.867,
+      2.017,
+      2.067,
+      3.55,
+      3.583,
+      3.633,
+      3.967,
+      4.067,
+      4.117,
+      4.167,
+      4.2,
+      4.233,
+      5.083,
+      5.117,
+      5.15,
+      5.2,
+      5.25,
+      5.35,
+      5.95,
+      6.317,
+      8.817,
+      10.983,
+      11.367,
+      11.417,
+      12.283,
+      12.333,
+      13.483,
+      13.883,
+      13.95,
+      13.983,
+      14.633,
+      14.667,
+      14.733,
+      14.85,
+      17.217,
+      20.367,
+      22.5,
+      29.0,
+      32.217,
+      32.683,
+      35.45,
+      37.967,
+      38.35,
+      43.183,
+      46.217,
+      50.183,
+      50.267,
+      50.317,
+      50.35,
+      52.167,
+      52.2,
+      52.25,
+      52.333,
+      52.5,
+      53.583
+    ],
+    "cuts": [
+      8.75,
+      8.917,
+      11.25,
+      11.267,
+      11.3,
+      25.633,
+      32.5,
+      38.133,
+      40.0,
+      47.5
+    ],
+    "frozen": [
+      {
+        "from": 0.17,
+        "to": 1.73,
+        "secs": 1.57,
+        "to_end": false
+      },
+      {
+        "from": 12.33,
+        "to": 13.48,
+        "secs": 1.15,
+        "to_end": false
+      },
+      {
+        "from": 27.82,
+        "to": 29.0,
+        "secs": 1.18,
+        "to_end": false
+      },
+      {
+        "from": 30.08,
+        "to": 32.22,
+        "secs": 2.13,
+        "to_end": false
+      },
+      {
+        "from": 32.68,
+        "to": 34.4,
+        "secs": 1.72,
+        "to_end": false
+      },
+      {
+        "from": 41.03,
+        "to": 42.7,
+        "secs": 1.67,
+        "to_end": false
+      },
+      {
+        "from": 44.17,
+        "to": 46.22,
+        "secs": 2.05,
+        "to_end": false
+      },
+      {
+        "from": 46.22,
+        "to": 47.5,
+        "secs": 1.28,
+        "to_end": false
+      },
+      {
+        "from": 47.88,
+        "to": 50.18,
+        "secs": 2.3,
+        "to_end": false
+      },
+      {
+        "from": 52.5,
+        "to": 53.58,
+        "secs": 1.08,
+        "to_end": false
+      },
+      {
+        "from": 53.58,
+        "to": 55.0,
+        "secs": 1.42,
+        "to_end": true
+      }
+    ],
+    "flat": [],
+    "median_step": 0.186,
+    "loop": {
+      "seam": 0.551,
+      "seam_vs_median": 2.97,
+      "duplicate": false,
+      "speed_ratio": 0.86
+    }
+  },
+  "cuts_vs_plan": null,
+  "audio": {
+    "lufs": -14.0,
+    "true_peak": -1.1,
+    "loudest_at": 30.0,
+    "loudest_db": -4.9,
+    "p90_db": -11.1,
+    "silence_threshold_db": -30.0,
+    "silences": [
+      {
+        "from": 13.2,
+        "to": 13.7
+      },
+      {
+        "from": 22.6,
+        "to": 23.1
+      },
+      {
+        "from": 23.2,
+        "to": 23.7
+      },
+      {
+        "from": 39.1,
+        "to": 39.95
+      },
+      {
+        "from": 46.35,
+        "to": 46.9
+      },
+      {
+        "from": 53.85,
+        "to": 54.4
+      }
+    ],
+    "silence_before_peak": false,
+    "planned_silences": [
+      {
+        "from": 39.375,
+        "to": 39.969,
+        "max_db": -120.0,
+        "depth_db": 108.9,
+        "ok": true
+      }
+    ]
+  },
+  "texts": [
+    {
+      "text": "18 LEVELS UNDERGROUND",
+      "role": "hook",
+      "from": 0.0,
+      "box": [
+        246.0,
+        264.0,
+        585.0,
+        153.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 19.3,
+      "lines": 2,
+      "clipped": false,
+      "at": 0.1,
+      "off_frame": false
+    },
+    {
+      "text": "DERINKUYU: 280 FT DEEP",
+      "role": "term",
+      "from": 3.125,
+      "box": [
+        345.0,
+        300.0,
+        390.0,
+        105.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 13.1,
+      "lines": 2,
+      "clipped": false,
+      "at": 3.23,
+      "off_frame": false
+    },
+    {
+      "text": "A: DOORS  B: VENTS C: WATER WELL",
+      "role": "term",
+      "from": 15.0,
+      "box": [
+        219.0,
+        300.0,
+        642.0,
+        105.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 19.6,
+      "lines": 3,
+      "clipped": false,
+      "at": 15.1,
+      "off_frame": false
+    },
+    {
+      "text": "WATER WELL SEALED 200 FT DOWN",
+      "role": "term",
+      "from": 40.0,
+      "box": [
+        237.0,
+        300.0,
+        606.0,
+        105.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 13.2,
+      "lines": 2,
+      "clipped": false,
+      "at": 40.1,
+      "off_frame": false
+    }
+  ],
+  "sheets": {
+    "beats": "verify\\qa_final_v2\\beats_sheet.jpg",
+    "phone": "verify\\qa_final_v2\\phone_sheet.jpg",
+    "hook": "verify\\qa_final_v2\\hook_sheet.jpg"
+  },
+  "checks": [
+    {
+      "level": "PASS",
+      "check": "render vs plan",
+      "detail": "1080x1920, 60 fps, 55 s"
+    },
+    {
+      "level": "PASS",
+      "check": "frame 0",
+      "detail": "mean 40.6, contrast 29.9; still confirm it's a finished composition"
+    },
+    {
+      "level": "PASS",
+      "check": "hook text",
+      "detail": "'18 LEVELS UNDERGROUND' at 0.1 s: ~87.5 px font, largest of 2 lines (>= 84), contrast 19.3:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'DERINKUYU: 280 FT DEEP' at 3.23 s: ~58.3 px font, largest of 2 lines (>= 48), contrast 13.1:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'A: DOORS  B: VENTS C: WATER WELL' at 15.1 s: ~58.3 px font, largest of 3 lines (>= 48), contrast 19.6:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'WATER WELL SEALED 200 FT DOWN' at 40.1 s: ~58.3 px font, largest of 2 lines (>= 48), contrast 13.2:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "single-frame flashes",
+      "detail": "none"
+    },
+    {
+      "level": "WARN",
+      "check": "pops",
+      "detail": "small spikes at [0.167, 1.867, 2.017, 2.067, 3.55, 3.583, 3.633, 3.967, 4.067, 4.117, 4.167, 4.2, 4.233, 5.083, 5.117, 5.15, 5.2, 5.25, 5.35, 5.95, 6.317, 8.817, 10.983, 11.367, 11.417, 12.283, 12.333, 13.483, 13.883, 13.95, 13.983, 14.633, 14.667, 14.733, 14.85, 17.217, 20.367, 22.5, 29.0, 32.217, 32.683, 35.45, 37.967, 38.35, 43.183, 46.217, 50.183, 50.267, 50.317, 50.35, 52.167, 52.2, 52.25, 52.333, 52.5, 53.583]: intended hits, or glitches/stray transitions?"
+    },
+    {
+      "level": "INFO",
+      "check": "detected cuts",
+      "detail": "[8.75, 8.917, 11.25, 11.267, 11.3, 25.633, 32.5, 38.133, 40.0, 47.5]"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "0.17-1.73 s (1.57 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "12.33-13.48 s (1.15 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "27.82-29.0 s (1.18 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "30.08-32.22 s (2.13 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "32.68-34.4 s (1.72 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "41.03-42.7 s (1.67 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "44.17-46.22 s (2.05 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "46.22-47.5 s (1.28 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "47.88-50.18 s (2.3 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "52.5-53.58 s (1.08 s): designed hold or dead air?"
+    },
+    {
+      "level": "WARN",
+      "check": "frozen stretch",
+      "detail": "53.58-55.0 s (1.42 s): final hold"
+    },
+    {
+      "level": "FAIL",
+      "check": "loop seam",
+      "detail": "seam 0.551/255 = 2.97x median step (<=2, or <0.5/255), speed in/out ratio 0.86 (0.5-2)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudness",
+      "detail": "-14.0 LUFS (target -14.0 +/-1), true peak -1.1 dBTP (<= -1.0)"
+    },
+    {
+      "level": "INFO",
+      "check": "loudest moment",
+      "detail": "loudest 100 ms at 30.0 s (-4.9 dBFS); voice clock: confirm the payoff hit is the loudest non-voice sound and sits in a VO pause"
+    },
+    {
+      "level": "WARN",
+      "check": "silence before peak",
+      "detail": "silences >= 0.4 s below -30.0 dBFS: [{'from': 13.2, 'to': 13.7}, {'from': 22.6, 'to': 23.1}, {'from': 23.2, 'to': 23.7}, {'from': 39.1, 'to': 39.95}, {'from': 46.35, 'to': 46.9}, {'from': 53.85, 'to': 54.4}]"
+    },
+    {
+      "level": "PASS",
+      "check": "planned silence",
+      "detail": "39.375-39.969 s peaks at -120.0 dBFS, 108.9 dB under p90 (needs < -30.0 dBFS)"
+    }
+  ]
+}

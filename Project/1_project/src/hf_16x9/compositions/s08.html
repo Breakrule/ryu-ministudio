@@ -1,0 +1,91 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      /* Warm Dawn Bridge from s07 indigo toward s09 golden sunrise (ZERO jarring white flash! F12) */
+      background: linear-gradient(160deg, #24304E 0%, #4E4A62 55%, #8E655A 100%);
+      font-family: var(--font-sans);
+    }
+    #s08-map-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    
+    #s08-head { position: absolute; left: 110px; top: 88px; text-align: left; }
+    #s08-verdict-wrap { position: absolute; left: 1130px; right: 110px; top: 275px; text-align: left; }
+        
+    #s08-title {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 900;
+      color: #FFFBF4;
+      line-height: 1.08;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    #s08-who {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 16px;
+      opacity: 0;
+    }
+    #s08-headline {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 900;
+      color: #FFFBF4;
+      line-height: 1.08;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    #s08-sub {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 2px solid rgba(227, 176, 75, 0.5);
+      font-size: 30px;
+      font-weight: 500;
+      color: #F4E9DA;
+      line-height: 1.38;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+
+    <svg id="s08-map-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" data-layout-ignore>
+      <g transform="translate(80, 265) scale(1.24)">
+        <ellipse cx="415" cy="242" rx="385" ry="125" fill="#181E38" opacity="0.34"/>
+        <path id="s08-m4" d="M445,130 L590,105 L710,170 L750,275 L665,330 L535,310 L445,235 Z" fill="#4BA37B" opacity="0.35"/>
+        <path id="s08-m3" d="M330,120 L445,130 L445,235 L345,245 L305,190 Z" fill="#5CB58A" opacity="0.35"/>
+        <path id="s08-m2" d="M210,130 L330,120 L305,190 L345,245 L235,250 L185,190 Z" fill="#E3B04B" opacity="0.35"/>
+        <path id="s08-m1" d="M95,145 L210,130 L185,190 L235,250 L130,240 L72,190 Z" fill="#F2C86E" opacity="0.35"/>
+        <text x="155" y="96" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="24" fill="#FFFBF4">Sumba Barat Daya</text>
+        <text x="275" y="302" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="24" fill="#FFFBF4">Sumba Barat</text>
+        <text x="415" y="96" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="24" fill="#FFFBF4">Sumba Tengah</text>
+        <text x="615" y="242" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="24" fill="#182233">Sumba Timur</text>
+      </g>
+    </svg>
+        
+    <div id="s08-head" data-hold>
+      <h2 id="s08-title">Komitmen 4 Kabupaten se-Sumba</h2>
+    </div>
+
+    <div id="s08-verdict-wrap" data-hold>
+      <div id="s08-who">Komnas Perempuan · MoU &amp; Deklarasi Bersama</div>
+      <div id="s08-headline">Tradisi Bukan Dalih Pemaksaan</div>
+      <div id="s08-sub">Hukum negara dan martabat perempuan berdiri di atas segala bentuk paksaan.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s08-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s08-who", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.55);
+    tl.to("#s08-m1", { opacity: 1, duration: 0.4 }, 1.1);
+    tl.to("#s08-m2", { opacity: 1, duration: 0.4 }, 1.5);
+    tl.to("#s08-m3", { opacity: 1, duration: 0.4 }, 1.9);
+    tl.to("#s08-m4", { opacity: 1, duration: 0.4 }, 2.3);
+    tl.fromTo("#s08-headline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 4.8);
+    tl.fromTo("#s08-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 5.3);
+    tl.to("#s08-verdict-wrap", { y: -8, duration: 4.5, ease: "power1.inOut" }, 5.5);
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

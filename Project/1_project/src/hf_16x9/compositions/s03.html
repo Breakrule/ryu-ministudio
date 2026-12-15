@@ -1,0 +1,160 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #B86E4A;
+      font-family: var(--font-sans);
+    }
+    #s03-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    
+    #s03-copy {
+      position: absolute; left: 1185px; right: 95px; top: 115px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+        
+    #s03-heading {
+      font-family: var(--font-display);
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.06;
+      color: var(--ink);
+      text-wrap: balance;
+      opacity: 0;
+    }
+    #s03-lead {
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #3E271E;
+      opacity: 0;
+    }
+    .s03-row {
+      padding-top: 18px;
+      border-top: 2px solid rgba(56, 30, 18, 0.22);
+      opacity: 0;
+    }
+    .s03-row strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .s03-row span {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.34;
+    }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+
+    <svg id="s03-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" data-layout-ignore>
+      <!-- Full-bleed terracotta veranda left + sunlit warm-sand wall plane right -->
+      <rect width="1920" height="1080" fill="#B86E4A"/>
+      <rect width="1140" height="650" fill="#D48D64"/>
+      <rect x="1120" y="0" width="800" height="1080" fill="#F2DEC1"/>
+      <rect x="1116" y="0" width="12" height="1080" fill="#7D452B"/>
+      <!-- Sunlit Window to Sumba Hills -->
+      <rect x="160" y="88" width="760" height="365" fill="#FBE0BC"/>
+      <path d="M160,368 Q390,285 620,348 T920,315 L920,453 L160,453 Z" fill="#6AA161"/>
+      <path d="M460,328 Q660,340 920,315 L920,453 L460,453 Z" fill="#4E854B"/>
+      <rect x="160" y="88" width="760" height="22" fill="#633522"/>
+      <rect x="532" y="88" width="18" height="365" fill="#633522"/>
+      <rect x="160" y="436" width="760" height="22" fill="#522B1A"/>
+      <!-- Diagonal Golden Sunbeam -->
+      <polygon id="s03-sunbeam" points="160,458 920,458 1080,1080 40,1080" fill="#F9CE9C" opacity="0.24"/>
+      <!-- Warm Timber Floor -->
+      <rect y="715" width="1120" height="365" fill="#824A30"/>
+      <rect y="715" width="1120" height="16" fill="#633522"/>
+      <!-- Left Sculpted Elder -->
+      <g id="s03-fam-left" transform="translate(270,435) scale(1.18)">
+        <rect x="-62" y="145" width="118" height="130" rx="10" fill="#573120"/>
+        <path d="M-58,82 Q-8,66 48,86 L62,220 L-66,220 Z" fill="#1E2844"/>
+        <path d="M-12,78 L48,86 L56,174 L-8,174 Z" fill="#A84026"/>
+        <rect x="-60" y="144" width="118" height="12" fill="#E3B04B"/>
+        <rect x="-13" y="42" width="28" height="44" fill="#B97855"/>
+        <polygon points="-13,42 15,42 15,68 -6,54" fill="#8E5438"/>
+        <path d="M-32,-26 C-12,-40 22,-36 34,-12 C40,4 38,26 28,40 C16,54 -10,56 -26,42 C-38,28 -40,-8 -32,-26 Z" fill="#C98762"/>
+        <path d="M-32,-26 C-40,-8 -38,28 -26,42 C-14,52 4,54 14,48 C-6,44 -16,24 -16,-6 Z" fill="#AC6B4B"/>
+        <polygon points="16,-6 24,14 14,16" fill="#9E5E40"/>
+        <ellipse cx="-26" cy="10" rx="7" ry="12" fill="#B97855"/>
+        <rect x="4" y="-4" width="18" height="4" rx="2" fill="#3B2B29"/>
+        <ellipse cx="14" cy="6" rx="4.5" ry="3.5" fill="#1D2233"/>
+        <path d="M8,28 Q16,31 24,27" stroke="#6E3926" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M-36,-10 Q0,-30 38,-14 L34,-34 Q0,-48 -34,-32 Z" fill="#1E2844"/>
+        <rect x="-34" y="-22" width="68" height="7" fill="#E3B04B"/>
+        <path d="M36,106 L128,134 L122,152 L28,130 Z" fill="#C4825E"/>
+        <ellipse cx="130" cy="143" rx="14" ry="10" fill="#B97855"/>
+      </g>
+      <!-- Right Sculpted Elder -->
+      <g id="s03-fam-right" transform="translate(835,435) scale(1.18)">
+        <rect x="-56" y="145" width="118" height="130" rx="10" fill="#573120"/>
+        <path d="M-48,86 Q8,66 58,82 L66,220 L-62,220 Z" fill="#963924"/>
+        <path d="M-48,86 L12,78 L8,174 L-56,174 Z" fill="#233252"/>
+        <rect x="-58" y="144" width="118" height="12" fill="#E3B04B"/>
+        <rect x="-15" y="42" width="28" height="44" fill="#B97855"/>
+        <polygon points="-15,42 13,42 6,54 -15,68" fill="#8E5438"/>
+        <path d="M32,-26 C12,-40 -22,-36 -34,-12 C-40,4 -38,26 -28,40 C-16,54 10,56 26,42 C38,28 40,-8 32,-26 Z" fill="#C98762"/>
+        <path d="M32,-26 C40,-8 38,28 26,42 C14,52 -4,54 -14,48 C6,44 16,24 16,-6 Z" fill="#AC6B4B"/>
+        <polygon points="-16,-6 -24,14 -14,16" fill="#9E5E40"/>
+        <ellipse cx="26" cy="10" rx="7" ry="12" fill="#B97855"/>
+        <rect x="-22" y="-4" width="18" height="4" rx="2" fill="#3B2B29"/>
+        <ellipse cx="-14" cy="6" rx="4.5" ry="3.5" fill="#1D2233"/>
+        <path d="M-8,28 Q-16,31 -24,27" stroke="#6E3926" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M-34,-14 Q0,-46 36,-10 L32,-30 Q0,-48 -32,-30 Z" fill="#2C2528"/>
+        <path d="M-36,106 L-128,134 L-122,152 L-28,130 Z" fill="#C4825E"/>
+        <ellipse cx="-130" cy="143" rx="14" ry="10" fill="#B97855"/>
+      </g>
+      <!-- Council Table -->
+      <g id="s03-table" transform="translate(552,618) scale(1.12)">
+        <rect x="-155" y="0" width="310" height="24" rx="6" fill="#5C3220"/>
+        <rect x="-125" y="24" width="22" height="175" fill="#462517"/>
+        <rect x="103" y="24" width="22" height="175" fill="#462517"/>
+        <rect x="-108" y="-24" width="88" height="24" rx="4" fill="#1E2844"/>
+        <rect x="-108" y="-14" width="88" height="5" fill="#E3B04B"/>
+        <ellipse cx="6" cy="-7" rx="44" ry="11" fill="#D9A34A"/>
+        <path d="M-22,-9 Q6,-34 34,-9 Z" fill="#4C824A"/>
+        <g id="s03-mamuli" transform="translate(86,-40)">
+          <circle r="28" fill="#E3B04B" opacity="0.24"/>
+          <path d="M0,-20 C16,-20 22,-6 13,9 L5,18 L-5,18 L-13,9 C-22,-6 -16,-20 0,-20 Z" fill="#E3B04B"/>
+          <circle cx="0" cy="-2" r="6" fill="#5C3220"/>
+        </g>
+      </g>
+    </svg>
+        
+    <div id="s03-copy" data-hold>
+      <h2 id="s03-heading">Protokol Adat Asli</h2>
+      <p id="s03-lead">Tradisi lama <em>Marapu</em> (kepercayaan leluhur Sumba) berdiri di atas musyawarah terhormat.</p>
+      <div id="s03-p1" class="s03-row">
+        <strong>Kesepakatan Keluarga</strong>
+        <span>Restu kedua keluarga besar sebelum peminangan.</span>
+      </div>
+      <div id="s03-p2" class="s03-row">
+        <strong>Tata Krama Marapu</strong>
+        <span>Etika adat dan martabat perempuan dijaga.</span>
+      </div>
+      <div id="s03-p3" class="s03-row">
+        <strong>Rencana Belis</strong>
+        <span>Kesepakatan mahar adat secara terbuka.</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-sunbeam", { opacity: 0.16, x: -24 }, { opacity: 0.34, x: 24, duration: 17.0, ease: "none" }, 0.2);
+    tl.fromTo("#s03-copy", { y: 6 }, { y: -6, duration: 16.5, ease: "none" }, 0.4);
+    tl.fromTo("#s03-fam-left", { x: 235 }, { x: 270, duration: 0.9, ease: "power3.out" }, 0.25);
+    tl.fromTo("#s03-fam-right", { x: 870 }, { x: 835, duration: 0.9, ease: "power3.out" }, 0.25);
+    tl.fromTo("#s03-heading", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.45);
+    tl.fromTo("#s03-lead", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.15);
+    tl.fromTo("#s03-p1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 7.1);
+    tl.fromTo("#s03-p2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 10.1);
+    tl.fromTo("#s03-p3", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 13.0);
+    tl.fromTo("#s03-mamuli", { scale: 0.88 }, { scale: 1.08, duration: 3.2, ease: "power2.inOut" }, 13.2);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

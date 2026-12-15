@@ -1,0 +1,230 @@
+{
+  "file": "d:\\animation\\Mini Studio\\Project\\4_project\\billboard_evolution.mp4",
+  "info": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 60.0,
+    "dur": 32.0,
+    "vfr": false,
+    "avg_fps": 60.0,
+    "audio": true
+  },
+  "picture": {
+    "frame0": {
+      "mean": 113.7,
+      "contrast": 58.9
+    },
+    "flashes": [],
+    "pops": [
+      8.217,
+      11.25,
+      12.0,
+      20.0
+    ],
+    "cuts": [
+      1.5,
+      1.517,
+      1.533,
+      1.55,
+      1.567,
+      4.0,
+      4.017,
+      4.033,
+      4.05,
+      4.067,
+      4.1,
+      8.0,
+      8.017,
+      8.033,
+      8.05,
+      8.067,
+      16.0,
+      16.017,
+      20.067,
+      20.083,
+      20.1,
+      20.117,
+      20.133,
+      20.15,
+      20.217,
+      22.0,
+      22.017,
+      22.033,
+      22.05,
+      22.067,
+      22.083,
+      22.1,
+      22.117,
+      22.133,
+      22.15,
+      22.167,
+      22.183,
+      22.2,
+      26.0,
+      29.333,
+      29.35
+    ],
+    "frozen": [],
+    "flat": [],
+    "median_step": 0.287,
+    "loop": {
+      "seam": 0.525,
+      "seam_vs_median": 1.83,
+      "duplicate": false,
+      "speed_ratio": 0.64
+    }
+  },
+  "cuts_vs_plan": null,
+  "audio": {
+    "lufs": -14.2,
+    "true_peak": -1.2,
+    "loudest_at": 22.0,
+    "loudest_db": -4.7,
+    "p90_db": -10.0,
+    "silence_threshold_db": -30.0,
+    "silences": [
+      {
+        "from": 21.3,
+        "to": 21.95
+      }
+    ],
+    "silence_before_peak": true,
+    "planned_silences": [
+      {
+        "from": 21.3,
+        "to": 21.94,
+        "max_db": -78.4,
+        "depth_db": 68.4,
+        "ok": true
+      }
+    ]
+  },
+  "texts": [
+    {
+      "text": "BIGGER BILLBOARD SMALLER PROMISES",
+      "role": "hook",
+      "from": 0.0,
+      "box": [
+        108.0,
+        264.0,
+        864.0,
+        165.0
+      ],
+      "px": 88,
+      "font_px": 87.5,
+      "contrast": 17.3,
+      "lines": 2,
+      "clipped": false,
+      "at": 0.1,
+      "off_frame": false
+    },
+    {
+      "text": "BILLBOARD LEVELS UP, PROMISES GO MICRO!",
+      "role": "term",
+      "from": 4.0,
+      "box": [
+        195.0,
+        300.0,
+        690.0,
+        117.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 12.2,
+      "lines": 2,
+      "clipped": false,
+      "at": 4.1,
+      "off_frame": false
+    },
+    {
+      "text": "BILLBOARD EVOLUTION BY THE NUMBERS",
+      "role": "term",
+      "from": 12.0,
+      "box": [
+        195.0,
+        300.0,
+        690.0,
+        117.0
+      ],
+      "px": 58,
+      "font_px": 58.3,
+      "contrast": 12.7,
+      "lines": 2,
+      "clipped": false,
+      "at": 12.1,
+      "off_frame": false
+    }
+  ],
+  "sheets": {
+    "beats": "d:\\animation\\Mini Studio\\Project\\4_project\\verify\\qa_final_v2\\beats_sheet.jpg",
+    "phone": "d:\\animation\\Mini Studio\\Project\\4_project\\verify\\qa_final_v2\\phone_sheet.jpg",
+    "hook": "d:\\animation\\Mini Studio\\Project\\4_project\\verify\\qa_final_v2\\hook_sheet.jpg"
+  },
+  "checks": [
+    {
+      "level": "PASS",
+      "check": "render vs plan",
+      "detail": "1080x1920, 60 fps, 32 s"
+    },
+    {
+      "level": "PASS",
+      "check": "frame 0",
+      "detail": "mean 113.7, contrast 58.9; still confirm it's a finished composition"
+    },
+    {
+      "level": "PASS",
+      "check": "hook text",
+      "detail": "'BIGGER BILLBOARD SMALLER PROMISES' at 0.1 s: ~87.5 px font, largest of 2 lines (>= 84), contrast 17.3:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'BILLBOARD LEVELS UP, PROMISES GO MICRO!' at 4.1 s: ~58.3 px font, largest of 2 lines (>= 48), contrast 12.2:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "term text",
+      "detail": "'BILLBOARD EVOLUTION BY THE NUMBERS' at 12.1 s: ~58.3 px font, largest of 2 lines (>= 48), contrast 12.7:1 (>= 7:1)"
+    },
+    {
+      "level": "PASS",
+      "check": "single-frame flashes",
+      "detail": "none"
+    },
+    {
+      "level": "WARN",
+      "check": "pops",
+      "detail": "small spikes at [8.217, 11.25, 12.0, 20.0]: intended hits, or glitches/stray transitions?"
+    },
+    {
+      "level": "INFO",
+      "check": "detected cuts",
+      "detail": "[1.5, 1.517, 1.533, 1.55, 1.567, 4.0, 4.017, 4.033, 4.05, 4.067, 4.1, 8.0, 8.017, 8.033, 8.05, 8.067, 16.0, 16.017, 20.067, 20.083, 20.1, 20.117, 20.133, 20.15, 20.217, 22.0, 22.017, 22.033, 22.05, 22.067, 22.083, 22.1, 22.117, 22.133, 22.15, 22.167, 22.183, 22.2, 26.0, 29.333, 29.35]"
+    },
+    {
+      "level": "PASS",
+      "check": "loop seam",
+      "detail": "seam 0.525/255 = 1.83x median step (<=2, or <0.5/255), speed in/out ratio 0.64 (0.5-2)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudness",
+      "detail": "-14.2 LUFS (target -14.0 +/-1), true peak -1.2 dBTP (<= -1.0)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudest moment",
+      "detail": "loudest 100 ms at 22.0 s (-4.7 dBFS); hero moment at 22.0 s (offset +0.00 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "silence before peak",
+      "detail": "silences >= 0.4 s below -30.0 dBFS: [{'from': 21.3, 'to': 21.95}]"
+    },
+    {
+      "level": "PASS",
+      "check": "planned silence",
+      "detail": "21.3-21.94 s peaks at -78.4 dBFS, 68.4 dB under p90 (needs < -30.0 dBFS)"
+    }
+  ]
+}

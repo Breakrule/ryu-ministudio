@@ -1,0 +1,246 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #reset-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-reset" data-width="1080" data-height="1920">
+    <img id="bg-cockpit" src="assets/sprites/bg-cockpit-360x640.png" alt="" style="display: none" />
+    <img id="bg-arcade" src="assets/sprites/bg-arcade-360x640.png" alt="" style="display: none" />
+    <img id="bg-nightstand" src="assets/sprites/bg-nightstand-360x640.png" alt="" style="display: none" />
+    <img id="ph-turn1" src="assets/sprites/prop-phone-turn1.png" alt="" style="display: none" />
+    <img id="ph-turn2" src="assets/sprites/prop-phone-turn2.png" alt="" style="display: none" />
+    <img id="ph-down" src="assets/sprites/prop-phone-down.png" alt="" style="display: none" />
+    <img id="spr-cat" src="assets/sprites/slot-cat.svg" alt="" style="display: none" />
+    <img id="spr-alert" src="assets/sprites/slot-alert.svg" alt="" style="display: none" />
+    <img id="spr-star" src="assets/sprites/slot-star.svg" alt="" style="display: none" />
+    <img id="spr-heart" src="assets/sprites/slot-heart.svg" alt="" style="display: none" />
+    <canvas
+      id="reset-canvas"
+      width="1080"
+      height="1920"
+      role="img"
+      aria-label="Peaceful 16-bit wooden nightstand as phone is set face-down into warm bedside lamplight"
+      data-layout-allow-overflow
+    ></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      clamp01,
+      easeInOutCubic,
+      easeOutCubic,
+      lerp,
+      mulberry32,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { drawIrisWipe } from "../engine/camera.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawSplitDivider } from "../engine/ui-widgets.js";
+    import {
+      V2_PAL,
+      applyBayerTint,
+      blitSpriteCentered,
+      blitWorldBackdrop,
+      drawArcadeSlotOverlay,
+      drawCrispBadge,
+      drawPosterHeadline,
+    } from "../engine/v2-worlds.js";
+    import { EPISODE } from "../episode.config.js";
+
+    const canvas = document.getElementById("reset-canvas");
+    const bgCockpit = document.getElementById("bg-cockpit");
+    const bgArcade = document.getElementById("bg-arcade");
+    const bgNight = document.getElementById("bg-nightstand");
+    const phTurn1 = document.getElementById("ph-turn1");
+    const phTurn2 = document.getElementById("ph-turn2");
+    const phDown = document.getElementById("ph-down");
+    const slotSprites = {
+      cat: document.getElementById("spr-cat"),
+      alert: document.getElementById("spr-alert"),
+      star: document.getElementById("spr-star"),
+      heart: document.getElementById("spr-heart"),
+    };
+
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const nextFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DURATION = EPISODE.reset.duration; // 7.5s (global 40.5..48.0)
+
+    // Deterministic gentle warm dust motes drifting across lamplight so ending stays alive
+    const MOTES = (() => {
+      const rng = mulberry32(4207);
+      return Array.from({ length: 22 }, () => ({
+        x: 24 + rng() * 312,
+        y: 230 + rng() * 330,
+        sp: 12 + rng() * 14,
+        ph: rng() * Math.PI * 2,
+      }));
+    })();
+
+    function drawOutgoingVS(buf, t) {
+      blitWorldBackdrop(buf, bgCockpit, { zoom: 1.05, pivX: 180, pivY: 420, fallbackHex: "#090E1F" });
+      applyBayerTint(buf, 0, 180, 180, VIRTUAL_H - 180, "#080D1C", 0.55);
+      const slotOpts = { zoom: 0.62, pivX: 170, pivY: 360, offsetX: 92, offsetY: 12 };
+      blitWorldBackdrop(nextFb, bgArcade, { ...slotOpts, fallbackHex: "#0B0D21" });
+      const spin = (4.0 + t) * 8.5;
+      drawArcadeSlotOverlay(nextFb, 9.0 + t, {
+        reelScrolls: [spin, spin * 1.18, spin * 1.34],
+        leverPull: 0.4,
+        jackpotGlow: 0.4,
+        sprites: slotSprites,
+        ...slotOpts,
+      });
+      for (let y = 180; y < VIRTUAL_H; y++) {
+        const off = y * VIRTUAL_W;
+        buf.u32.set(nextFb.u32.subarray(off + 180, off + VIRTUAL_W), off + 180);
+      }
+      drawSplitDivider(buf, 180, {
+        topY: 184,
+        botY: 590,
+        lineHex: "#56E4EA",
+        outlineHex: V2_PAL.outline,
+        badgeText: "VS",
+        badgeY: 368,
+      });
+    }
+
+    function drawNightstandStage(buf, t) {
+      const out = V2_PAL.outline;
+
+      // Silky slow cinematic pull-back (1.06 -> 1.00 across 1.7..7.5s) keeps final peaceful poster genuinely alive!
+      const zoom = lerp(1.06, 1.0, seg(t, 1.7, 5.8, easeOutCubic));
+      const pivX = 180;
+      const pivY = 420;
+      const mx = (wx) => Math.round(pivX + (wx - pivX) * zoom);
+      const my = (wy) => Math.round(pivY + (wy - pivY) * zoom);
+
+      blitWorldBackdrop(buf, bgNight, { zoom, pivX, pivY, fallbackHex: "#07121C" });
+
+      // Cold residual screen blue fades continuously into warm golden lamplight across 0.2s..2.8s
+      const blueFade = 1 - seg(t, 0.25, 2.2, easeOutCubic);
+      if (blueFade > 0.02) {
+        applyBayerTint(buf, 0, 220, VIRTUAL_W, VIRTUAL_H - 220, "#1C5C96", 0.28 * blueFade);
+      }
+
+      // Warm breathing amber bedside lamp aura & gentle room glow around lamp (78, 334)
+      const lampWarm = seg(t, 1.4, 2.0, easeOutCubic);
+      const breathWave = Math.sin(t * 2.4);
+      const lampBreath = 1 + breathWave * 0.16;
+      buf.drawBayerRadialGlow(mx(78), my(334), (82 + 38 * lampWarm) * lampBreath, "#FFE099", 0.30 + 0.22 * lampWarm);
+      applyBayerTint(buf, 0, 224, VIRTUAL_W, 316, "#E69B3A", (0.10 + 0.07 * breathWave) * lampWarm);
+
+      // Gentle drifting night clouds & shimmering stars inside moonlit window (x=225..329, y=253..345)
+      const cloudX = mx(230 + ((t * 14) % 72));
+      buf.fillRect(cloudX, my(302), Math.round(26 * zoom), Math.round(5 * zoom), "#193052");
+      buf.fillRect(cloudX + 6, my(298), Math.round(14 * zoom), Math.round(4 * zoom), "#193052");
+      const twinkle = Math.sin(t * 4.2) > 0;
+      buf.fillRect(mx(242), my(274), 3, 3, twinkle ? "#FFFFFF" : "#6A8CB5");
+      buf.fillRect(mx(266), my(266), 3, 3, !twinkle ? "#FFF0B5" : "#6A8CB5");
+      buf.fillRect(mx(308), my(324), 3, 3, twinkle ? "#C9F6FF" : "#4E6E94");
+
+      // Multi-pose 3/4 perspective phone-placement animation with CONNECTED pajama forearm/sleeve!
+      if (t < 0.9) {
+        const py = Math.round(lerp(362, 396, seg(t, 0.0, 0.9, easeInOutCubic)));
+        // Shaded navy pajama sleeve extending cleanly from right screen edge into hand wrist
+        buf.fillShadedCapsule(368, my(py + 22), mx(274), my(py + 6), 11 * zoom, ["#1A2C4A", "#2A446E", "#466899"], {
+          outlineHex: out,
+        });
+        blitSpriteCentered(buf, phTurn1, mx(240), my(py), Math.round(146 * zoom), Math.round(128 * zoom));
+      } else if (t < 1.7) {
+        const py = Math.round(lerp(398, 446, seg(t, 0.9, 0.8, easeInOutCubic)));
+        buf.fillShadedCapsule(368, my(py + 20), mx(274), my(py + 6), 11 * zoom, ["#1A2C4A", "#2A446E", "#466899"], {
+          outlineHex: out,
+        });
+        blitSpriteCentered(buf, phTurn2, mx(240), my(py), Math.round(146 * zoom), Math.round(128 * zoom));
+      } else {
+        // Subtle 2px cushioned landing settle on touchdown (1.7..1.92s = 42.2s global!)
+        const settle = Math.round(Math.sin(clamp01((t - 1.7) / 0.22) * Math.PI) * 2);
+        blitSpriteCentered(buf, phDown, mx(240), my(466 + settle), Math.round(150 * zoom), Math.round(132 * zoom));
+
+        // Soft warm contact puff dots right at touchdown (1.7..2.35s)
+        if (t < 2.35) {
+          const pp = clamp01((t - 1.7) / 0.65);
+          for (let i = 0; i < 6; i++) {
+            const ang = (i / 6) * Math.PI * 2;
+            const dx = Math.round(mx(240) + Math.cos(ang) * lerp(32, 62, easeOutCubic(pp)));
+            const dy = Math.round(my(484) + Math.sin(ang) * lerp(8, 16, easeOutCubic(pp)));
+            buf.fillCircle(dx, dy, pp < 0.5 ? 2.5 : 1.5, "#FFE0A8", out);
+          }
+        }
+      }
+
+      // Continuous drifting warm golden dust motes in lamplight (keeps living poster alive through 48.0s!)
+      for (const m of MOTES) {
+        const pyMote = 224 + (((m.y - 224 - t * m.sp) % 320) + 320) % 320;
+        const pxMote = Math.round(m.x + Math.sin(t * 1.9 + m.ph) * 8);
+        buf.fillRect(pxMote, Math.round(pyMote), 3, 3, lampWarm > 0.3 ? "#FFE6A8" : "#9AE6FF");
+      }
+
+      // Clean Bayer-ramped SCREEN OFF badge (2.0..3.7s) -> frameless warm title-screen footer (3.7..7.5s)
+      // Placed cleanly at y=552/y=548 above the brass drawer knob (y=584) so ZERO collision!
+      if (t >= 2.0 && t < 3.7) {
+        const bA = Math.min(clamp01((t - 2.0) / 0.2), clamp01((3.7 - t) / 0.16));
+        drawCrispBadge(buf, 180, 554, "SCREEN OFF", {
+          scale: 2,
+          color: "#5EF280",
+          border: "#5EF280",
+          bg: "#121C29",
+          alpha: bA,
+        });
+      } else if (t >= 3.7) {
+        // Frameless peaceful poster typography on clean dark walnut apron above brass knob
+        drawPixelText(buf, "REST · RECOVER", 180, 548, {
+          scale: 2,
+          color: "#FFE6A8",
+          outlineColor: out,
+          align: "center",
+        });
+      }
+    }
+
+    function renderAt(tLocal) {
+      const t = Math.max(0, Math.min(DURATION, tLocal));
+
+      // Fast warm amber iris (0.0..0.18s, jumping 0.58 -> 1.00 = 0f exact cut, 100% open by 40.68s!)
+      if (t < 0.18) {
+        drawOutgoingVS(fb, t);
+        drawNightstandStage(nextFb, t);
+        const ip = lerp(0.58, 1.0, easeOutCubic(clamp01(t / 0.18)));
+        drawIrisWipe(fb, nextFb, ip, 180, 320, "#FFE0A8");
+        // Keep top headline headroom clean warm twilight sky right at t=0.0
+        for (let y = 0; y < 186; y++) {
+          const row = y * VIRTUAL_W;
+          fb.u32.set(nextFb.u32.subarray(row, row + VIRTUAL_W), row);
+        }
+      } else {
+        drawNightstandStage(fb, t);
+      }
+
+      drawPosterHeadline(fb, EPISODE.reset.headlines, t);
+      fb.present(canvas);
+    }
+
+    const clockObj = { t: 0 };
+    const tl = gsap.timeline({ paused: true });
+    tl.to(clockObj, { t: DURATION, duration: DURATION, ease: "none", onUpdate: () => renderAt(clockObj.t) }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-reset"] = tl;
+
+    [bgCockpit, bgArcade, bgNight, phTurn1, phTurn2, phDown].forEach((im) => {
+      if (im && !im.complete) im.addEventListener("load", () => renderAt(clockObj.t), { once: true });
+    });
+    renderAt(0);
+  </script>
+</template>

@@ -1,0 +1,181 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #1B2038;
+      font-family: var(--font-sans);
+    }
+    
+    #s06-split { position: absolute; inset: 0; display: flex; flex-direction: row; }
+    #s06-left { flex: 1; padding: 130px 90px 190px 130px; display: flex; flex-direction: column; justify-content: center; }
+    #s06-right { flex: 1; padding: 130px 130px 190px 90px; display: flex; flex-direction: column; justify-content: center; }
+    #s06-elder-box {
+      position: absolute; left: 130px; right: 130px; top: 110px; bottom: 165px;
+      display: flex; flex-direction: row; align-items: center; gap: 76px; opacity: 0;
+    }
+    #s06-portrait-wrap { width: 510px; height: 610px; flex: 0 0 510px; }
+        
+    #s06-left { background: linear-gradient(160deg, #F5E5CC 0%, #EBD2B0 100%); color: var(--ink); opacity: 0; }
+    #s06-right { background: linear-gradient(160deg, #2D192B 0%, #442235 100%); color: #FFF8F0; opacity: 0; }
+    .s06-h {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.06;
+      margin-bottom: 32px;
+      text-wrap: balance;
+    }
+    #s06-left .s06-h { color: #194A34; }
+    #s06-right .s06-h { color: #FF947A; }
+    .s06-list { display: flex; flex-direction: column; gap: 22px; }
+    .s06-item {
+      padding-top: 18px;
+      border-top: 2px solid rgba(25, 74, 52, 0.22);
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.32;
+      opacity: 0;
+    }
+    #s06-right .s06-item { border-top-color: rgba(255, 148, 122, 0.28); color: #FFF3EC; }
+
+    #s06-elder-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #221E42 0%, #3E2334 100%);
+      opacity: 0;
+    }
+    #s06-portrait-wrap {
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #F0BA8E 0%, #D98E62 100%);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.36);
+    }
+    #s06-quote-col {
+      flex: 1;
+      text-align: left;
+    }
+    #s06-q-text {
+      font-family: var(--font-display);
+      font-size: 66px;
+      font-weight: 900;
+      line-height: 1.14;
+      color: #FFFBF4;
+      text-wrap: balance;
+    }
+    #s06-q-text span { color: #FF947A; font-style: italic; }
+    #s06-q-attr {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 2px solid rgba(227, 176, 75, 0.45);
+      font-size: 30px;
+      font-weight: 600;
+      color: #E3B04B;
+    }
+    #s06-q-sub {
+      margin-top: 10px;
+      font-size: 28px;
+      font-weight: 400;
+      color: #D7DDF0;
+      line-height: 1.38;
+    }
+  </style>
+  <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
+    <!-- Beat 1: Full-Bleed Split Horizon (Zero card clutter, concise 3 pairs) -->
+    <div id="s06-split">
+      <div id="s06-left">
+        <h2 class="s06-h">Adat Asli</h2>
+        <div class="s06-list">
+          <div id="s06-l1" class="s06-item">Restu kedua keluarga besar</div>
+          <div id="s06-l2" class="s06-item">Tata krama <em>Marapu</em> terjaga</div>
+          <div id="s06-l3" class="s06-item">Dapat ditolak secara terhormat</div>
+        </div>
+      </div>
+
+      <div id="s06-right">
+        <h2 class="s06-h">Penyimpangan</h2>
+        <div class="s06-list">
+          <div id="s06-r1" class="s06-item">Tanpa persetujuan perempuan</div>
+          <div id="s06-r2" class="s06-item">Memotong negosiasi <em>belis</em></div>
+          <div id="s06-r3" class="s06-item">Tekanan rasa malu sosial</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 2: Dignified 4_ref Row-7 Faceted Close-Up Portrait of Marapu Elder (F7 FIXED!) -->
+    <div id="s06-elder-bg"></div>
+    <div id="s06-elder-box" data-hold>
+      <div id="s06-portrait-wrap">
+        <svg viewBox="0 0 480 560" style="width:100%;height:100%;display:block;" data-layout-ignore>
+          <!-- Warm sunlit horizon inside portrait frame -->
+          <circle cx="240" cy="230" r="165" fill="#FDE7C6" opacity="0.52"/>
+          <path d="M0,455 Q160,415 320,445 T480,430 L480,560 L0,560 Z" fill="#C97E54" opacity="0.45"/>
+          <!-- Broad Draped Tenun Shoulders -->
+          <path d="M22,560 L64,405 Q240,362 416,405 L458,560 Z" fill="#1E2844"/>
+          <path d="M116,386 L364,386 L396,560 L84,560 Z" fill="#A63F26"/>
+          <path d="M240,386 L364,386 L396,560 L240,560 Z" fill="#88311C"/>
+          <rect x="64" y="454" width="352" height="20" fill="#E3B04B"/>
+          <rect x="64" y="484" width="352" height="8" fill="#F6E6CF" opacity="0.75"/>
+          <!-- Sculpted Neck + Cast Chin Shadow -->
+          <rect x="198" y="314" width="84" height="84" fill="#AE6F4E"/>
+          <polygon points="198,314 282,314 282,356 226,348" fill="#884F35"/>
+          <!-- Ears with Inner Shadow -->
+          <ellipse cx="146" cy="236" rx="14" ry="26" fill="#C4825D"/>
+          <ellipse cx="148" cy="236" rx="6" ry="13" fill="#9E5E40"/>
+          <ellipse cx="334" cy="236" rx="14" ry="26" fill="#A46445"/>
+          <ellipse cx="332" cy="236" rx="6" ry="13" fill="#844B32"/>
+          <!-- Sculpted Jaw & Cheekbones (4_ref faceted planar lighting) -->
+          <path d="M150,180 C150,126 190,104 240,104 C290,104 330,126 330,180 L324,264 C320,308 282,340 240,344 C198,340 160,308 156,264 Z" fill="#C98762"/>
+          <!-- Right-half shadow plane -->
+          <path d="M240,104 C290,104 330,126 330,180 L324,264 C320,308 282,340 240,344 Z" fill="#AE6D4C"/>
+          <!-- Cheekbone highlight plane left -->
+          <polygon points="164,218 206,214 196,262 164,252" fill="#D59672" opacity="0.55"/>
+          <!-- Faceted Nose Bridge & Shadow Under Nose -->
+          <polygon points="240,192 254,252 240,256" fill="#925438"/>
+          <polygon points="228,250 252,250 240,260" fill="#8A4D33"/>
+          <!-- Dignified Silver-Grey Eyebrows -->
+          <path d="M174,196 Q196,188 218,195 L216,204 Q196,198 175,204 Z" fill="#DDD6CA"/>
+          <path d="M262,195 Q284,188 306,196 L305,204 Q284,198 264,204 Z" fill="#C4BDB1"/>
+          <!-- Calm Serious Almond Eyes (ZERO cartoon dots!) -->
+          <path d="M180,218 Q197,209 214,218 Q197,226 180,218 Z" fill="#FBF6EE"/>
+          <circle cx="197" cy="218" r="6" fill="#1D2233"/>
+          <path d="M178,216 Q197,207 216,216" stroke="#3D241C" stroke-width="3.5" fill="none"/>
+          <path d="M266,218 Q283,209 300,218 Q283,226 266,218 Z" fill="#EFE7DC"/>
+          <circle cx="283" cy="218" r="6" fill="#1D2233"/>
+          <path d="M264,216 Q283,207 302,216" stroke="#3D241C" stroke-width="3.5" fill="none"/>
+          <!-- Solemn Closed Mouth & Neat Silver Elder Mustache / Chin Beard -->
+          <path d="M206,282 Q240,271 274,282 L270,290 Q240,282 210,290 Z" fill="#DDD6CA"/>
+          <path d="M218,296 Q240,294 262,296" stroke="#6E3826" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M214,322 Q240,336 266,322 L258,342 Q240,348 222,342 Z" fill="#D2CBBF"/>
+          <!-- Sumba Traditional Headcloth (Tera) with Layered Folds -->
+          <path d="M138,184 Q240,140 342,184 L334,112 Q240,68 146,112 Z" fill="#1E2844"/>
+          <path d="M240,74 Q292,80 334,112 L342,184 Q292,158 240,156 Z" fill="#151D34"/>
+          <path d="M142,156 Q240,122 338,156 L336,138 Q240,104 144,138 Z" fill="#E3B04B"/>
+          <path d="M144,130 Q240,98 336,130 L334,120 Q240,88 146,120 Z" fill="#A63F26"/>
+        </svg>
+      </div>
+      <div id="s06-quote-col">
+        <div id="s06-q-text">“Pemaksaan di jalanan <span>membajak</span> nilai leluhur.”</div>
+        <div id="s06-q-attr">Sikap Tokoh Adat Marapu Sumba</div>
+        <div id="s06-q-sub">Adat Sumba menjunjung martabat perempuan, bukan kekerasan.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-left", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, 0.15);
+    tl.fromTo("#s06-right", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, 0.35);
+    tl.fromTo("#s06-l1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.7);
+    tl.fromTo("#s06-l2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.95);
+    tl.fromTo("#s06-l3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 1.2);
+    tl.fromTo("#s06-r1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.9);
+    tl.fromTo("#s06-r2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 5.0);
+    tl.fromTo("#s06-r3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 7.9);
+    tl.to("#s06-split", { opacity: 0, scale: 0.97, duration: 0.45, ease: "power2.in" }, 10.65);
+    tl.fromTo("#s06-elder-bg", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 10.85);
+    tl.fromTo("#s06-elder-box", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 11.05);
+    tl.fromTo("#s06-portrait-wrap", { scale: 0.95 }, { scale: 1.02, duration: 9.8, ease: "power1.out" }, 11.2);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

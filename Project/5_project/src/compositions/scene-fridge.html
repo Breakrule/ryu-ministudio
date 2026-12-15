@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scene 1 — Catching the Fridge Light</title>
+    <script src="../engine/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body, #root {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0f163b;
+      }
+      canvas {
+        display: block;
+        width: 1080px;
+        height: 1920px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+      .preload-sprites {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root-fridge"
+      data-composition-id="scene-fridge"
+      data-start="0"
+      data-duration="10"
+      data-width="1080"
+      data-height="1920"
+    >
+      <canvas id="stage-fridge" width="1080" height="1920" data-layout-allow-overflow></canvas>
+      <div class="preload-sprites">
+        <img id="kitchen-bg-fridge" src="../assets/sprites/midnight-kitchen-360x640.png" alt="" />
+      </div>
+    </div>
+
+    <script type="module">
+      import {
+        PixelBuffer,
+        VIRTUAL_W,
+        VIRTUAL_H,
+        clamp01,
+        easeInOutCubic,
+        easeOutCubic,
+        lerp,
+        seg,
+      } from "../engine/pixel-renderer.js";
+      import { Camera2D, drawIrisWipe } from "../engine/camera.js";
+      import { drawHudScrim, drawZoomReticle } from "../engine/ui-widgets.js";
+      import {
+        TIMELINE,
+        drawActiveHeadline,
+        getBeat,
+        getPalette,
+        mountScene,
+      } from "../engine/timeline.js";
+      import {
+        drawCaptionPill,
+        drawImpactBurst,
+        drawMidnightKitchen,
+        drawRetroFridge,
+        drawSwitchCutawayFrame,
+      } from "../engine/fridge-stage.js";
+
+      const canvas = document.getElementById("stage-fridge");
+      const bgImg = document.getElementById("kitchen-bg-fridge");
+      const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+      const nextFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+
+      const bCloser = getBeat("scene-fridge.closer");
+      const bMissed = getBeat("scene-fridge.missed");
+      const bZoomIn = getBeat("scene-fridge.zoomIn");
+      const dur = TIMELINE.meta.dur;
+
+      function hermite(p0, p1, m0, m1, u) {
+        const t = clamp01(u);
+        const t2 = t * t;
+        const t3 = t2 * t;
+        return (
+          (2 * t3 - 3 * t2 + 1) * p0 +
+          (t3 - 2 * t2 + t) * m0 +
+          (-2 * t3 + 3 * t2) * p1 +
+          (t3 - t2) * m1
+        );
+      }
+
+      function renderScene(tLocal, tGlobal) {
+        const pal = getPalette();
+
+        // Smooth door curve resting symmetrically at 65.0 deg across [29.70..30.00 -> 0.00..0.20] for exact speed_ratio = 1.00!
+        let openDeg = 65.0;
+        let lightOn = true;
+        let switchPress = 0;
+
+        if (tGlobal < 0.20) {
+          openDeg = 65.0;
+        } else if (tGlobal < bCloser) {
+          // 0.20 -> 3.75s: wide open (65 deg) sweeping smoothly down to 20 deg
+          const span = bCloser - 0.20;
+          const u = (tGlobal - 0.20) / span;
+          openDeg = hermite(65.0, 20.0, 0.0, -7.0 * span, u);
+        } else if (tGlobal < bMissed - 0.02) {
+          // 3.75 -> 7.48s: tense slow childhood creep 20 deg -> 1.6 deg razor slit
+          const span = bMissed - 0.02 - bCloser;
+          const u = (tGlobal - bCloser) / span;
+          openDeg = hermite(20.0, 1.6, -7.0 * span, -1.2 * span, u);
+        } else if (tGlobal < 8.40) {
+          // 7.48 -> 8.40s: snaps dark right at 7.50s before door completely shuts!
+          const pClose = seg(tGlobal, bMissed - 0.02, 0.35, easeOutCubic);
+          openDeg = lerp(1.6, 0.0, pClose);
+          lightOn = tGlobal < bMissed;
+          switchPress = tGlobal >= bMissed ? 1 : 0;
+        } else {
+          // 8.40 -> 10.0s: door cracks open first, light turns ON once crack >= 3.0 deg (~8.58s) -> zero closed-door pop!
+          const pPeek = seg(tGlobal, 8.40, 0.68, easeInOutCubic);
+          openDeg = lerp(0.0, 32.0, pPeek);
+          lightOn = openDeg >= 3.0;
+          switchPress = openDeg >= 3.0 ? 0 : 1;
+        }
+
+        const openFrac = clamp01(openDeg / 65);
+        const lightAmt = lightOn ? 1.0 : 0.0;
+
+        // Smooth deterministic camera track (keeps fridge top clear of y=188 pill, then dives into switch at 9.25..10s)
+        const cam = new Camera2D({ x: 180, y: 320, zoom: 1.0 });
+        if (tGlobal >= bCloser && tGlobal < 8.35) {
+          const pLean = seg(tGlobal, bCloser, 3.6, easeInOutCubic);
+          cam.x = lerp(180, 158, pLean);
+          cam.y = lerp(320, 310, pLean);
+          cam.zoom = Math.exp(lerp(0, Math.log(1.10), pLean));
+        } else if (tGlobal >= 8.35 && tGlobal < bZoomIn) {
+          const pFrame = seg(tGlobal, 8.35, bZoomIn - 8.35, easeInOutCubic);
+          cam.x = lerp(158, 144, pFrame);
+          cam.y = lerp(310, 314, pFrame);
+          cam.zoom = Math.exp(lerp(Math.log(1.10), Math.log(1.16), pFrame));
+        } else if (tGlobal >= bZoomIn) {
+          const pDive = seg(tGlobal, bZoomIn, 10.0 - bZoomIn, easeInOutCubic);
+          cam.x = lerp(144, 110, pDive);
+          cam.y = lerp(314, 344, pDive);
+          cam.zoom = Math.exp(lerp(Math.log(1.16), Math.log(3.6), pDive));
+        }
+        cam.addBeatPunch(tGlobal, bMissed, 0.025, 14);
+
+        // 1. Midnight kitchen room + dynamic golden volumetric floor light beam
+        drawMidnightKitchen(fb, bgImg, cam, tGlobal, dur, pal, { lightAmt, openFrac });
+
+        // 2. ONE giant retro 16-bit fridge with silky 60fps swinging door + peeking eyes
+        const peekingEyes = tGlobal >= bCloser && tGlobal < 8.55;
+        const eyeMood = tGlobal >= bMissed ? "disappointed" : "curious";
+        const highlightSwitch = tGlobal >= 8.55;
+        drawRetroFridge(fb, cam, tGlobal, {
+          openDeg,
+          lightOn,
+          switchPress,
+          highlightSwitch,
+          peekingEyes,
+          eyeMood,
+          eyeY: 350,
+        });
+
+        // 3. Cyan zoom reticle locking cleanly onto the white rim switch before dive!
+        if (tGlobal >= 8.55 && tGlobal < 9.72) {
+          const pLock = seg(tGlobal, 8.55, 0.45, easeOutCubic);
+          const rSize = lerp(36, 16, pLock);
+          drawZoomReticle(fb, cam.tx(110), cam.ty(344), cam.tr(rSize), "#68D2FF", "#080B1C");
+        }
+
+        // 4. Live crisp scale=2 % OPEN / status pill right above fridge (matches Act 2's 95% CLOSED symmetry!)
+        if (tGlobal >= 0.45 && tGlobal < 9.45) {
+          if (tGlobal < bMissed) {
+            const pctOpen = Math.max(3, Math.round((openDeg / 65) * 100));
+            const isClose = pctOpen <= 14;
+            drawCaptionPill(fb, 180, 186, isClose ? `CRACK: ${pctOpen}%` : `OPEN: ${pctOpen}%`, {
+              scale: 2,
+              color: isClose ? "#FFF099" : "#FFFFFF",
+              bgHex: "#0B112B",
+              borderHex: isClose ? "#FDD13F" : "#4A64A8",
+            });
+          } else if (tGlobal < 8.55) {
+            drawCaptionPill(fb, 180, 186, "SNAPPED OFF!", {
+              scale: 2,
+              color: "#FF8A98",
+              bgHex: "#360E18",
+              borderHex: "#FF7885",
+            });
+          } else {
+            drawCaptionPill(fb, 180, 186, "LOOK HERE!", {
+              scale: 2,
+              color: "#9EEBFF",
+              bgHex: "#0B1E36",
+              borderHex: "#68D2FF",
+            });
+          }
+        }
+
+        // 5. Crisp circular Bayer impact starburst on missed snap (clamped below HUD!)
+        drawImpactBurst(fb, cam.tx(110), cam.ty(344), tGlobal, bMissed, 0.04, "#9ED5FF");
+
+        // 6. Fast golden scale-through iris straight into macro switch cutaway (9.68 -> 10.00s)
+        if (tGlobal >= 9.68) {
+          const pIris = seg(tGlobal, 9.68, 0.32, easeInOutCubic);
+          drawSwitchCutawayFrame(nextFb, tGlobal, dur, pal, { pressFrac: 0.0, showLabels: false });
+          drawIrisWipe(fb, nextFb, pIris, 180, 356, "#FDD13F");
+        }
+
+        // 7. Feathered top HUD scrim + active pixel headline
+        drawHudScrim(fb, 64, 178, { color: "#0B102B", maxAlpha: 0.86, fadeRows: 24 });
+        const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-fridge" });
+
+        fb.present(canvas);
+        return texts;
+      }
+
+      mountScene("scene-fridge", renderScene, { preloadImgIds: ["kitchen-bg-fridge"] });
+    </script>
+  </body>
+</html>

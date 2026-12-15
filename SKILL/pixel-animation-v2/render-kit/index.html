@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"palette","type":"enum","label":"Palette Theme","default":"cyberTerminal","options":[
+      {"value":"financeGold","label":"Vault & Gold (Finance)"},
+      {"value":"cyberTerminal","label":"Cyber & Terminal (Tech / AI)"},
+      {"value":"parchmentHistory","label":"Chronicle & Brass (History)"},
+      {"value":"kitchenWarm","label":"Hearth & Spice (Food / Craft)"},
+      {"value":"arcadeNeon","label":"Arcade & Synth (Gaming / Lists)"},
+      {"value":"oceanicMap","label":"Atlas & Ocean (Maps / Travel)"},
+      {"value":"cobaltBone","label":"Cobalt & Synovial (Science)"},
+      {"value":"berryMucosa","label":"Berry & Mucosa (Bio)"},
+      {"value":"plumCellular","label":"Plum & Hepatocyte (Cells)"},
+      {"value":"midnightAcoustic","label":"Midnight & Acoustic (Audio)"},
+      {"value":"stormNight","label":"Storm & Electric (Weather)"},
+      {"value":"medicalCutaway","label":"Histology Cutaway (Medical)"}
+    ]},
+    {"id":"color-ground","type":"color","label":"Ground Color","default":"#0B131E"},
+    {"id":"color-ink","type":"color","label":"Text Ink","default":"#FFFFFF"},
+    {"id":"color-accent","type":"color","label":"Punchline Gold","default":"#FDD13F"},
+    {"id":"watermark","type":"string","label":"Optional Handle","default":""}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universal 8-Bit Pixel Explainer — HyperFrames Render Kit</title>
+    <script src="engine/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0b131e;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      canvas {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Root HyperFrames Composition (9:16 Vertical, 1080x1920 @ 60fps).
+      Single source of truth: timeline.json -> run `node engine/sfx-synth.mjs && node scripts/sync-timeline.mjs`.
+    -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- BEGIN TIMELINE_TRACKS (auto-generated from timeline.json by scripts/sync-timeline.mjs) -->
+      <div
+        id="scene-hook"
+        class="clip"
+        data-composition-id="scene-hook"
+        data-composition-src="compositions/scene-hook.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="0"
+        data-duration="7"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <div
+        id="scene-mechanism"
+        class="clip"
+        data-composition-id="scene-mechanism"
+        data-composition-src="compositions/scene-mechanism.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="7"
+        data-duration="6.25"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <div
+        id="scene-payoff"
+        class="clip"
+        data-composition-id="scene-payoff"
+        data-composition-src="compositions/scene-payoff.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="13.25"
+        data-duration="6.75"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <audio
+        id="bgm-main"
+        class="clip"
+        src="assets/audio/bgm-8bit-loop.wav"
+        data-start="0"
+        data-duration="20"
+        data-track-index="2"
+        data-volume="0.52"
+      ></audio>
+      <!-- Accent 4-swatch reveal on term beat -->
+      <audio
+        id="sfx-term-pop"
+        class="clip"
+        src="assets/audio/sfx-pop.wav"
+        data-start="3.491"
+        data-duration="0.15"
+        data-track-index="3"
+        data-volume="0.3"
+      ></audio>
+      <!-- Camera dive into 4x4 pixel grid -->
+      <audio
+        id="sfx-zoom-grid"
+        class="clip"
+        src="assets/audio/sfx-whoosh.wav"
+        data-start="6.753"
+        data-duration="0.44"
+        data-track-index="3"
+        data-volume="0.25"
+      ></audio>
+      <!-- Digital step-glitch accent as 4x4 threshold matrix materializes -->
+      <audio
+        id="sfx-grid-glitch"
+        class="clip"
+        src="assets/audio/sfx-glitch.wav"
+        data-start="7.021"
+        data-duration="0.32"
+        data-track-index="4"
+        data-volume="0.22"
+      ></audio>
+      <!-- Grid switches from flat band to Bayer pattern -->
+      <audio
+        id="sfx-grid-step"
+        class="clip"
+        src="assets/audio/sfx-bloop.wav"
+        data-start="10.189"
+        data-duration="0.16"
+        data-track-index="3"
+        data-volume="0.28"
+      ></audio>
+      <!-- Loudest payoff impact after 0.65s silence drop -->
+      <audio
+        id="sfx-payoff-hit"
+        class="clip"
+        src="assets/audio/sfx-payoff.wav"
+        data-start="13.988"
+        data-duration="0.72"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+      <!-- END TIMELINE_TRACKS -->
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const rootTl = gsap.timeline({ paused: true });
+      rootTl.to({}, { duration: 20 }, 0);
+      window.__timelines["main"] = rootTl;
+      window.DUR = 20;
+      window.FPS = 60;
+    </script>
+  </body>
+</html>

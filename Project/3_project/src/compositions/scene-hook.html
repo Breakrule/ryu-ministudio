@@ -1,0 +1,311 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #hook-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-hook" data-width="1080" data-height="1920">
+    <img id="kitchen-bg" src="../assets/sprites/kitchen-bg-360x640.png" alt="" style="display:none" />
+    <canvas id="hook-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      clamp01,
+      easeInCubic,
+      easeInOutCubic,
+      easeOutCubic,
+      lerp,
+      seg,
+      springStep,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D, drawIrisWipe } from "../engine/camera.js";
+    import {
+      drawHudScrim,
+      drawSpeechBubble,
+      drawZoomReticle,
+    } from "../engine/ui-widgets.js";
+    import {
+      drawCaptionPill,
+      drawGummyBear,
+      drawImpactBurst,
+      drawKawaiiMicrobe,
+      drawKitchenStage,
+      drawLabBackdrop,
+      drawRetroTimerBadge,
+      periodicGummyHoverY,
+    } from "../engine/five-sec-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("hook-canvas");
+    const bgImg = document.getElementById("kitchen-bg");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const labFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const landT = getBeat("scene-hook.land");
+    const rushT = getBeat("scene-hook.rush");
+    const instantT = getBeat("scene-hook.instant");
+    const zoomOutT = getBeat("scene-hook.zoomOut");
+
+    const FLOOR_Y = 472;
+
+    const RUNNERS = [
+      { side: -1, startX: 28, endX: 122, y: 486, delay: 0.0, scale: 0.94, seed: 1 },
+      { side: 1, startX: 332, endX: 238, y: 482, delay: 0.12, scale: 0.98, seed: 2 },
+      { side: -1, startX: 16, endX: 98, y: 506, delay: 0.24, scale: 0.88, seed: 3 },
+      { side: 1, startX: 344, endX: 262, y: 504, delay: 0.34, scale: 0.9, seed: 4 },
+      { side: -1, startX: 48, endX: 142, y: 466, delay: 0.46, scale: 0.84, seed: 5 },
+      { side: 1, startX: 312, endX: 222, y: 468, delay: 0.56, scale: 0.86, seed: 6 },
+    ];
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      // Clean decisive camera moves (locked steady at 1.38x during 4.35..10.45s -> zero raster-step pops!)
+      // Then genuine scale-through zoom (10.45..11.25s) bridging gummy_bear into Scene 2 lab stage!
+      const cam = new Camera2D({ x: 180, y: 320, zoom: 1.0 });
+      cam.evalTrack(tGlobal, [
+        { t: 0.0, x: 180, y: 320, zoom: 1.0 },
+        { t: rushT, x: 180, y: 320, zoom: 1.0 },
+        { t: rushT + 0.65, x: 180, y: 425, zoom: 1.38, ease: easeInOutCubic },
+        { t: zoomOutT, x: 180, y: 425, zoom: 1.38 },
+        { t: scene.end, x: 180, y: 448, zoom: 3.1, ease: easeOutCubic },
+      ]);
+      cam.addBeatPunch(tGlobal, landT, 0.032, 14);
+      cam.addBeatPunch(tGlobal, instantT, 0.03, 16);
+
+      drawKitchenStage(fb, bgImg, cam, tGlobal, DUR, pal);
+
+      // Fast punchy hook drop (0.22s..0.9375s -> lands by 0.94s, zero 1s stall!)
+      const hoverY = periodicGummyHoverY(tGlobal, DUR, 268, 5.5);
+      const dropStart = 0.22;
+      const dropP = seg(tGlobal, dropStart, landT - dropStart, easeInCubic);
+      const gummyWorldY = lerp(hoverY, FLOOR_Y - 26, dropP);
+
+      // Squash & stretch + lively post-landing wobble (eliminates 2.0..3.12s freeze!)
+      let squashX = 1.0;
+      let squashY = 1.0;
+      let wobbleX = 0;
+      if (tGlobal >= landT) {
+        const sq = springStep(tGlobal - landT, 1.0, 0.0, { freq: 3.6, zeta: 0.42 });
+        squashX = 1.0 + 0.32 * sq;
+        squashY = 1.0 - 0.28 * sq;
+        if (tGlobal < rushT) {
+          wobbleX = Math.sin((tGlobal - landT) * 4.5) * 2.5;
+        }
+      } else if (dropP > 0.12) {
+        squashX = 1.0 - 0.12 * dropP;
+        squashY = 1.0 + 0.16 * dropP;
+      }
+
+      // Draw falling speed lines ONLY when actually falling (vy > threshold, never stationary!)
+      if (tGlobal > dropStart + 0.08 && tGlobal < landT - 0.04) {
+        const gx0 = cam.tx(180);
+        const gy0 = cam.ty(gummyWorldY - 38);
+        const len = Math.round(10 + 22 * dropP);
+        for (let s = -1; s <= 1; s++) {
+          fb.drawLine(gx0 + s * 18, gy0 - len, gx0 + s * 18, gy0 - 4, "#FFE0A8");
+        }
+      }
+
+      // Impact dust rings
+      if (tGlobal >= landT && tGlobal < landT + 0.55) {
+        const dp = clamp01((tGlobal - landT) / 0.55);
+        const r = Math.round(18 + easeOutCubic(dp) * 48);
+        fb.drawDottedEllipse(cam.tx(180), cam.ty(FLOOR_Y), cam.tr(r), cam.tr(r * 0.28), "#FFE0A8", 28);
+      }
+
+      // Teaser peeking bacteria emerge asymmetrically from floor seams by t=1.8s..3.75s (no mirror twinning!)
+      if (tGlobal >= 1.8 && tGlobal < rushT) {
+        const peekL = seg(tGlobal, 1.8, 0.55, easeOutCubic);
+        const peekR = seg(tGlobal, 2.08, 0.55, easeOutCubic);
+        const bobL = Math.sin(tGlobal * 8.5) * 3;
+        const bobR = Math.cos(tGlobal * 7.8 + 1.1) * 3;
+        if (peekL > 0.02) {
+          drawKawaiiMicrobe(fb, cam.tx(lerp(8, 72, peekL)), cam.ty(486 + bobL), {
+            scale: cam.zoom * 1.12 * peekL,
+            t: tGlobal,
+            mood: "happy",
+            facing: 1,
+            running: false,
+            seed: 1,
+          });
+        }
+        if (peekR > 0.02) {
+          drawKawaiiMicrobe(fb, cam.tx(lerp(352, 296, peekR)), cam.ty(474 + bobR), {
+            scale: cam.zoom * 1.08 * peekR,
+            t: tGlobal,
+            mood: "happy",
+            facing: -1,
+            running: false,
+            seed: 2,
+          });
+        }
+      }
+
+      // Hero Gummy Bear mood & active look-around
+      let mood = "surprised";
+      let lookX = 0;
+      let lookY = 0.6;
+      let sweat = false;
+      let armAngle = -0.85;
+      if (tGlobal >= landT && tGlobal < rushT) {
+        mood = "worried";
+        lookX = Math.sin((tGlobal - landT) * 3.8) * 0.9;
+        lookY = 0.25;
+        sweat = tGlobal >= 2.1;
+        armAngle = Math.sin(tGlobal * 5) * 0.2;
+      } else if (tGlobal >= rushT && tGlobal < instantT) {
+        mood = "worried";
+        lookX = Math.sin(tGlobal * 6.5) * 0.85;
+        lookY = 0.4;
+        sweat = true;
+        armAngle = -0.35;
+      } else if (tGlobal >= instantT) {
+        mood = "surprised";
+        lookY = -0.8;
+        sweat = true;
+        armAngle = -0.7;
+      }
+
+      const gx = cam.tx(180 + wobbleX);
+      const gy = cam.ty(gummyWorldY);
+      const germsClinging = tGlobal >= instantT ? 4 : 0;
+
+      drawGummyBear(fb, gx, gy, {
+        scale: cam.zoom * 1.15,
+        squashX,
+        squashY,
+        t: tGlobal,
+        mood,
+        lookX,
+        lookY,
+        sweat,
+        armAngle,
+        shadowOnFloorY: cam.ty(FLOOR_Y + 4),
+        germsOnBody: germsClinging,
+      });
+
+      // Full Bacteria Squad Sprint on `rushT` (with smooth ease-in spawn -> zero pop spikes!)
+      if (tGlobal >= rushT - 0.05) {
+        for (const r of RUNNERS) {
+          const spawnP = seg(tGlobal, rushT + r.delay, 0.2, easeOutCubic);
+          const runP = seg(tGlobal, rushT + r.delay, 1.4, easeOutCubic);
+          if (spawnP <= 0.02) continue;
+          const wx = lerp(r.startX, r.endX, runP);
+          const hop = Math.abs(Math.sin(tGlobal * 14 + r.seed)) * (runP < 0.98 ? 5.5 : 2.5);
+          drawKawaiiMicrobe(fb, cam.tx(wx), cam.ty(r.y - hop), {
+            scale: cam.zoom * r.scale * spawnP,
+            t: tGlobal,
+            mood: "happy",
+            facing: -r.side,
+            running: runP < 0.98,
+            seed: r.seed,
+          });
+        }
+      }
+
+      // Instant-transfer hero microbe leaps onto gummy head waving big scale=2 "HI!" bubble
+      if (tGlobal >= instantT - 0.08) {
+        const hopP = seg(tGlobal, instantT - 0.08, 0.34, easeOutCubic);
+        const mx = lerp(122, 180, hopP);
+        const arc = Math.sin(hopP * Math.PI) * 38;
+        const my = lerp(486, FLOOR_Y - 64, hopP) - arc;
+        drawKawaiiMicrobe(fb, cam.tx(mx), cam.ty(my), {
+          scale: cam.zoom * 1.05,
+          t: tGlobal,
+          mood: "happy",
+          facing: 1,
+          running: false,
+          seed: 99,
+        });
+        const bubblePop = springStep(tGlobal - (instantT + 0.14), 0, 1, { freq: 3.4, zeta: 0.7 });
+        drawSpeechBubble(fb, cam.tx(mx + 48), cam.ty(my - 30), "HI!", {
+          scale: 2,
+          tall: false,
+          tailDir: "bottom-left",
+          popProgress: bubblePop,
+        });
+      }
+
+      // Zoom reticle lock just before zoom
+      if (tGlobal >= rushT - 0.65 && tGlobal < rushT + 0.3) {
+        const retP = seg(tGlobal, rushT - 0.65, 0.45, easeOutCubic);
+        drawZoomReticle(fb, cam.tx(180), cam.ty(FLOOR_Y - 12), lerp(64, 42, retP), "#56E4EA");
+      }
+
+      // Arcade Countdown Badge + exact 0.1X SLOW rate (5.0 -> 4.35 S over 6.56 s = exact 0.10 S/s!)
+      const badgeHide = 1 - seg(tGlobal, zoomOutT, 0.32, easeInOutCubic);
+      if (badgeHide > 0.05) {
+        let timerStr = "5.0 S";
+        let isAlert = false;
+        if (tGlobal >= landT && tGlobal < instantT) {
+          const val = Math.max(4.1, 5.0 - (tGlobal - landT) * 0.1).toFixed(1);
+          timerStr = `${val} S`;
+        } else if (tGlobal >= instantT) {
+          timerStr = "< 1 SEC";
+          isAlert = true;
+        }
+        const badgePulse = isAlert ? 1 + 0.06 * Math.exp(-9 * (tGlobal - instantT)) : 1.0;
+        drawRetroTimerBadge(fb, 180, 518, timerStr, {
+          alert: isAlert,
+          scale: 2,
+          pulse: badgePulse,
+        });
+
+        // Phone-legible scale=2 provenance / slow-mo tag below timer!
+        if (tGlobal >= landT && tGlobal < instantT) {
+          drawCaptionPill(fb, 180, 554, "0.1X SLOW", {
+            scale: 2,
+            color: "#9ED5FF",
+            bgHex: "#151D29",
+            borderHex: "#4B86B0",
+          });
+        } else if (tGlobal >= instantT + 0.25) {
+          drawCaptionPill(fb, 180, 554, "2,560 TESTS", {
+            scale: 2,
+            color: "#FFE8D6",
+            bgHex: "#1C0E16",
+            borderHex: "#8A4D5E",
+          });
+        }
+      }
+
+      // Motivated scale-through radial wipe into Scene 2 Lab Bench across 10.65..11.25s (zero hard cut!)
+      const bridgeIris = seg(tGlobal, zoomOutT + 0.2, scene.end - (zoomOutT + 0.2), easeInOutCubic);
+      if (bridgeIris > 0.005) {
+        drawLabBackdrop(labFb, tGlobal, DUR, pal);
+        drawIrisWipe(fb, labFb, bridgeIris, 180, 360, "#FDD13F");
+      }
+
+      // Crisp 2-frame Bayer radial burst BEHIND top HUD scrim (zero y=186 rectangle glitch!)
+      drawImpactBurst(fb, gx, gy, tGlobal, instantT, 0.036, "#FFF2C2");
+
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.9, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-hook" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-hook", renderAt, { preloadImgIds: ["kitchen-bg"] });
+  </script>
+</template>

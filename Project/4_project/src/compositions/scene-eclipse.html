@@ -1,0 +1,306 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #eclipse-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-eclipse" data-width="1080" data-height="1920">
+    <img id="street-bg" src="../assets/sprites/street-bg-360x640.png" alt="" style="display:none" />
+    <canvas id="eclipse-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      easeInCubic,
+      easeInOutCubic,
+      easeOutBack,
+      easeOutCubic,
+      lerp,
+      seg,
+      springStep,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D, drawIrisWipe } from "../engine/camera.js";
+    import { drawHudScrim, drawSpeechBubble } from "../engine/ui-widgets.js";
+    import {
+      drawCampaignBillboard,
+      drawCaptionPill,
+      drawChartStageFrame,
+      drawHappySun,
+      drawImpactBurst,
+      drawKucingOren,
+      drawShadeTree,
+      drawStreetBackdrop,
+      drawStreetLamp,
+      drawStreetTraffic,
+      drawTopDownCutawayWipe,
+    } from "../engine/baliho-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("eclipse-canvas");
+    const bgImg = document.getElementById("street-bg");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const streetFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const loopDay1Fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+
+    const cutInT = getBeat("scene-eclipse.cutIn");
+    const silenceT = getBeat("scene-eclipse.silenceStart");
+    const eclipseT = getBeat("scene-eclipse.eclipse");
+    const commentT = getBeat("scene-eclipse.comment");
+    const loopReturnT = getBeat("scene-eclipse.loopReturn");
+
+    const GROUND_Y = 496;
+
+    function drawRoadsideAt(targetFb, cam, tGlobal, pal, isLoopDay1 = false) {
+      const isEclipsed = !isLoopDay1 && tGlobal >= eclipseT;
+      const eclipseP = isEclipsed ? seg(tGlobal, eclipseT, 0.22, easeOutCubic) : 0;
+
+      // 1. Bright Sunny Daytime Sky -> Dramatic Dark Starry Solar Eclipse!
+      drawStreetBackdrop(targetFb, bgImg, cam, tGlobal, DUR, pal, { eclipseAmt: eclipseP });
+
+      // 2. Radiant Golden Sun at (306, 216) -> glowing crescent peeks behind MEGA-BILLBOARD corner!
+      drawHappySun(targetFb, cam.tx(306), cam.ty(216), tGlobal, {
+        scale: cam.zoom,
+        eclipsed: isEclipsed,
+      });
+
+      if (isLoopDay1) {
+        // EXACT Frame-0 Sunny Day 1 Street (pixel-exact periodic seamless loop!)
+        drawStreetLamp(targetFb, cam.tx(18), cam.ty(GROUND_Y), false, tGlobal);
+        drawShadeTree(targetFb, cam.tx(292), cam.ty(GROUND_Y), tGlobal, { cut: false });
+        drawKucingOren(targetFb, cam.tx(272), cam.ty(GROUND_Y + 6), tGlobal, {
+          scale: cam.zoom * 0.92,
+          mood: "sleepy",
+          lookX: -0.75,
+          lookY: -0.5,
+          sweat: false,
+          flashlight: false,
+        });
+        drawCampaignBillboard(targetFb, cam.tx(118), cam.ty(GROUND_Y), {
+          w: cam.tr(92),
+          h: cam.tr(88),
+          poleH: cam.tr(46),
+          faceFrac: 0.42,
+          stage: 1,
+          t: tGlobal,
+          showMagnifier: false,
+          mega: false,
+          badgeLabel: "CYCLE 1",
+        });
+        drawStreetTraffic(targetFb, tGlobal, DUR, cam.ty(GROUND_Y), { eclipsed: false });
+        return;
+      }
+
+      // --- BEFORE ECLIPSE (20.00..22.00s): Exact Cycle 3 continuity + crane clear of Sun + cat sprints left! ---
+      if (!isEclipsed) {
+        drawStreetLamp(targetFb, cam.tx(18), cam.ty(GROUND_Y), false, tGlobal);
+
+        // Exact consistent Cycle 3 tree (shakes nervously once cone lands, zero retconned eyes!)
+        drawShadeTree(targetFb, cam.tx(292), cam.ty(GROUND_Y), tGlobal, {
+          cut: false,
+          shaking: tGlobal >= silenceT,
+        });
+
+        // 2 startled pixel birds visibly fleeing upward-left from tree canopy across 20.5..21.9s!
+        const birdP = seg(tGlobal, cutInT + 0.45, 1.45, easeOutCubic);
+        if (birdP > 0.02 && birdP < 0.98) {
+          const flap = Math.sin(tGlobal * 26) > 0 ? -3 : 3;
+          for (let b = 0; b < 2; b++) {
+            const bx = Math.round(lerp(288 + b * 14, 155 - b * 36, birdP));
+            const by = Math.round(lerp(358 - b * 14, 212 - b * 14, birdP));
+            targetFb.drawLine(bx - 6, by + flap, bx, by, "#FFFFFF", "#08101C");
+            targetFb.drawLine(bx, by, bx + 6, by + flap, "#FFFFFF", "#08101C");
+          }
+        }
+
+        // Exact Cycle 3 Billboard continuity (184x182 + CYCLE 3 badge matching 10.5s!)
+        drawCampaignBillboard(targetFb, cam.tx(136), cam.ty(GROUND_Y), {
+          w: 184,
+          h: 182,
+          poleH: 62,
+          faceFrac: 0.93,
+          stage: 3,
+          t: tGlobal,
+          showMagnifier: false,
+          mega: false,
+          badgeLabel: "CYCLE 3",
+        });
+
+        // Crane cable cleanly at x=336 (clear of Sun at x=306!) lowering orange cone beside tree
+        const coneP = seg(tGlobal, cutInT + 0.25, 0.7, easeOutCubic);
+        const coneY = Math.round(lerp(270, GROUND_Y - 14, coneP));
+        targetFb.drawLine(336, 250, 336, coneY - 6, "#FDD13F", "#08101C");
+        targetFb.fillRect(330, coneY - 6, 12, 6, "#FDD13F");
+        targetFb.fillRect(327, coneY + 8, 18, 4, "#08101C");
+        targetFb.fillRect(330, coneY + 2, 12, 8, "#FF5E3A");
+        targetFb.fillRect(332, coneY - 2, 8, 5, "#FFFFFF");
+
+        // Cat actively sprints from right (272) -> left (80) during 21.35..21.98s (zero teleport!)
+        const fleeP = seg(tGlobal, silenceT + 0.05, eclipseT - (silenceT + 0.05), easeInOutCubic);
+        const catX = lerp(272, 80, fleeP);
+        drawKucingOren(targetFb, cam.tx(catX), cam.ty(GROUND_Y + 6), tGlobal, {
+          scale: 0.92,
+          mood: "worried",
+          lookX: fleeP > 0.05 ? -0.9 : 0.2,
+          lookY: -0.5,
+          sweat: true,
+          running: fleeP > 0.02 && fleeP < 0.98,
+        });
+
+        // Pre-payoff silence (21.30..21.94s): ominous MEGA-BILLBOARD edge looms cleanly LEFT of Sun!
+        if (tGlobal >= silenceT) {
+          const loomP = seg(tGlobal, silenceT, 0.55, easeOutCubic);
+          const shiv = Math.sin(tGlobal * 48) * 1.8;
+          const dropY = Math.round(lerp(186, 214, loomP));
+          targetFb.fillRect(42 + shiv, 186, 232, Math.max(4, dropY - 186), "#0A1424");
+          targetFb.fillRect(42 + shiv, dropY - 3, 232, 3, "#FDD13F");
+          drawCaptionPill(targetFb, 158 + shiv, dropY + 10, "MOVE TREE!", {
+            scale: 2,
+            color: "#FFE866",
+            bgHex: "#36121A",
+            borderHex: "#FF7885",
+          });
+        }
+
+        drawStreetTraffic(targetFb, tGlobal, DUR, cam.ty(GROUND_Y), { eclipsed: false });
+        return;
+      }
+
+      // --- HERO TWIST PAYOFF (22.00..29.00s): TREE STUMP + SELF-LIT MEGA-BILLBOARD ECLIPSE + FLASHLIGHT CAT! ---
+      const slamP = seg(tGlobal, eclipseT, 0.2, easeOutBack);
+      const megaDropOff = Math.round(lerp(-165, 0, slamP));
+
+      // Giant self-lit MEGA-BILLBOARD (x=46..326 -> eclipses 75% of Sun at (306,216) AND leaves left streetlamp 100% visible!)
+      drawCampaignBillboard(targetFb, cam.tx(186), cam.ty(GROUND_Y + megaDropOff), {
+        w: 280,
+        h: 218,
+        poleH: 48,
+        faceFrac: 0.97,
+        stage: 4,
+        t: tGlobal,
+        showMagnifier: false,
+        mega: true,
+        badgeLabel: null,
+      });
+
+      // Unoccluded Lit Left Streetlamp casting warm flickering cone in daytime eclipse!
+      drawStreetLamp(targetFb, cam.tx(18), cam.ty(GROUND_Y), true, tGlobal);
+
+      // Cute sad tree stump + continuous fluttering green leaves on right curb
+      drawShadeTree(targetFb, cam.tx(310), cam.ty(GROUND_Y), tGlobal, {
+        cut: true,
+        cutTime: eclipseT,
+      });
+
+      // Orange street cat on left sweeping a glowing flashlight beam across the dark sidewalk!
+      drawKucingOren(targetFb, cam.tx(80), cam.ty(GROUND_Y + 6), tGlobal, {
+        scale: 1.0,
+        mood: "worried",
+        lookX: 0.5,
+        lookY: -0.4,
+        sweat: true,
+        flashlight: true,
+      });
+
+      // Crisp scale=2 "SO DARK!" bubble anchored DIRECTLY above the cat (clear of billboard chin, 100% opaque by 22.25s!)
+      if (tGlobal >= eclipseT + 0.08 && tGlobal < commentT) {
+        const bPop = springStep(tGlobal - (eclipseT + 0.08), 0, 1, { freq: 4.2, zeta: 0.75 });
+        drawSpeechBubble(targetFb, 122, GROUND_Y - 56, "SO DARK!", {
+          scale: 2,
+          tall: false,
+          tailDir: "bottom-left",
+          popProgress: bPop,
+        });
+      }
+
+      // Banners safely ABOVE y <= 468 (73% height — completely clear of bottom Shorts/Reels/TikTok UI!)
+      if (tGlobal >= eclipseT + 0.2 && tGlobal < commentT) {
+        drawCaptionPill(targetFb, 212, 464, "BILLBOARD ECLIPSE", {
+          scale: 2,
+          color: "#FFE866",
+          bgHex: "#101E33",
+          borderHex: "#FDD13F",
+        });
+      }
+
+      // Two-lane street traffic with bright yellow headlights ON in broad daylight!
+      drawStreetTraffic(targetFb, tGlobal, DUR, cam.ty(GROUND_Y), { eclipsed: true });
+
+      // On-grid Comment CTA Pill (26.00..28.75s, safely at y=458 above Shorts bottom UI, exits before 29.0s!)
+      const pillOut = seg(tGlobal, loopReturnT - 0.25, 0.24, easeInCubic);
+      if (tGlobal >= commentT && pillOut < 0.98) {
+        const pillIn = seg(tGlobal, commentT, 0.18, easeOutCubic);
+        const py = Math.round(lerp(560, 458, pillIn) + pillOut * 160);
+        const pulse = Math.round(Math.sin((tGlobal - commentT) * Math.PI * 4) * 3);
+        if (py < 610) {
+          drawCaptionPill(targetFb, 206, py + pulse, "DROP A COMMENT!", {
+            scale: 2,
+            color: "#FFFFFF",
+            bgHex: "#1E6E3B",
+            borderHex: "#58F07A",
+            padX: 10,
+            padY: 6,
+          });
+        }
+      }
+    }
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+      const cam = new Camera2D({ x: 180, y: 320, zoom: 1.0 });
+      cam.addBeatPunch(tGlobal, eclipseT, 0.032, 14);
+      cam.addBeatPunch(tGlobal, commentT, 0.024, 14);
+
+      // Fast crisp 0.24s top-down cyan cutaway wipe (100% settled BEFORE 20.30s beats_sheet!)
+      const wipeInP = seg(tGlobal, cutInT, 0.24, easeInOutCubic);
+      const irisOutP = seg(tGlobal, loopReturnT, 0.72, easeInOutCubic);
+
+      if (wipeInP < 0.995) {
+        drawChartStageFrame(fb, tGlobal, DUR, pal, {
+          chartInT: 12.0,
+          overloadT: 16.0,
+          showLabels: false,
+        });
+        drawRoadsideAt(streetFb, cam, tGlobal, pal, false);
+        drawTopDownCutawayWipe(fb, streetFb, wipeInP, 186, "#7CE8F5");
+      } else {
+        drawRoadsideAt(fb, cam, tGlobal, pal, false);
+      }
+
+      // Seamless golden iris wipe back to sunny Day 1 street matching exact Frame 0!
+      if (irisOutP > 0.005) {
+        const loopCam = new Camera2D({ x: 180, y: 320, zoom: 1.0 });
+        drawRoadsideAt(loopDay1Fb, loopCam, tGlobal, pal, true);
+        drawIrisWipe(fb, loopDay1Fb, irisOutP, 180, 340, "#FDD13F");
+      }
+
+      drawImpactBurst(fb, 186, 340, tGlobal, eclipseT, 0.036, "#FFF7CC");
+
+      drawHudScrim(fb, 66, 194, { color: pal.bgBottom, maxAlpha: 0.92, fadeRows: 28 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-eclipse" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-eclipse", renderAt, { preloadImgIds: ["street-bg"] });
+  </script>
+</template>

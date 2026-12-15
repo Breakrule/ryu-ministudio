@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scene 3 — Caught It Wide Open!</title>
+    <script src="../engine/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body, #root {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0f163b;
+      }
+      canvas {
+        display: block;
+        width: 1080px;
+        height: 1920px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+      .preload-sprites {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root-payoff"
+      data-composition-id="scene-payoff"
+      data-start="18.125"
+      data-duration="11.875"
+      data-width="1080"
+      data-height="1920"
+    >
+      <canvas id="stage-payoff" width="1080" height="1920" data-layout-allow-overflow></canvas>
+      <div class="preload-sprites">
+        <img id="kitchen-bg-payoff" src="../assets/sprites/midnight-kitchen-360x640.png" alt="" />
+      </div>
+    </div>
+
+    <script type="module">
+      import {
+        PixelBuffer,
+        VIRTUAL_W,
+        VIRTUAL_H,
+        clamp01,
+        easeInOutCubic,
+        easeOutCubic,
+        lerp,
+        seg,
+      } from "../engine/pixel-renderer.js";
+      import { Camera2D } from "../engine/camera.js";
+      import { drawHudScrim } from "../engine/ui-widgets.js";
+      import {
+        TIMELINE,
+        drawActiveHeadline,
+        getBeat,
+        getPalette,
+        mountScene,
+      } from "../engine/timeline.js";
+      import {
+        drawCaptionPill,
+        drawImpactBurst,
+        drawMidnightKitchen,
+        drawPixelFinger,
+        drawRetroFridge,
+        drawSwitchCutawayFrame,
+        drawTopDownCutawayWipe,
+      } from "../engine/fridge-stage.js";
+
+      const canvas = document.getElementById("stage-payoff");
+      const bgImg = document.getElementById("kitchen-bg-payoff");
+      const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+      const nextFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+
+      const bCutIn = getBeat("scene-payoff.cutIn");
+      const bSilence = getBeat("scene-payoff.silenceStart");
+      const bClickCatch = getBeat("scene-payoff.clickCatch");
+      const bDisco = getBeat("scene-payoff.discoClick");
+      const bComment = getBeat("scene-payoff.comment");
+      const bLoopReturn = getBeat("scene-payoff.loopReturn");
+      const dur = TIMELINE.meta.dur;
+
+      function renderScene(tLocal, tGlobal) {
+        const pal = getPalette();
+
+        // 1. Determine wide-open door angle, button press state, light ON/OFF, and foreground finger pos
+        let openDeg = 65.0;
+        let switchPress = 0;
+        let lightOn = true;
+        let pressing = false;
+        let tipX = -20;
+        let tipY = 344;
+        let statusPill = null;
+
+        if (tGlobal < bSilence) {
+          // 18.125 -> 19.35s: hand glides smoothly from off-left up to button
+          const pIn = seg(tGlobal, bCutIn + 0.15, bSilence - (bCutIn + 0.15), easeOutCubic);
+          tipX = lerp(-18, 96, pIn);
+        } else if (tGlobal < bClickCatch) {
+          // 19.35 -> 20.00s: TRUE SILENCE — fingertip trembles millimeters away from the white switch!
+          const pHover = seg(tGlobal, bSilence, bClickCatch - bSilence, easeInOutCubic);
+          tipX = lerp(96, 102, pHover) + Math.sin(tGlobal * 26) * 1.4;
+          tipY = 344 + Math.cos(tGlobal * 20) * 1.0;
+        } else if (tGlobal < bComment) {
+          // 20.00 -> 23.75s: HERO CLICK! Wide-open fridge snaps pitch dark + playful childhood ON/OFF toggle!
+          const toggleWindows = [
+            { a: bClickCatch, b: 21.25, pressed: true, label: "CLICK! DARK!" },
+            { a: 21.25, b: bDisco, pressed: false, label: "ON!" },
+            { a: bDisco, b: 22.55, pressed: true, label: "OFF!" },
+            { a: 22.55, b: 23.15, pressed: false, label: "ON!" },
+            { a: 23.15, b: bComment, pressed: true, label: "OFF!" },
+          ];
+          const cur = toggleWindows.find((w) => tGlobal >= w.a && tGlobal < w.b) || toggleWindows[0];
+          const pPress = seg(tGlobal, cur.a, 0.08, easeOutCubic);
+          switchPress = cur.pressed ? pPress : 1 - pPress;
+          lightOn = !cur.pressed;
+          pressing = cur.pressed && tGlobal - cur.a < 0.44;
+          tipX = cur.pressed ? lerp(98, 108, pPress) : lerp(108, 95, pPress);
+          statusPill = { text: cur.label, dark: !lightOn };
+        } else if (tGlobal < bLoopReturn) {
+          // 23.75 -> 26.875s: nostalgic comment beat with one more playful toggle, hand retracts cleanly BEFORE 27.50s!
+          const isOff = tGlobal >= 24.95 && tGlobal < 25.95;
+          const tEdge = tGlobal < 24.95 ? bComment : tGlobal < 25.95 ? 24.95 : 25.95;
+          const pStep = seg(tGlobal, tEdge, 0.1, easeOutCubic);
+          switchPress = isOff ? pStep : 1 - pStep;
+          lightOn = !isOff;
+          pressing = isOff && tGlobal - 24.95 < 0.24;
+          if (tGlobal < 26.20) {
+            tipX = isOff ? lerp(98, 108, pStep) : lerp(108, 95, pStep);
+          } else {
+            // Smoothly retract hand completely off-screen BEFORE 27.15s loop headline returns!
+            const pExit = seg(tGlobal, 26.20, 0.80, easeInOutCubic);
+            tipX = lerp(95, -24, pExit);
+            switchPress = 0;
+            lightOn = true;
+          }
+        } else {
+          // 26.875 -> 30.00s: SEAMLESS LOOP RETURN — hand & eyes clear by 27.05s, door glides smoothly to 65.0 deg!
+          const pOut = seg(tGlobal, 26.20, 0.80, easeInOutCubic);
+          tipX = lerp(95, -24, pOut);
+          lightOn = true;
+          switchPress = 0;
+
+          if (tGlobal < 27.90) {
+            const pNudge = seg(tGlobal, bLoopReturn, 1.025, easeInOutCubic);
+            openDeg = lerp(65.0, 52.0, pNudge);
+          } else if (tGlobal < 29.68) {
+            // Smooth, visible welcoming swing back wide open to exact Frame 0 (65.0 deg)!
+            const pOpenBack = seg(tGlobal, 27.90, 1.78, easeInOutCubic);
+            openDeg = lerp(52.0, 65.0, pOpenBack);
+          } else {
+            openDeg = 65.0;
+          }
+        }
+
+        const openFrac = clamp01(openDeg / 65);
+        const lightAmt = lightOn ? 1.0 : 0.0;
+
+        // Smooth camera track (gentle focus lean during silence -> crisp punch on click -> settles at 1.0 before loop!)
+        const cam = new Camera2D({ x: 180, y: 320, zoom: 1.0 });
+        if (tGlobal >= bSilence && tGlobal < bLoopReturn) {
+          const pIn = seg(tGlobal, bSilence, 0.65, easeInOutCubic);
+          const pBack = seg(tGlobal, bComment, 1.2, easeInOutCubic);
+          const focusAmt = pIn * (1 - pBack);
+          cam.x = lerp(180, 168, focusAmt);
+          cam.y = lerp(320, 314, focusAmt);
+          cam.zoom = Math.exp(lerp(0, Math.log(1.05), focusAmt));
+        }
+        cam.addBeatPunch(tGlobal, bClickCatch, 0.036, 13);
+        cam.addBeatPunch(tGlobal, bDisco, 0.022, 15);
+
+        // Render active wide-open fridge stage into `nextFb`
+        const stageFb = tGlobal < bCutIn + 0.25 ? nextFb : fb;
+        drawMidnightKitchen(stageFb, bgImg, cam, tGlobal, dur, pal, { lightAmt, openFrac });
+
+        const highlightSwitch = tGlobal >= bCutIn && tGlobal < 26.60 && switchPress < 0.5;
+        const peekingEyes = tGlobal >= bClickCatch && tGlobal < 27.00;
+        drawRetroFridge(stageFb, cam, tGlobal, {
+          openDeg,
+          lightOn,
+          switchPress,
+          highlightSwitch,
+          peekingEyes,
+          eyeMood: "excited",
+          eyeY: 282, // cleanly above foreground pajama hand!
+        });
+
+        // Foreground pajama hand reaching cleanly onto the left-rim button (shaded dynamically with room light!)
+        if (tipX > -16) {
+          drawPixelFinger(stageFb, cam.tx(tipX), cam.ty(tipY), { pressing, lightOn });
+        }
+
+        // Crisp circular Bayer impact burst right on hero click (clamped below HUD!)
+        drawImpactBurst(stageFb, cam.tx(110), cam.ty(344), tGlobal, bClickCatch, 0.045, "#FFF7CC");
+
+        // Live playful ON/OFF status pill right above fridge during hero toggle beat
+        if (statusPill) {
+          drawCaptionPill(stageFb, 180, 186, statusPill.text, {
+            scale: 2,
+            color: statusPill.dark ? "#80F590" : "#FFF099",
+            bgHex: statusPill.dark ? "#0D2B19" : "#36280B",
+            borderHex: statusPill.dark ? "#58F07A" : "#FDD13F",
+          });
+        }
+
+        // Nostalgia comment CTA pill (exits cleanly before 27.15s loop-return headline!)
+        if (tGlobal >= bComment + 0.12 && tGlobal < 27.05) {
+          const pEnter = seg(tGlobal, bComment + 0.12, 0.28, easeOutCubic);
+          const pExit = seg(tGlobal, 26.70, 0.32, easeInOutCubic);
+          const vis = pEnter * (1 - pExit);
+          if (vis > 0.15) {
+            const pulseY = Math.round(186 + (1 - vis) * 8 + Math.sin(tGlobal * 6) * 2);
+            drawCaptionPill(stageFb, 180, pulseY, "DROP YOUR AGE!", {
+              scale: 2,
+              color: "#FFFFFF",
+              bgHex: "#104A24",
+              borderHex: "#58F07A",
+              outlineHex: "#080B1C",
+            });
+          }
+        }
+
+        // Fast crisp 0.25s top-down cyan cutaway wipe right at scene start (18.125 -> 18.375s)
+        if (tGlobal < bCutIn + 0.25) {
+          const pWipe = seg(tGlobal, bCutIn, 0.25, easeInOutCubic);
+          drawSwitchCutawayFrame(fb, tGlobal, dur, pal, { pressFrac: 1.0, showLabels: false });
+          drawTopDownCutawayWipe(fb, nextFb, pWipe, 184, "#68D2FF");
+        }
+
+        // Feathered top HUD scrim + active pixel headline
+        drawHudScrim(fb, 64, 178, { color: "#0B102B", maxAlpha: 0.86, fadeRows: 24 });
+        const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-payoff" });
+
+        fb.present(canvas);
+        return texts;
+      }
+
+      mountScene("scene-payoff", renderScene, { preloadImgIds: ["kitchen-bg-payoff"] });
+    </script>
+  </body>
+</html>

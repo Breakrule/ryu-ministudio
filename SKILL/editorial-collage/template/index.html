@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mini Studio — Editorial Mixed-Media Collage Starter</title>
+<style>
+  @font-face { font-family: 'Lora'; font-weight: 700; src: url('../../../Tools/vendor/fonts/Lora-Variable.ttf') format('truetype'); }
+  @font-face { font-family: 'Inter Tight'; font-weight: 800; src: url('../../../Tools/vendor/fonts/inter-tight-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 500; src: url('../../../Tools/vendor/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #121821; }
+  #root {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(circle at 28% 18%, #1D2735 0%, #131A24 62%, #0D1219 100%);
+    font-family: 'Inter Tight', sans-serif; color: #F1F5F9;
+  }
+  #tex-bg { position: absolute; inset: 0; opacity: 0.42; pointer-events: none; }
+  #yarn-svg { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 12; }
+  .cutout-card {
+    position: absolute; background: #F5F2EB; color: #161412; border: 3px solid #0B0E14;
+    box-shadow: 16px 24px 0 rgba(5, 8, 12, 0.55);
+    padding: 26px; transform-origin: center center;
+  }
+  .pin {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #F87171, #B91C1C);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.5);
+  }
+  .stamp {
+    display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 24px;
+    letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 14px;
+    border: 2px solid #F59E0B; color: #F59E0B; background: rgba(245,158,11,0.10);
+  }
+  .cutout-card .stamp { border-color: #991B1B; color: #991B1B; background: rgba(153,27,27,0.08); }
+  /* Unified 9:16 Safe Box: x 60..885, y 250..1500 */
+  #hook-band { position: absolute; left: 60px; top: 268px; width: 825px; z-index: 20; }
+  #hook-band h1 { font-family: 'Lora', serif; font-size: 88px; line-height: 1.03; color: #F8FAFC; margin-top: 14px; }
+  #evidence-1 { left: 72px; top: 660px; width: 470px; z-index: 10; transform: rotate(-2.5deg); }
+  #evidence-2 { left: 410px; top: 990px; width: 470px; z-index: 11; transform: rotate(2.2deg); background: #263140; color: #F8FAFC; border-color: #090C11; }
+  .stat-big { font-size: 96px; font-weight: 800; color: #C2410C; line-height: 1; margin: 12px 0; }
+  #evidence-2 .stat-big { color: #F59E0B; }
+  .caption-note { font-size: 32px; line-height: 1.25; }
+  #caption-pill {
+    position: absolute; left: 60px; width: 825px; top: 1365px; z-index: 25;
+    background: #F8FAFC; color: #0F172A; padding: 18px 26px; font-size: 42px; font-weight: 800;
+    border-left: 10px solid #DC2626; box-shadow: 0 14px 28px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="editorial-collage" data-start="0" data-duration="12.0" data-width="1080" data-height="1920" data-fps="30">
+  <canvas id="tex-bg" width="1080" height="1920"></canvas>
+  <svg id="yarn-svg" viewBox="0 0 1080 1920">
+    <path id="yarn-1" d="M 307 658 C 460 760, 480 855, 645 988" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+  </svg>
+  <div id="hook-band">
+    <span class="stamp">CASE FILE // VERIFIED</span>
+    <h1>Why One Tiny Detail Changed Everything</h1>
+  </div>
+  <div id="evidence-1" class="cutout-card">
+    <div class="pin"></div>
+    <span class="stamp">EXHIBIT A</span>
+    <div class="stat-big">1893</div>
+    <p class="caption-note">Original archival record found in public registry.</p>
+  </div>
+  <div id="evidence-2" class="cutout-card">
+    <div class="pin"></div>
+    <span class="stamp" style="border-color:#F59E0B;color:#F59E0B;">THE TURN</span>
+    <div class="stat-big">3.4x</div>
+    <p class="caption-note">Hidden ripple effect revealed by cross-checking both logs.</p>
+  </div>
+  <div id="caption-pill">Watch what happens when Clue A meets Clue B.</div>
+</div>
+<script src="../../../Tools/vendor/js/gsap.min.js"></script>
+<script type="module">
+import { createCachedTexture } from '../../../Tools/director/canvas_polish_kit.js';
+
+// Object-space cached paper + halftone overlay (drawn once, zero per-frame boil)
+const bgCanvas = document.getElementById('tex-bg');
+const ctx = bgCanvas.getContext('2d');
+const tile = createCachedTexture('halftone', 404, 160);
+ctx.fillStyle = ctx.createPattern(tile, 'repeat');
+ctx.fillRect(0, 0, 1080, 1920);
+
+const tl = gsap.timeline({ paused: true });
+tl.fromTo('#hook-band', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.0)
+  .fromTo('#evidence-1', { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out' }, 0.45)
+  .fromTo('#yarn-1', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 1.2)
+  .fromTo('#evidence-2', { opacity: 0, y: 44, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: 'back.out(1.4)' }, 1.9)
+  .fromTo('#caption-pill', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.3);
+
+window.__timelines = window.__timelines || {};
+window.__timelines['main'] = tl;
+window.DUR = 12.0;
+window.FPS = 30;
+window.seek = (t) => { tl.totalTime(Math.max(0, Math.min(12.0, t))); };
+window.READY = document.fonts.ready.then(() => window.seek(2.8));
+</script>
+</body>
+</html>

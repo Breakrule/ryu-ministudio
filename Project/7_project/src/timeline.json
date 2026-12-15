@@ -1,0 +1,406 @@
+{
+  "meta": {
+    "slug": "earth-spins-faster-every-5s-8bit",
+    "title": "What If Earth Spun Faster Every 5 Seconds?",
+    "palette": "oceanicMap",
+    "audioMood": "arcade",
+    "watermark": "",
+    "w": 1080,
+    "h": 1920,
+    "fps": 60,
+    "dur": 40.0,
+    "clock": "music",
+    "register": "handmade",
+    "loop": true,
+    "bpm": 144,
+    "meter": "4/4",
+    "bars": 24,
+    "grid": "designed",
+    "hookWaiver": null
+  },
+  "objects": [
+    { "id": "pixel_earth", "role": "constant", "what": "Prograde rotating 16-bit Bayer-dithered pixel Earth deforming from sphere to oblate disc to ring" },
+    { "id": "boost_hud", "role": "constant", "what": "5-second countdown ring and equatorial speedometer (1,670 -> 33,400+ km/h)" },
+    { "id": "shore_astronaut", "role": "prop", "what": "Stylized pixel astronaut floating off an equatorial weight scale at 17x 0G" },
+    { "id": "debris_ring", "role": "hero", "what": "Glowing stylized pixel ocean and crust ring flung into orbit past 17x" }
+  ],
+  "bgm": {
+    "id": "bgm-main",
+    "src": "assets/audio/bgm-8bit-loop.wav",
+    "start": 0,
+    "dur": 40.0,
+    "volume": 0.48
+  },
+  "scenes": [
+    {
+      "id": "scene-baseline",
+      "src": "compositions/scene-baseline.html",
+      "start": 0.0,
+      "end": 10.0,
+      "beats": {
+        "open": 0.0,
+        "tick1": 3.0,
+        "tick2": 4.0,
+        "boost2x": 5.0,
+        "oceanSurge": 7.5
+      },
+      "cueRef": {
+        "open": "bar0",
+        "tick1": "bar1.8",
+        "tick2": "bar2.4",
+        "boost2x": "bar3",
+        "oceanSurge": "bar4.5"
+      },
+      "reads": [
+        { "what": "Hook: Earth spins faster every 5 seconds from 1,670 km/h baseline", "from": 0.0, "to": 5.0 },
+        { "what": "Boost 2X: centrifugal force floods polar oceans onto the equator", "from": 5.0, "to": 10.0 }
+      ],
+      "transitionOut": {
+        "type": "zoom-in",
+        "dur": 0.35,
+        "why": "Boost to 4X pushes tight onto Earth's cloud layer while Moon exits frame",
+        "bridge": "pixel_earth"
+      }
+    },
+    {
+      "id": "scene-storms",
+      "src": "compositions/scene-storms.html",
+      "start": 10.0,
+      "end": 20.0,
+      "beats": {
+        "boost4x": 10.0,
+        "stormPulse": 12.5,
+        "boost8x": 15.0,
+        "scaleDrop": 17.5
+      },
+      "cueRef": {
+        "boost4x": "bar6",
+        "stormPulse": "bar7.5",
+        "boost8x": "bar9",
+        "scaleDrop": "bar10.5"
+      },
+      "reads": [
+        { "what": "Boost 4X: Coriolis effect tears clouds into Jupiter-style superstorm belts", "from": 10.0, "to": 15.0 },
+        { "what": "Boost 8X: Earth bulges oblate and equatorial 70 kg weight drops to 55 kg", "from": 15.0, "to": 20.0 }
+      ],
+      "transitionOut": {
+        "type": "iris-dive",
+        "dur": 0.4,
+        "why": "Live circular aperture dives directly onto the equatorial shoreline with zero blank frame",
+        "bridge": "pixel_earth"
+      }
+    },
+    {
+      "id": "scene-weightless",
+      "src": "compositions/scene-weightless.html",
+      "start": 20.0,
+      "end": 29.15,
+      "beats": {
+        "boost14x": 20.0,
+        "windTick": 22.5,
+        "boost17x": 25.0,
+        "floatLift": 25.6,
+        "hudClear": 28.22,
+        "irisOut": 28.42
+      },
+      "cueRef": {
+        "boost14x": "bar12",
+        "windTick": "bar13.5",
+        "boost17x": "bar15",
+        "floatLift": "bar15.36",
+        "hudClear": "bar16.93",
+        "irisOut": "bar17.05"
+      },
+      "reads": [
+        { "what": "Boost 14X: surface scale drops 55 -> 23 kg (0.3 G) as sea surges & wave plumes slam pier", "from": 20.0, "to": 25.0 },
+        { "what": "Boost 17X orbital velocity (28,400 km/h): 0.0 G weightlessness lifts astronaut", "from": 25.0, "to": 28.38 }
+      ],
+      "transitionOut": {
+        "type": "iris-pull-out",
+        "dur": 0.73,
+        "why": "After clearing shore UI cleanly, circular orbital iris pulls out to bare strained 17X Earth",
+        "bridge": "pixel_earth"
+      }
+    },
+    {
+      "id": "scene-payoff",
+      "src": "compositions/scene-payoff.html",
+      "start": 29.15,
+      "end": 40.0,
+      "beats": {
+        "silenceStart": 29.15,
+        "verdict": 30.0,
+        "splitIn": 33.6,
+        "stampLock": 35.4,
+        "loopReturn": 38.05
+      },
+      "cueRef": {
+        "silenceStart": "bar17.49",
+        "verdict": "bar18",
+        "splitIn": "bar20.16",
+        "stampLock": "bar21.24",
+        "loopReturn": "bar22.83"
+      },
+      "reads": [
+        { "what": "Silent anticipation on glowing 17X Earth before 20X boost", "from": 29.15, "to": 30.0 },
+        { "what": "Payoff: past 17X Earth sheds water and rock into a glowing planetary ring", "from": 30.0, "to": 33.6 },
+        { "what": "Split comparison: 1X 24-hr habitable world vs 20X+ orbital ring limit (< 0 G)", "from": 33.6, "to": 38.22 },
+        { "what": "Seamless periodic loop returning to Frame 0 rotating Earth", "from": 38.22, "to": 40.0 }
+      ]
+    }
+  ],
+  "cuts": [5.0, 10.0, 15.0, 25.0, 30.0],
+  "hero": {
+    "t": 30.0,
+    "what": "After 0.80s silence on strained 17X Earth, +30s boost hits loudest payoff chord and flings stylized oceans and crust into a glowing planetary ring"
+  },
+  "silences": [
+    { "from": 29.15, "to": 29.95 }
+  ],
+  "sfx": [
+    {
+      "id": "sfx-tick-1",
+      "at": "scene-baseline.tick1",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-tick.wav",
+      "gain": 0.32,
+      "why": "Synced directly to BOOST IN 2S digit flip & HUD border pulse"
+    },
+    {
+      "id": "sfx-tick-2",
+      "at": "scene-baseline.tick2",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-tick.wav",
+      "gain": 0.36,
+      "why": "Synced directly to BOOST IN 1S digit flip & charge anticipation"
+    },
+    {
+      "id": "sfx-boost-2x",
+      "at": "scene-baseline.boost2x",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-coin.wav",
+      "gain": 0.4,
+      "why": "+5s speed boost hits 2X (3,340 km/h)"
+    },
+    {
+      "id": "sfx-ocean-surge",
+      "at": "scene-baseline.oceanSurge",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-bloop.wav",
+      "gain": 0.34,
+      "why": "Synced to equatorial ocean wave chevron pulse"
+    },
+    {
+      "id": "sfx-boost-4x",
+      "at": "scene-storms.boost4x",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-laser.wav",
+      "gain": 0.38,
+      "why": "+10s boost hits 4X (6,680 km/h) Coriolis storm shear"
+    },
+    {
+      "id": "sfx-storm-pulse",
+      "at": "scene-storms.stormPulse",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-pop.wav",
+      "gain": 0.3,
+      "why": "Synced to superstorm chevron gust burst at 12.5s"
+    },
+    {
+      "id": "sfx-boost-8x",
+      "at": "scene-storms.boost8x",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-impact.wav",
+      "gain": 0.42,
+      "why": "+15s boost hits 8X (13,360 km/h) oblate stretch"
+    },
+    {
+      "id": "sfx-scale-drop",
+      "at": "scene-storms.scaleDrop",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-clack.wav",
+      "gain": 0.36,
+      "why": "Synced frame-exact to 70 KG -> 55 KG weight card settle at 17.5s"
+    },
+    {
+      "id": "sfx-boost-14x",
+      "at": "scene-weightless.boost14x",
+      "offset": -0.35,
+      "src": "assets/audio/sfx-whoosh.wav",
+      "gain": 0.42,
+      "why": "Bridges 19.65->20.0s live iris dive into 14X equatorial shoreline"
+    },
+    {
+      "id": "sfx-wind-tick",
+      "at": "scene-weightless.windTick",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-impact.wav",
+      "gain": 0.3,
+      "why": "Synced to 22.5s ocean surge wave slam & gale spray across shoreline"
+    },
+    {
+      "id": "sfx-boost-17x",
+      "at": "scene-weightless.boost17x",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-chime.wav",
+      "gain": 0.4,
+      "why": "+25s boost hits 17X orbital velocity (0.0 G)"
+    },
+    {
+      "id": "sfx-float-lift",
+      "at": "scene-weightless.floatLift",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-bloop.wav",
+      "gain": 0.34,
+      "why": "Synced frame-exact to 25.6s 0.0 G! bubble pop & upward droplet burst"
+    },
+    {
+      "id": "sfx-payoff-hit",
+      "at": "scene-payoff.verdict",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-payoff.wav",
+      "gain": 1.0,
+      "why": "Loudest payoff chord at 30.0s as past-17X Earth flings into a glowing planetary ring"
+    },
+    {
+      "id": "sfx-split-pop",
+      "at": "scene-payoff.splitIn",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-pop.wav",
+      "gain": 0.32,
+      "why": "1X vs 20X+ verdict card enters cleanly over 20X+ ring"
+    },
+    {
+      "id": "sfx-stamp-lock",
+      "at": "scene-payoff.stampLock",
+      "offset": 0.0,
+      "src": "assets/audio/sfx-clack.wav",
+      "gain": 0.28,
+      "why": "Synced frame-exact to INTACT vs RING verdict stamps locking onto VS card at 35.4s"
+    },
+    {
+      "id": "sfx-loop-chime",
+      "at": "scene-payoff.loopReturn",
+      "offset": 0.17,
+      "src": "assets/audio/sfx-chime.wav",
+      "gain": 0.24,
+      "why": "Clean orbital wrap returning to Frame 0"
+    }
+  ],
+  "terms": ["CENTRIFUGAL FORCE", "CORIOLIS EFFECT", "ORBITAL VELOCITY"],
+  "texts": [
+    {
+      "id": "hook-open",
+      "role": "hook",
+      "from": 0.0,
+      "to": 5.0,
+      "px": 88,
+      "scale": 3,
+      "lineGap": 9,
+      "topY": 90,
+      "box": [54, 264, 975, 165],
+      "text": "EARTH SPINS FASTER EVERY 5 SECONDS",
+      "lines": ["EARTH SPINS FASTER", "EVERY {5 SECONDS}"]
+    },
+    {
+      "id": "boost-centrifugal",
+      "role": "term",
+      "from": 5.0,
+      "to": 10.0,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 100,
+      "box": [213, 294, 654, 117],
+      "text": "CENTRIFUGAL FORCE FLOODS THE EQUATOR",
+      "lines": ["{CENTRIFUGAL FORCE}", "FLOODS THE EQUATOR"]
+    },
+    {
+      "id": "boost-coriolis",
+      "role": "term",
+      "from": 10.0,
+      "to": 15.0,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 100,
+      "box": [231, 294, 618, 117],
+      "text": "CORIOLIS EFFECT TEARS SUPERSTORMS",
+      "lines": ["{CORIOLIS EFFECT}", "TEARS SUPERSTORMS"]
+    },
+    {
+      "id": "boost-oblate",
+      "role": null,
+      "from": 15.0,
+      "to": 20.0,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 100,
+      "text": "EQUATOR BULGES OUT, YOU FEEL LIGHTER",
+      "lines": ["EQUATOR BULGES OUT,", "YOU FEEL {LIGHTER}"]
+    },
+    {
+      "id": "boost-14x",
+      "role": null,
+      "from": 20.0,
+      "to": 25.0,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 100,
+      "text": "AT 14X SPIN, GRAVITY LOSES GRIP",
+      "lines": ["AT {14X} SPIN,", "GRAVITY LOSES GRIP"]
+    },
+    {
+      "id": "boost-17x",
+      "role": "term",
+      "from": 25.0,
+      "to": 28.38,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 100,
+      "box": [159, 294, 762, 117],
+      "text": "17X: ORBITAL VELOCITY 0G WEIGHTLESS",
+      "lines": ["17X: {ORBITAL VELOCITY}", "{0G} WEIGHTLESS"]
+    },
+    {
+      "id": "payoff-ring",
+      "role": null,
+      "from": 30.0,
+      "to": 33.6,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 100,
+      "text": "PAST 17X, EARTH FLINGS INTO A RING",
+      "lines": ["PAST 17X, EARTH", "FLINGS INTO A {RING}"]
+    },
+    {
+      "id": "payoff-compare",
+      "role": null,
+      "from": 33.6,
+      "to": 38.22,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 100,
+      "text": "1,670 KM/H KEEPS OUR WORLD INTACT",
+      "lines": ["1,670 KM/H KEEPS", "{green:OUR WORLD} INTACT"]
+    },
+    {
+      "id": "payoff-loop",
+      "role": null,
+      "from": 38.22,
+      "to": 40.0,
+      "px": 88,
+      "scale": 3,
+      "lineGap": 9,
+      "topY": 90,
+      "text": "EARTH SPINS FASTER EVERY 5 SECONDS",
+      "lines": ["EARTH SPINS FASTER", "EVERY {5 SECONDS}"]
+    }
+  ],
+  "captions": []
+}

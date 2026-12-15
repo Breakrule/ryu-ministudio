@@ -1,0 +1,21 @@
+/* Mini Studio Offline SIL OFL Font Bundle (Tools/vendor/fonts/)
+ * Zero CDN dependencies — safe for headless offline HyperFrames / Playwright / Chrome CDP renders.
+ */
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 500; font-style: normal; src: url('./PlusJakartaSans-500.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 800; font-style: normal; src: url('./PlusJakartaSans-800.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; src: url('./inter-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; src: url('./inter-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-style: normal; src: url('./inter-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 700; font-style: normal; src: url('./inter-tight-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 800; font-style: normal; src: url('./inter-tight-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-style: normal; src: url('./jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Bebas Neue'; font-weight: 400; font-style: normal; src: url('./BebasNeue.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-style: normal; src: url('./BarlowCondensed-600.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; font-style: normal; src: url('./poppins-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 600; font-style: normal; src: url('./poppins-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Lora'; font-weight: 400 700; font-style: normal; src: url('./Lora-Variable.ttf') format('truetype'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; font-style: normal; src: url('./PixelifySans-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 400 700; font-style: normal; src: url('./Fredoka-Var.ttf') format('truetype'); }
+@font-face { font-family: 'Nunito'; font-weight: 400 800; font-style: normal; src: url('./Nunito-Var.ttf') format('truetype'); }
+@font-face { font-family: 'Baloo 2'; font-weight: 400 800; font-style: normal; src: url('./Baloo2-Var.ttf') format('truetype'); }
+@font-face { font-family: 'Bungee'; font-weight: 400; font-style: normal; src: url('./Bungee-Regular.ttf') format('truetype'); }

@@ -1,0 +1,108 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #hook-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-hook" data-width="1080" data-height="1920">
+    <canvas id="hook-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      easeInOutCubic,
+      seg,
+      springStep,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawHudScrim } from "../engine/ui-widgets.js";
+    import { drawHeroDitherOrb, drawPixelGridBackdrop } from "../engine/starter-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("hook-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const termT = getBeat("scene-hook.termIn");
+    const zoomT = getBeat("scene-hook.zoomIn");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      // Pure Camera2D log-space zoom into the orb surface at end of hook (zero hard cut)
+      const cam = new Camera2D({ x: 180, y: 360, zoom: 1.0 });
+      cam.evalTrack(tGlobal, [
+        { t: 0.0, x: 180, y: 360, zoom: 1.0 },
+        { t: zoomT, x: 180, y: 360, zoom: 1.0 },
+        { t: scene.end, x: 180, y: 360, zoom: 2.35, ease: easeInOutCubic },
+      ]);
+      cam.addBeatPunch(tGlobal, termT, 0.03, 14);
+
+      // 1. Periodic topic-neutral pixel grid backdrop
+      drawPixelGridBackdrop(fb, tGlobal, DUR, pal, 42);
+
+      // 2. Shared Hero Bayer-Dithered Orb (matches Frame end pixel-exact)
+      const orbX = cam.tx(180);
+      const orbY = cam.ty(350);
+      const orbR = cam.tr(58);
+      drawHeroDitherOrb(fb, orbX, orbY, orbR, tGlobal, DUR, pal);
+
+      // 3. Four palette swatches spring in on the `termIn` beat (proving "ONLY 4 COLORS")
+      if (tGlobal >= termT - 0.05) {
+        const swatchY = 478;
+        const swatchW = 46;
+        const gap = 14;
+        const totalW = 4 * swatchW + 3 * gap;
+        const startX = Math.round((VIRTUAL_W - totalW) / 2);
+        const fadeOut = 1 - seg(tGlobal, zoomT, 0.45, easeInOutCubic);
+
+        if (fadeOut > 0.02) {
+          for (let i = 0; i < 4; i++) {
+            const tau = tGlobal - (termT + i * 0.08);
+            const pop = springStep(tau, 0, 1, { freq: 2.8, zeta: 0.72 }) * fadeOut;
+            if (pop <= 0.02) continue;
+            const sx = startX + i * (swatchW + gap);
+            const sy = Math.round(swatchY + (1 - Math.min(1, pop)) * 28);
+            const sh = Math.max(4, Math.round(28 * Math.min(1.06, pop)));
+            fb.fillRect(sx - 2, sy - 2, swatchW + 4, sh + 4, pal.outline);
+            fb.fillRect(sx, sy, swatchW, sh, pal.heroRamp[i]);
+            fb.fillRect(sx, sy, swatchW, 2, "#FFFFFF");
+            drawPixelText(fb, `#${i + 1}`, sx + swatchW / 2, sy + sh + 6, {
+              scale: 1,
+              tall: true,
+              color: pal.textSubtle,
+              outlineColor: pal.outline,
+            });
+          }
+        }
+      }
+
+      // 4. Dark Bayer HUD scrim guarantees >= 7:1 contrast over zoomed orb
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.9, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-hook" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-hook", renderAt);
+  </script>
+</template>

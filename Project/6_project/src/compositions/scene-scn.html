@@ -1,0 +1,322 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #scn-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-scn" data-width="1080" data-height="1920">
+    <canvas id="scn-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      bayerRampU32,
+      clamp01,
+      easeInOutCubic,
+      easeOutCubic,
+      hexToU32,
+      lerp,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawHudScrim, drawLeaderCallout } from "../engine/ui-widgets.js";
+    import {
+      ALARM_RAMPS,
+      drawBrassGear,
+      drawSchematicBadge,
+    } from "../engine/alarm-stage.js";
+    import {
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("scn-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const gearTickT = getBeat("scene-scn.gearTick");
+    const perInT = getBeat("scene-scn.perIn");
+    const perStepT = getBeat("scene-scn.perStep");
+
+    /** Crisp tiny pixel eye icon anchoring the optic chiasm light-sync pathway. */
+    function drawMiniEye(fb, cx, cy, rayDirX = 1) {
+      const ox = Math.round(cx);
+      const oy = Math.round(cy);
+      // Incoming golden daylight ray hitting the retina
+      fb.drawLine(ox - rayDirX * 16, oy + 10, ox - rayDirX * 8, oy + 4, "#FDD13F", "#10090B");
+      fb.fillEllipse(ox, oy, 11, 7, "#FFF7EE", "#10090B");
+      fb.fillCircle(ox, oy, 4.5, "#5CB8D4", "#10090B");
+      fb.fillCircle(ox, oy, 2, "#10090B");
+      fb.setPixel(ox - 1, oy - 1, hexToU32("#FFFFFF"));
+    }
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      // Exact pivotY: 360; pan smoothly from Brain SCN gears (x=180) -> PER pendulum (x=620)
+      const cam = new Camera2D({ x: 180, y: 360, pivotY: 360, zoom: 1.0 });
+      cam.evalTrack(tGlobal, [
+        { t: scene.start, x: 180, y: 360, zoom: 1.0 },
+        { t: perInT - 0.85, x: 180, y: 360, zoom: 1.0 },
+        { t: perInT + 0.15, x: 620, y: 360, zoom: 1.0, ease: easeInOutCubic },
+        { t: scene.end, x: 620, y: 360, zoom: 1.0 },
+      ]);
+      cam.addBeatPunch(tGlobal, gearTickT, 0.024, 14);
+      cam.addBeatPunch(tGlobal, perStepT, 0.024, 14);
+
+      // 1. Warm espresso-brass horological vault backdrop
+      fb.fillBayerVerticalGradient([pal.bgTop, pal.bgMid, pal.bgBottom], false);
+
+      const scrollShift = Math.round((cam.x - 180) * 0.4);
+      const ribU = hexToU32("#2E191E");
+      for (let rx = -40; rx < 440; rx += 48) {
+        fb.fillRect(rx - (scrollShift % 48), 184, 3, 456, ribU);
+      }
+      fb.fillRect(0, 566, fb.w, 2, "#10090B");
+      fb.fillRect(0, 568, fb.w, 72, "#1A0E10");
+      fb.fillRect(0, 568, fb.w, 2, "#6E4F32");
+
+      // =========================================================================
+      // WORLD LEFT (x = 180): BRAIN SCN MASTER CLOCK (20,000 NEURONS + EYES)
+      // =========================================================================
+      const scx = cam.tx(180);
+      const scy = cam.ty(350);
+      if (scx > -160 && scx < fb.w + 160) {
+        // Stylized brain silhouette with subtle sulci folds so "BRAIN" reads at a glance
+        fb.drawBayerRadialGlow(scx, scy - 6, 128, "#7D3E32", 0.3, false);
+        fb.fillEllipse(scx - 42, scy - 16, 68, 78, "#331B24", "#10090B");
+        fb.fillEllipse(scx + 42, scy - 16, 68, 78, "#331B24", "#10090B");
+        fb.fillEllipse(scx, scy - 18, 86, 74, "#3B202A");
+        // Subtle pixel cortical fold curves & midline fissure
+        fb.drawLine(scx, scy - 90, scx, scy - 54, "#241219");
+        fb.drawDottedEllipse(scx - 58, scy - 34, 24, 16, "#241219", 20, 0.3, false);
+        fb.drawDottedEllipse(scx + 58, scy - 34, 24, 16, "#241219", 20, 1.1, false);
+        fb.drawDottedEllipse(scx - 52, scy + 18, 22, 14, "#241219", 18, 0.6, false);
+        fb.drawDottedEllipse(scx + 52, scy + 18, 22, 14, "#241219", 18, 0.2, false);
+
+        // 24-hour orbital sun/moon track ringing both SCN gear clusters
+        fb.drawDottedEllipse(scx, scy - 8, 108, 108, "#A87E52", 48, tLocal * 0.18);
+        const orbAng = tLocal * 0.65 - Math.PI * 0.7;
+        const sunX = Math.round(scx + Math.cos(orbAng) * 108);
+        const sunY = Math.round(scy - 8 + Math.sin(orbAng) * 108);
+        fb.fillCircle(sunX, sunY, 8.5, "#FDD13F", "#10090B");
+        fb.fillCircle(sunX - 2, sunY - 2, 2.5, "#FFFFFF");
+        const moonX = Math.round(scx - Math.cos(orbAng) * 108);
+        const moonY = Math.round(scy - 8 - Math.sin(orbAng) * 108);
+        fb.fillCircle(moonX, moonY, 7.5, "#C2E3ED", "#10090B");
+        fb.fillCircle(moonX + 3, moonY - 1, 5.8, "#221318");
+
+        // Cyan Optic-Chiasm Light-Sync conduit from twin pixel EYES up into SCN
+        const chY = scy + 104;
+        const eyeLX = scx - 74;
+        const eyeRX = scx + 74;
+        const eyeY = chY + 30;
+        fb.fillShadedCapsule(eyeLX, eyeY, scx, chY, 4.5, ALARM_RAMPS.cyan, { outlineHex: "#10090B" });
+        fb.fillShadedCapsule(eyeRX, eyeY, scx, chY, 4.5, ALARM_RAMPS.cyan, { outlineHex: "#10090B" });
+        fb.fillShadedCapsule(scx, chY, scx - 40, scy + 18, 4, ALARM_RAMPS.cyan, { outlineHex: "#10090B" });
+        fb.fillShadedCapsule(scx, chY, scx + 40, scy + 18, 4, ALARM_RAMPS.cyan, { outlineHex: "#10090B" });
+
+        // Twin pixel eyes visually anchoring light input -> optic nerve -> brain SCN!
+        drawMiniEye(fb, eyeLX, eyeY, 1);
+        drawMiniEye(fb, eyeRX, eyeY, -1);
+
+        // Animated light-sync pulses traveling from eyes upward to SCN (phase-offset right side by +0.17 to avoid twinning!)
+        for (let p = 0; p < 3; p++) {
+          const pfL = ((tLocal * 0.85 + p / 3) % 1 + 1) % 1;
+          const pfR = ((tLocal * 0.85 + p / 3 + 0.17) % 1 + 1) % 1;
+          fb.fillCircle(Math.round(lerp(eyeLX, scx, pfL)), Math.round(lerp(eyeY, chY, pfL)), 3.2, "#FFF0B5", "#10090B");
+          fb.fillCircle(Math.round(lerp(eyeRX, scx, pfR)), Math.round(lerp(eyeY, chY, pfR)), 3.2, "#FFF0B5", "#10090B");
+        }
+
+        // Twin interlocking Bayer-shaded brass SCN gears + physically meshed cyan upper pinion (scy - 57)
+        const rot = tLocal * 0.72;
+        drawBrassGear(fb, scx - 41, scy - 8, 46, 12, rot, { dotColor: "#FDD13F", spokes: 4 });
+        drawBrassGear(fb, scx + 41, scy - 8, 46, 12, -rot + Math.PI / 12, { dotColor: "#7CE87E", spokes: 4 });
+        drawBrassGear(fb, scx, scy - 57, 22, 8, rot * 1.5, { rampHex: ALARM_RAMPS.cyan, spokes: 3 });
+
+        // Clean labels neatly clear of stems & within safe_bottom <= 520
+        drawPixelText(fb, "10K", scx - 66, scy + 42, { scale: 1, tall: true, color: "#FDD13F", outlineColor: "#10090B" });
+        drawPixelText(fb, "10K", scx + 66, scy + 42, { scale: 1, tall: true, color: "#7CE87E", outlineColor: "#10090B" });
+        drawSchematicBadge(fb, scx, eyeY + 14, "EYES -> BRAIN CLOCK", { align: "center", color: "#C2E3ED", borderHex: "#5CB8D4" });
+
+        const callP = seg(tGlobal, scene.start + 0.55, 0.55, easeOutCubic);
+        drawLeaderCallout(fb, scx + 46, scy - 44, scx + 148, scy - 116, "SCN MASTER CLOCK", {
+          color: "#FFF7E6",
+          align: "right",
+          progress: callP,
+        });
+      }
+
+      // =========================================================================
+      // WORLD RIGHT (x = 602 -> screen pcx = 162): GLASS PER-PROTEIN PENDULUM
+      // =========================================================================
+      const pcx = cam.tx(602);
+      const pcy = cam.ty(358);
+      if (pcx > -140 && pcx < fb.w + 140) {
+        // Tightened glow (r = 88) stays behind cylinder without speckling side labels
+        fb.drawBayerRadialGlow(pcx, pcy - 6, 88, "#DBB267", 0.3, false);
+
+        // Swinging brass clockwork pendulum beneath the PER chamber
+        const pendAng = Math.sin(tLocal * Math.PI * 1.666) * 0.42;
+        const pivX = pcx;
+        const pivY = pcy + 86;
+        const bobX = Math.round(pivX + Math.sin(pendAng) * 66);
+        const bobY = Math.round(pivY + Math.cos(pendAng) * 66);
+        fb.fillShadedCapsule(pivX, pivY, bobX, bobY, 3, ALARM_RAMPS.brass, { outlineHex: "#10090B" });
+        fb.fillShadedEllipsoid(bobX, bobY, 16, 16, ALARM_RAMPS.brass, { outlineHex: "#10090B" });
+        fb.fillCircle(bobX, bobY, 5, "#FFF0B5");
+
+        // Tall glass cylinder housing the overnight PER protein cycle
+        const cylW = 104;
+        const cylH = 188;
+        const cx0 = pcx - Math.round(cylW / 2);
+        const cy0 = pcy - 106;
+
+        // Synchronized mammalian SCN PER phase pill (peaks evening -> degrades overnight toward 5 AM!)
+        const nightHr = tGlobal < perStepT
+          ? (tGlobal < perInT + 1.2 ? "08:00 PM" : "11:00 PM")
+          : (tGlobal < perStepT + 1.1 ? "02:00 AM" : "05:00 AM");
+        drawSchematicBadge(fb, pcx, cy0 - 30, `CYCLE ${nightHr}`, {
+          align: "center",
+          color: "#FFF0B5",
+          borderHex: "#DBB267",
+        });
+
+        // Brass caps
+        fb.fillRect(cx0 - 6, cy0 - 10, cylW + 12, 14, "#10090B");
+        fb.fillRect(cx0 - 4, cy0 - 8, cylW + 8, 10, "#A87E52");
+        fb.fillRect(cx0 - 4, cy0 - 8, cylW + 8, 3, "#FFF0B5");
+        fb.fillRect(cx0 - 6, cy0 + cylH - 2, cylW + 12, 14, "#10090B");
+        fb.fillRect(cx0 - 4, cy0 + cylH, cylW + 8, 10, "#A87E52");
+        fb.fillRect(cx0 - 4, cy0 + cylH, cylW + 8, 3, "#FFF0B5");
+
+        // Clamped Bayer glass cylinder
+        fb.fillRect(cx0 - 2, cy0 + 2, cylW + 4, cylH - 4, "#10090B");
+        const glassRamp = ALARM_RAMPS.glass.map((h) => hexToU32(h));
+        const gxStart = Math.max(0, cx0);
+        const gxEnd = Math.min(fb.w, cx0 + cylW);
+        const gyStart = Math.max(0, cy0 + 4);
+        const gyEnd = Math.min(fb.h, cy0 + cylH - 4);
+        for (let y = gyStart; y < gyEnd; y++) {
+          const row = y * fb.w;
+          for (let x = gxStart; x < gxEnd; x++) {
+            const nx = Math.abs((x - pcx) / (cylW * 0.5));
+            fb.u32[row + x] = bayerRampU32(glassRamp, clamp01(0.18 + nx * 0.35), x, y, false);
+          }
+        }
+        fb.fillRect(cx0 + 6, cy0 + 10, 4, cylH - 20, "#9ED5FF");
+
+        // PER protein level: rises 12.0 -> 14.4s, degrades 14.4 -> 16.5s (ALL beads stay gold; top beads shrink + emit gold sparks!)
+        const riseP = seg(tGlobal, perInT, perStepT - perInT, easeOutCubic);
+        const dropP = seg(tGlobal, perStepT + 0.15, scene.end - perStepT - 0.55, easeInOutCubic);
+        const perLevel = clamp01(0.22 + riseP * 0.72 - dropP * 0.68);
+
+        const maxBeads = 15;
+        const activeBeads = Math.max(2, Math.round(perLevel * maxBeads));
+        for (let i = 0; i < activeBeads; i++) {
+          const rowIdx = Math.floor(i / 3);
+          const colIdx = i % 3;
+          const bx = cx0 + 22 + colIdx * 30 + (rowIdx % 2 === 1 ? 3 : -3);
+          const by = cy0 + cylH - 20 - rowIdx * 32 + Math.round(Math.sin(tLocal * 3.5 + i) * 2);
+          const isBreaking = dropP > 0.15 && i >= activeBeads - 3;
+          const rBead = isBreaking ? Math.round(lerp(11, 7, (tLocal * 2.5 + i * 0.3) % 1)) : 11;
+          fb.fillShadedEllipsoid(bx, by, rBead, rBead, ALARM_RAMPS.brass, { outlineHex: "#10090B" });
+          if (rBead >= 9) {
+            drawPixelText(fb, "P", bx, by - 4, { scale: 1, tall: true, color: "#10090B", outlineColor: null });
+          }
+          if (isBreaking) {
+            // Subtle golden breakdown dust sparks drifting off dissolving top beads
+            const spOff = Math.round(((tLocal * 18 + i * 7) % 16));
+            fb.fillRect(bx + 7, by - spOff, 2, 2, "#FFF0B5");
+            fb.fillRect(bx - 8, by - Math.round(spOff * 0.7), 2, 2, "#FDD13F");
+          }
+        }
+
+        // Pure concentration level ticks inside clean dark pills (zero Bayer speckle!)
+        const tx = cx0 - 10;
+        const marks = [
+          { y: cy0 + 22, label: "PEAK", col: "#FDD13F" },
+          { y: cy0 + 94, label: "MID", col: "#E8D0B0" },
+          { y: cy0 + 166, label: "LOW", col: "#7CE87E" },
+        ];
+        for (const m of marks) {
+          fb.drawLine(tx - 6, m.y, tx, m.y, m.col, "#10090B");
+          drawSchematicBadge(fb, tx - 8, m.y - 7, m.label, { align: "right", color: m.col, borderHex: "#593C1E" });
+        }
+
+        // Right-side status badges cleanly inside x <= 290 vpx (safe from Reels right-rail UI!)
+        const statusTxt = dropP > 0.15 ? "DROPPING" : "BUILDING";
+        const statusCol = dropP > 0.15 ? "#7CE87E" : "#FDD13F";
+        drawSchematicBadge(fb, cx0 + cylW + 8, cy0 + 82, statusTxt, {
+          align: "left",
+          color: statusCol,
+          borderHex: statusCol,
+        });
+
+        if (dropP > 0.25) {
+          const glowAmt = clamp01((dropP - 0.25) / 0.65);
+          // Clamp strictly inside x <= 288 vpx (Reels right-rail safe!)
+          const barLen = Math.min(70, Math.round(70 * glowAmt));
+          fb.fillRect(cx0 + cylW + 4, cy0 + cylH + 3, barLen, 4, "#FDD13F");
+          drawSchematicBadge(fb, cx0 + cylW + 8, cy0 + cylH - 22, "DAWN CUE ▶", {
+            align: "left",
+            color: "#FDD13F",
+            borderHex: "#FDD13F",
+          });
+        }
+      }
+
+      // 2. Smooth brass iris opening at start of scene (7.20 -> 7.55s)
+      const openP = seg(tGlobal, scene.start, 0.35, easeOutCubic);
+      if (openP < 0.99) {
+        const holeR = openP * 420;
+        const cx = 180;
+        const cy = 340;
+        const r2 = holeR * holeR;
+        const rim2 = (holeR + 4) * (holeR + 4);
+        for (let y = 184; y < fb.h; y++) {
+          const dy = y - cy;
+          const dy2 = dy * dy;
+          for (let x = 0; x < fb.w; x++) {
+            const dx = x - cx;
+            const d2 = dx * dx + dy2;
+            if (d2 > rim2) fb.setPixel(x, y, 0xff100e1f);
+            else if (d2 > r2) fb.setPixel(x, y, 0xff67b2db);
+          }
+        }
+      }
+
+      // 3. Crisp dawn horizon sweep exiting right into scene-surge (16.45 -> 16.80s, settles cleanly by 17.05s!)
+      const wipeP = seg(tGlobal, scene.end - 0.35, 0.35, easeInOutCubic);
+      if (wipeP > 0.01) {
+        const cutX = Math.round(fb.w * wipeP);
+        fb.fillRect(0, 184, cutX, fb.h - 184, "#24131D");
+        fb.fillRect(Math.max(0, cutX - 10), 184, 10, fb.h - 184, "#C96A42");
+        fb.fillRect(Math.max(0, cutX - 3), 184, 3, fb.h - 184, "#FDD13F");
+      }
+
+      // 4. Honesty badge & seamless top atmospheric HUD canopy
+      drawSchematicBadge(fb, 16, 192, "SCHEMATIC", { color: "#E8D0B0" });
+      drawHudScrim(fb, 0, 184, { color: pal.bgBottom, maxAlpha: 0.94, fadeRows: 18, fadeTop: false });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-scn" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-scn", renderAt);
+  </script>
+</template>

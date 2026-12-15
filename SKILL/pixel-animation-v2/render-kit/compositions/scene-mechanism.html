@@ -1,0 +1,166 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #mech-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-mechanism" data-width="1080" data-height="1920">
+    <canvas id="mech-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      bayerThreshold,
+      easeInOutCubic,
+      hexToU32,
+      lerp,
+      seg,
+      springStep,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawHudScrim } from "../engine/ui-widgets.js";
+    import { PARTICLE_PRESETS, drawShockwave, emitParticles, glitchRGB } from "../engine/fx.js";
+    import { motion } from "../engine/motion.js";
+    import { drawGear, shade } from "../engine/shapes.js";
+    import {
+      applySignatureLook,
+      drawPixelGridBackdrop,
+      drawStageHost,
+    } from "../engine/starter-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("mech-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const gridT = getBeat("scene-mechanism.gridIn");
+    const mixT = getBeat("scene-mechanism.checkerMix");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      const cam = new Camera2D({ x: 180, y: 360, zoom: 1.0 });
+      cam.evalTrack(tGlobal, [
+        { t: scene.start, x: 180, y: 360, zoom: 1.35 },
+        { t: scene.start + 0.75, x: 180, y: 360, zoom: 1.0, ease: easeInOutCubic },
+        { t: scene.end - 0.5, x: 180, y: 360, zoom: 1.0 },
+        { t: scene.end, x: 180, y: 360, zoom: 0.92, ease: easeInOutCubic },
+      ]);
+      cam.addBeatPunch(tGlobal, mixT, 0.025, 14);
+
+      drawPixelGridBackdrop(fb, tGlobal, DUR, pal, 42);
+
+      // Magnified 4x4 ordered Bayer threshold grid illustrating pixel-by-pixel tone mixing
+      const cell = Math.round(cam.tr(44));
+      const gridSize = cell * 4;
+      const gx0 = Math.round(cam.tx(180) - gridSize / 2);
+      const gy0 = Math.round(cam.ty(355) - gridSize / 2);
+
+      const mixProgress = seg(tGlobal, mixT, 2.2, easeInOutCubic);
+      const blendLevel = lerp(0.18, 0.82, 0.5 - 0.5 * Math.cos(tLocal * 1.4));
+      const useBayer = tGlobal >= mixT;
+
+      // Outer bezel
+      fb.fillRect(gx0 - 4, gy0 - 4, gridSize + 8, gridSize + 8, pal.outline);
+      fb.strokeRect1px(gx0 - 3, gy0 - 3, gridSize + 6, gridSize + 6, pal.textSubtle);
+
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          const thresh = bayerThreshold(col, row, false);
+          const idx = row * 4 + col;
+          const cellPop = springStep(tGlobal - (gridT + idx * 0.03), 0, 1, { freq: 3.2, zeta: 0.8 });
+          const lit = useBayer ? blendLevel > thresh : row < 2;
+          const fillHex = lit ? pal.heroRamp[2] : pal.heroRamp[1];
+          const cx = gx0 + col * cell;
+          const cy = gy0 + row * cell;
+          const pad = Math.round((1 - Math.min(1, cellPop)) * 8);
+          fb.fillRect(cx + 1 + pad, cy + 1 + pad, Math.max(2, cell - 2 - pad * 2), Math.max(2, cell - 2 - pad * 2), fillHex);
+          fb.strokeRect1px(cx, cy, cell, cell, pal.outline);
+
+          if (cell >= 36 && cellPop > 0.7) {
+            const label = String(Math.round(thresh * 16));
+            drawPixelText(fb, label, cx + cell / 2, cy + cell / 2 - 4, {
+              scale: 1,
+              tall: true,
+              color: lit ? pal.outline : "#FFFFFF",
+              outlineColor: lit ? null : pal.outline,
+            });
+          }
+        }
+      }
+
+      // Live density bar below the 4x4 grid (labelled SCHEMATIC per video-director craft.md §11)
+      const barY = gy0 + gridSize + 24;
+      const barW = 196;
+      const barX = Math.round(180 - barW / 2);
+      fb.fillRect(barX - 2, barY - 2, barW + 4, 24, pal.outline);
+      for (let x = 0; x < barW; x++) {
+        const frac = x / barW;
+        for (let y = 0; y < 20; y++) {
+          const on = useBayer ? frac > bayerThreshold(x, y, false) : frac > 0.5;
+          fb.setPixel(barX + x, barY + y, hexToU32(on ? pal.heroRamp[2] : pal.heroRamp[1]));
+        }
+      }
+      drawPixelText(
+        fb,
+        useBayer ? "SCHEMATIC: 4X4 BAYER" : "SCHEMATIC: HARD STEP",
+        180,
+        barY + 30,
+        {
+          scale: 1,
+          tall: true,
+          color: pal.textSubtle,
+          outlineColor: pal.outline,
+        },
+      );
+
+      // Rotating procedural gears flank the schematic bar to show mechanical rule execution
+      const gearOutline = shade(pal.heroRamp[1], -0.55);
+      drawGear(fb, barX - 18, barY + 10, 10, 6, tLocal * 1.8, pal.heroRamp[2], gearOutline, pal.bgBottom);
+      drawGear(fb, barX + barW + 18, barY + 10, 10, 6, -tLocal * 1.8, pal.heroRamp[2], gearOutline, pal.bgBottom);
+
+      // Directed FX: glitch-in on grid arrival (m1-grid-in), shockwave + sparks on Bayer snap (m2-compare)
+      if (tGlobal < gridT + 0.28) {
+        glitchRGB(fb, tGlobal, (1 - (tGlobal - gridT) / 0.28) * 0.45, 11, { startY: 186 });
+      }
+      drawShockwave(fb, 180, 355, tGlobal - mixT, { dur: 0.48, maxR: 118, color: pal.textHighlight });
+      emitParticles(fb, tGlobal, mixT, {
+        ...PARTICLE_PRESETS.stars,
+        x: 180,
+        y: 355,
+        colors: [pal.textHighlight, pal.heroRamp[3], "#FFFFFF"],
+      });
+
+      const hostM = useBayer ? motion("wobble", tGlobal - mixT) : undefined;
+      drawStageHost(fb, tGlobal, DUR, { expr: useBayer ? "happy" : "think", m: hostM });
+
+      applySignatureLook(fb);
+
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.9, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-mechanism" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-mechanism", renderAt);
+  </script>
+</template>

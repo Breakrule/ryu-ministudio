@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #chart-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-chart" data-width="1080" data-height="1920">
+    <canvas id="chart-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import { PixelBuffer, VIRTUAL_W, VIRTUAL_H } from "../engine/pixel-renderer.js";
+    import { drawHudScrim } from "../engine/ui-widgets.js";
+    import { drawChartStageFrame, drawImpactBurst } from "../engine/baliho-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("chart-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const chartInT = getBeat("scene-chart.chartIn");
+    const overloadT = getBeat("scene-chart.overload");
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      drawChartStageFrame(fb, tGlobal, DUR, pal, {
+        chartInT,
+        overloadT,
+        showLabels: true,
+      });
+
+      // Crisp 2-frame burst clamped below y=186 when MUKA smashes past chart ceiling!
+      drawImpactBurst(fb, 266, 266, tGlobal, overloadT, 0.036, "#FFE866");
+
+      drawHudScrim(fb, 66, 194, { color: pal.bgBottom, maxAlpha: 0.92, fadeRows: 28 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-chart" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-chart", renderAt);
+  </script>
+</template>

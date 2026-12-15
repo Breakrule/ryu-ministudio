@@ -1,0 +1,46 @@
+[
+  {
+    "id": "pov",
+    "name": "You",
+    "role": "pov",
+    "captionColor": "#FFFFFF",
+    "voiceFilter": "close"
+  },
+  {
+    "id": "partner",
+    "name": "Sam",
+    "role": "buddy",
+    "skin": "#d6a47e",
+    "shirt": "#3f88c9",
+    "innerShirt": "#f0f3f8",
+    "pants": "#2b354a",
+    "shoes": "#e8ecf2",
+    "hairStyle": "sidePart",
+    "hairColor": "#2c221b",
+    "outfitStyle": "jacket",
+    "accessories": ["glasses"],
+    "heightScale": 1.0,
+    "build": "standard",
+    "captionColor": "#7CE8FF",
+    "voiceFilter": "close",
+    "seed": 601
+  },
+  {
+    "id": "lead",
+    "name": "Jordan",
+    "role": "authority",
+    "skin": "#8a5a3c",
+    "shirt": "#cf9832",
+    "pants": "#283040",
+    "shoes": "#1b1f28",
+    "hairStyle": "ponytail",
+    "hairColor": "#17181e",
+    "outfitStyle": "uniform",
+    "accessories": ["badge"],
+    "heightScale": 1.03,
+    "build": "standard",
+    "captionColor": "#FFD84D",
+    "voiceFilter": "close",
+    "seed": 602
+  }
+]

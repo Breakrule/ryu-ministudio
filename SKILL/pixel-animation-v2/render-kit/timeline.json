@@ -1,0 +1,529 @@
+{
+  "meta": {
+    "slug": "pixel-8bit-starter",
+    "title": "How 4 Colors Make a Smooth Pixel Glow",
+    "palette": "cyberTerminal",
+    "audioMood": "finance",
+    "watermark": "",
+    "w": 1080,
+    "h": 1920,
+    "fps": 60,
+    "dur": 20,
+    "clock": "music",
+    "register": "handmade",
+    "loop": true,
+    "bpm": 120,
+    "meter": "4/4",
+    "bars": 10,
+    "grid": "designed",
+    "hookWaiver": null,
+    "directing": "v2"
+  },
+  "objects": [
+    {
+      "id": "dither_orb",
+      "role": "constant",
+      "what": "Bayer-dithered 4-color pixel orb bridging every scene"
+    },
+    {
+      "id": "matrix_4x4",
+      "role": "prop",
+      "what": "Magnified 4x4 ordered Bayer threshold grid"
+    },
+    {
+      "id": "split_compare",
+      "role": "hero",
+      "what": "Flat 4-band vs 4-color Bayer dither comparison"
+    },
+    {
+      "id": "mascot_blip",
+      "role": "host",
+      "what": "Recurring sensor-bot host BLIP reacting on directed beats"
+    }
+  ],
+  "bgm": {
+    "id": "bgm-main",
+    "src": "assets/audio/bgm-8bit-loop.wav",
+    "start": 0,
+    "dur": 20,
+    "volume": 0.52
+  },
+  "scenes": [
+    {
+      "id": "scene-hook",
+      "src": "compositions/scene-hook.html",
+      "start": 0,
+      "end": 7,
+      "beats": {
+        "open": 0,
+        "termIn": 3.5,
+        "zoomIn": 6.2
+      },
+      "cueRef": {
+        "open": "bar0",
+        "termIn": "bar1.75",
+        "zoomIn": "bar3.1"
+      },
+      "reads": [
+        {
+          "what": "Hook promise: 4 colors make smooth glow",
+          "from": 0,
+          "to": 3.5
+        },
+        {
+          "what": "Term reveal: BAYER DITHER + 4 swatch pills",
+          "from": 3.5,
+          "to": 7
+        }
+      ],
+      "transitionOut": {
+        "type": "scale-through",
+        "dur": 0.8,
+        "why": "Camera zooms smoothly into the orb surface to inspect the 4x4 threshold grid",
+        "bridge": "dither_orb"
+      },
+      "shots": [
+        {
+          "id": "h1-orb-glow",
+          "at": 0,
+          "shot": "wide",
+          "action": "reveal",
+          "motion": "float",
+          "camera": "drift",
+          "hero": "dither_orb",
+          "fx": [
+            "stars"
+          ],
+          "intent": "Frame 0 shows the glowing orb that promises the 4-colour trick."
+        },
+        {
+          "id": "h1b-orb-breathe",
+          "at": 1.75,
+          "shot": "medium",
+          "action": "build",
+          "motion": "breathe",
+          "camera": "push-in",
+          "hero": "dither_orb",
+          "fx": [
+            "embers"
+          ],
+          "intent": "Orb pulses on the beat so the eye stays locked while the hook line lands."
+        },
+        {
+          "id": "h2-swatches",
+          "at": "termIn",
+          "shot": "insert",
+          "action": "reveal",
+          "motion": "pop",
+          "camera": "punch",
+          "hero": "matrix_4x4",
+          "fx": [
+            "sparks"
+          ],
+          "sfx": [
+            "sfx-term-pop"
+          ],
+          "intent": "Four swatches pop in one by one to prove there are only 4 colours."
+        },
+        {
+          "id": "h3-dive",
+          "at": 6.25,
+          "shot": "macro",
+          "action": "zoom",
+          "motion": "anticipate",
+          "camera": "push-in",
+          "hero": "matrix_4x4",
+          "fx": [
+            "speedlines"
+          ],
+          "intent": "Camera dives into the orb surface to expose the threshold grid."
+        }
+      ]
+    },
+    {
+      "id": "scene-mechanism",
+      "src": "compositions/scene-mechanism.html",
+      "start": 7,
+      "end": 13.25,
+      "beats": {
+        "gridIn": 7,
+        "checkerMix": 10.25,
+        "breathDrop": 13.25
+      },
+      "cueRef": {
+        "gridIn": "bar3.5",
+        "checkerMix": "bar5.125",
+        "breathDrop": "bar6.625"
+      },
+      "reads": [
+        {
+          "what": "4x4 pixel grid mixes two adjacent tones",
+          "from": 7,
+          "to": 10.25
+        },
+        {
+          "what": "No blur needed; zero banding on 4-tone ramp",
+          "from": 10.25,
+          "to": 13.25
+        }
+      ],
+      "transitionOut": {
+        "type": "pull-back",
+        "dur": 0.7,
+        "why": "Silence hold pulls out from pixel grid into side-by-side comparison",
+        "bridge": "dither_orb"
+      },
+      "shots": [
+        {
+          "id": "m1-grid-in",
+          "at": "gridIn",
+          "shot": "macro",
+          "action": "build",
+          "motion": "glitch-in",
+          "camera": "static",
+          "hero": "matrix_4x4",
+          "fx": [
+            "glitch"
+          ],
+          "sfx": [
+            "sfx-zoom-grid"
+          ],
+          "intent": "The 4x4 Bayer grid assembles cell by cell so the rule is visible."
+        },
+        {
+          "id": "m1b-cells",
+          "at": 8.5,
+          "shot": "insert",
+          "action": "transform",
+          "motion": "wobble",
+          "camera": "orbit-fake",
+          "hero": "matrix_4x4",
+          "fx": [
+            "dust"
+          ],
+          "intent": "Cells swap tones in a checker pattern to show how two colours mix."
+        },
+        {
+          "id": "m2-compare",
+          "at": 10.25,
+          "shot": "split",
+          "action": "compare",
+          "motion": "snap",
+          "camera": "pan",
+          "hero": "split_compare",
+          "fx": [
+            "shockwave"
+          ],
+          "sfx": [
+            "sfx-grid-step"
+          ],
+          "intent": "Flat banding versus dithered ramp appear side by side."
+        },
+        {
+          "id": "m2b-count",
+          "at": 11.75,
+          "shot": "macro",
+          "action": "count",
+          "motion": "pop",
+          "camera": "push-in",
+          "hero": "split_compare",
+          "fx": [
+            "stars"
+          ],
+          "intent": "Callouts count the visible bands: 4 flat steps against a smooth ramp."
+        }
+      ]
+    },
+    {
+      "id": "scene-payoff",
+      "src": "compositions/scene-payoff.html",
+      "start": 13.25,
+      "end": 20,
+      "beats": {
+        "silenceStart": 13.25,
+        "verdict": 14,
+        "loopReturn": 17
+      },
+      "cueRef": {
+        "silenceStart": "bar6.625",
+        "verdict": "bar7.0",
+        "loopReturn": "bar8.5"
+      },
+      "reads": [
+        {
+          "what": "Anticipation split during pre-payoff silence",
+          "from": 13.25,
+          "to": 14
+        },
+        {
+          "what": "Payoff flash: same 4 colors, Bayer looks smooth",
+          "from": 14,
+          "to": 17
+        },
+        {
+          "what": "Loop closure returning smoothly to opening orb",
+          "from": 17,
+          "to": 20
+        }
+      ],
+      "shots": [
+        {
+          "id": "p1-hold-breath",
+          "at": "silenceStart",
+          "shot": "insert",
+          "action": "build",
+          "motion": "anticipate",
+          "camera": "pull-out",
+          "hero": "split_compare",
+          "intent": "Silence drop and pull-back build tension before the verdict."
+        },
+        {
+          "id": "p2-verdict",
+          "at": "verdict",
+          "shot": "medium",
+          "action": "reward",
+          "motion": "slam",
+          "camera": "punch",
+          "hero": "split_compare",
+          "fx": [
+            "flash",
+            "shockwave",
+            "confetti",
+            "sparks"
+          ],
+          "sfx": [
+            "sfx-payoff-hit"
+          ],
+          "intent": "Loudest hit of the video: same 4 colours, visibly smoother glow."
+        },
+        {
+          "id": "p2b-savour",
+          "at": 15.5,
+          "shot": "medium",
+          "action": "compare",
+          "motion": "float",
+          "camera": "static",
+          "hero": "split_compare",
+          "fx": [
+            "embers"
+          ],
+          "intent": "Let the result breathe so the comparison sinks in."
+        },
+        {
+          "id": "p3-loop",
+          "at": "loopReturn",
+          "shot": "wide",
+          "action": "reset",
+          "motion": "breathe",
+          "camera": "drift",
+          "hero": "dither_orb",
+          "fx": [
+            "stars"
+          ],
+          "intent": "Return to the opening orb so the loop closes seamlessly."
+        }
+      ]
+    }
+  ],
+  "cuts": [],
+  "hero": {
+    "t": 14,
+    "what": "Crisp 3-frame flash + payoff chord reveals flat 4-band vs smooth 4-color Bayer dither side by side"
+  },
+  "silences": [
+    {
+      "from": 13.25,
+      "to": 13.95
+    }
+  ],
+  "sfx": [
+    {
+      "id": "sfx-term-pop",
+      "at": "scene-hook.termIn",
+      "offset": 0,
+      "src": "assets/audio/sfx-pop.wav",
+      "gain": 0.3,
+      "why": "Accent 4-swatch reveal on term beat"
+    },
+    {
+      "id": "sfx-zoom-grid",
+      "at": "scene-mechanism.gridIn",
+      "offset": 0,
+      "src": "assets/audio/sfx-whoosh.wav",
+      "gain": 0.25,
+      "why": "Camera dive into 4x4 pixel grid"
+    },
+    {
+      "id": "sfx-grid-glitch",
+      "at": "scene-mechanism.gridIn",
+      "offset": 0.03,
+      "src": "assets/audio/sfx-glitch.wav",
+      "gain": 0.22,
+      "why": "Digital step-glitch accent as 4x4 threshold matrix materializes"
+    },
+    {
+      "id": "sfx-grid-step",
+      "at": "scene-mechanism.checkerMix",
+      "offset": 0,
+      "src": "assets/audio/sfx-bloop.wav",
+      "gain": 0.28,
+      "why": "Grid switches from flat band to Bayer pattern"
+    },
+    {
+      "id": "sfx-payoff-hit",
+      "at": "scene-payoff.verdict",
+      "offset": 0,
+      "src": "assets/audio/sfx-payoff.wav",
+      "gain": 1,
+      "why": "Loudest payoff impact after 0.65s silence drop"
+    }
+  ],
+  "terms": [
+    "4 COLORS",
+    "BAYER DITHER"
+  ],
+  "texts": [
+    {
+      "id": "hook-open",
+      "role": "hook",
+      "from": 0,
+      "to": 3.5,
+      "px": 88,
+      "scale": 3,
+      "lineGap": 9,
+      "topY": 90,
+      "box": [
+        156,
+        264,
+        768,
+        165
+      ],
+      "text": "ONLY 4 COLORS MAKE THIS GLOW",
+      "lines": [
+        "ONLY {4 COLORS}",
+        "MAKE THIS GLOW"
+      ]
+    },
+    {
+      "id": "hook-term",
+      "role": "term",
+      "from": 3.5,
+      "to": 7,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "box": [
+        318,
+        300,
+        444,
+        117
+      ],
+      "text": "IT'S CALLED BAYER DITHER",
+      "lines": [
+        "IT'S CALLED",
+        "{BAYER DITHER}"
+      ]
+    },
+    {
+      "id": "mech-grid",
+      "role": null,
+      "from": 7,
+      "to": 10.25,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "A 4X4 PIXEL GRID MIXES 2 TONES",
+      "lines": [
+        "A 4X4 PIXEL GRID",
+        "MIXES {2 TONES}"
+      ]
+    },
+    {
+      "id": "mech-band",
+      "role": null,
+      "from": 10.25,
+      "to": 13.25,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "NO BLUR NEEDED. ZERO BANDING.",
+      "lines": [
+        "NO BLUR NEEDED.",
+        "ZERO {BANDING}."
+      ]
+    },
+    {
+      "id": "payoff-verdict",
+      "role": null,
+      "from": 14,
+      "to": 17,
+      "px": 58,
+      "scale": 2,
+      "lineGap": 7,
+      "topY": 102,
+      "text": "SAME 4 COLORS, SMOOTHER GLOW",
+      "lines": [
+        "SAME {4 COLORS},",
+        "{green:SMOOTHER} GLOW"
+      ]
+    },
+    {
+      "id": "payoff-loop",
+      "role": null,
+      "from": 17,
+      "to": 20,
+      "px": 88,
+      "scale": 3,
+      "lineGap": 9,
+      "topY": 90,
+      "text": "ONLY 4 COLORS MAKE THIS GLOW",
+      "lines": [
+        "ONLY {4 COLORS}",
+        "MAKE THIS GLOW"
+      ]
+    }
+  ],
+  "captions": [],
+  "cutaway": {
+    "macroSubject": "surface-macro",
+    "targetX": 180,
+    "targetY": 370,
+    "speedBadges": [
+      {
+        "start": 3.5,
+        "end": 10,
+        "label": "STEP 1",
+        "fast": false
+      },
+      {
+        "start": 10,
+        "end": 16.5,
+        "label": "STEP 2",
+        "fast": true
+      }
+    ],
+    "callouts": [
+      {
+        "start": 4.2,
+        "end": 9.8,
+        "ax": 180,
+        "ay": 260,
+        "lx": 235,
+        "ly": 225,
+        "label": "OUTER LAYER"
+      },
+      {
+        "start": 10.5,
+        "end": 16.2,
+        "ax": 180,
+        "ay": 380,
+        "lx": 120,
+        "ly": 345,
+        "label": "CORE ZONE"
+      }
+    ]
+  }
+}

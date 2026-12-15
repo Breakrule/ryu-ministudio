@@ -1,0 +1,26 @@
+{
+  "title": "Demo Room 214 Showcase",
+  "duration": 18.0,
+  "moods": [
+    { "t": 0.0, "mood": "daylight" },
+    { "t": 3.6, "mood": "lockdown" },
+    { "t": 10.6, "mood": "hallway" }
+  ],
+  "vo": [],
+  "sfx": [
+    { "t": 0.0, "file": "pencil_scratch.wav", "gain_db": -12.0 },
+    { "t": 1.9, "file": "locker_slam.wav", "gain_db": -2.0 },
+    { "t": 3.55, "file": "light_switch.wav", "gain_db": -1.5 },
+    { "t": 3.65, "file": "dread_drone.wav", "gain_db": -14.0, "dur": 11.2 },
+    { "t": 4.2, "file": "heartbeat_slow.wav", "gain_db": -12.0, "dur": 6.4, "loop": true },
+    { "t": 5.2, "file": "phone_buzz.wav", "gain_db": -6.0 },
+    { "t": 5.55, "file": "msg_pop.wav", "gain_db": -5.0 },
+    { "t": 7.5, "file": "footsteps_hall.wav", "gain_db": -4.0 },
+    { "t": 8.0, "file": "siren_distant.wav", "gain_db": -10.0, "dur": 2.6 },
+    { "t": 8.3, "file": "handle_rattle.wav", "gain_db": -4.0 },
+    { "t": 10.6, "file": "heartbeat_fast.wav", "gain_db": -10.0, "dur": 4.2 },
+    { "t": 11.35, "file": "radio_squelch.wav", "gain_db": -4.0 },
+    { "t": 12.95, "file": "radio_squelch.wav", "gain_db": -5.0 },
+    { "t": 13.45, "file": "riser_boom.wav", "gain_db": -1.0 }
+  ]
+}

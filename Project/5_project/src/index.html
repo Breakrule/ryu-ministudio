@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"palette","type":"enum","label":"Palette Theme","default":"midnightAcoustic","options":[
+      {"value":"financeGold","label":"Vault & Gold (Finance)"},
+      {"value":"cyberTerminal","label":"Cyber & Terminal (Tech / AI)"},
+      {"value":"parchmentHistory","label":"Chronicle & Brass (History)"},
+      {"value":"kitchenWarm","label":"Hearth & Spice (Food / Craft)"},
+      {"value":"arcadeNeon","label":"Arcade & Synth (Gaming / Lists)"},
+      {"value":"oceanicMap","label":"Atlas & Ocean (Maps / Travel)"},
+      {"value":"cobaltBone","label":"Cobalt & Synovial (Science)"},
+      {"value":"berryMucosa","label":"Berry & Mucosa (Bio)"},
+      {"value":"plumCellular","label":"Plum & Hepatocyte (Cells)"},
+      {"value":"midnightAcoustic","label":"Midnight & Acoustic (Audio)"},
+      {"value":"stormNight","label":"Storm & Electric (Weather)"},
+      {"value":"medicalCutaway","label":"Histology Cutaway (Medical)"}
+    ]},
+    {"id":"color-ground","type":"color","label":"Ground Color","default":"#0F163B"},
+    {"id":"color-ink","type":"color","label":"Text Ink","default":"#FFFFFF"},
+    {"id":"color-accent","type":"color","label":"Punchline Gold","default":"#FDD13F"},
+    {"id":"watermark","type":"string","label":"Optional Handle","default":""}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catching the Fridge Light — 8-Bit Nostalgia</title>
+    <script src="engine/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0f163b;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      canvas {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Root HyperFrames Composition (9:16 Vertical, 1080x1920 @ 60fps).
+      Single source of truth: timeline.json -> run `node engine/sfx-synth.mjs && node scripts/sync-timeline.mjs`.
+    -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- BEGIN TIMELINE_TRACKS (auto-generated from timeline.json by scripts/sync-timeline.mjs) -->
+      <div
+        id="scene-fridge"
+        class="clip"
+        data-composition-id="scene-fridge"
+        data-composition-src="compositions/scene-fridge.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="0"
+        data-duration="10"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <div
+        id="scene-switch"
+        class="clip"
+        data-composition-id="scene-switch"
+        data-composition-src="compositions/scene-switch.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="10"
+        data-duration="8.125"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <div
+        id="scene-payoff"
+        class="clip"
+        data-composition-id="scene-payoff"
+        data-composition-src="compositions/scene-payoff.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="18.125"
+        data-duration="11.875"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <audio
+        id="bgm-main"
+        class="clip"
+        src="assets/audio/bgm-8bit-loop.wav"
+        data-start="0"
+        data-duration="30"
+        data-track-index="2"
+        data-volume="0.54"
+      ></audio>
+      <!-- Soft tension tick as peeking eyes lock onto narrowing light slit -->
+      <audio
+        id="sfx-door-creep"
+        class="clip"
+        src="assets/audio/sfx-tick.wav"
+        data-start="3.741"
+        data-duration="0.085"
+        data-track-index="3"
+        data-volume="0.3"
+      ></audio>
+      <!-- Crisp switch click as fridge light snaps dark just before closing -->
+      <audio
+        id="sfx-missed-click"
+        class="clip"
+        src="assets/audio/sfx-clack.wav"
+        data-start="7.493"
+        data-duration="0.075"
+        data-track-index="3"
+        data-volume="0.38"
+      ></audio>
+      <!-- Zoom lands cleanly inside macro door-switch cutaway -->
+      <audio
+        id="sfx-switch-in"
+        class="clip"
+        src="assets/audio/sfx-bloop.wav"
+        data-start="9.939"
+        data-duration="0.16"
+        data-track-index="3"
+        data-volume="0.28"
+      ></audio>
+      <!-- Brass contacts snap open at 95% plunger travel -->
+      <audio
+        id="sfx-contacts-break"
+        class="clip"
+        src="assets/audio/sfx-clack.wav"
+        data-start="16.243"
+        data-duration="0.075"
+        data-track-index="3"
+        data-volume="0.36"
+      ></audio>
+      <!-- Top-down cyan scan pulls back to wide-open fridge -->
+      <audio
+        id="sfx-pullback-wipe"
+        class="clip"
+        src="assets/audio/sfx-whoosh.wav"
+        data-start="17.878"
+        data-duration="0.44"
+        data-track-index="3"
+        data-volume="0.25"
+      ></audio>
+      <!-- Loudest payoff click after 0.60s silence as fingertip catches the light wide open -->
+      <audio
+        id="sfx-caught-payoff"
+        class="clip"
+        src="assets/audio/sfx-payoff.wav"
+        data-start="19.971"
+        data-duration="0.72"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+      <!-- Playful childhood ON-OFF button toggle click -->
+      <audio
+        id="sfx-disco-click"
+        class="clip"
+        src="assets/audio/sfx-clack.wav"
+        data-start="21.868"
+        data-duration="0.075"
+        data-track-index="3"
+        data-volume="0.34"
+      ></audio>
+      <!-- Warm sparkle chime inviting nostalgic age comments -->
+      <audio
+        id="sfx-comment-chime"
+        class="clip"
+        src="assets/audio/sfx-chime.wav"
+        data-start="23.66"
+        data-duration="0.52"
+        data-track-index="3"
+        data-volume="0.32"
+      ></audio>
+      <!-- END TIMELINE_TRACKS -->
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const rootTl = gsap.timeline({ paused: true });
+      rootTl.to({}, { duration: 30 }, 0);
+      window.__timelines["main"] = rootTl;
+      window.DUR = 30;
+      window.FPS = 60;
+    </script>
+  </body>
+</html>

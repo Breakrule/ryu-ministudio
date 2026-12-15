@@ -1,0 +1,175 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(165deg, #131B31 0%, #1E2B4B 100%);
+      font-family: var(--font-sans);
+    }
+    #s07-hall-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    
+    #s07-head { position: absolute; left: 120px; top: 88px; text-align: left; }
+    #s07-scale-box { position: absolute; left: 140px; top: 245px; width: 560px; height: 540px; }
+    #s07-dots { position: absolute; left: 790px; top: 250px; display: flex; gap: 18px; }
+    #s07-spotlight { position: absolute; left: 790px; right: 120px; top: 315px; height: 480px; }
+    .s07-beat { position: absolute; inset: 0; text-align: left; opacity: 0; }
+        
+    #s07-title {
+      font-family: var(--font-display);
+      font-size: 58px;
+      font-weight: 900;
+      color: #FFFBF4;
+      line-height: 1.08;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    .s07-pip {
+      width: 54px; height: 8px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .s07-statute {
+      font-family: var(--font-display);
+      font-size: 62px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.08;
+      text-wrap: balance;
+      margin-bottom: 14px;
+    }
+    #s07-b4 .s07-statute { color: #FFE194; }
+    .s07-ref {
+      font-size: 30px;
+      font-weight: 700;
+      color: #B9C7E4;
+      margin-bottom: 18px;
+    }
+    #s07-b4 .s07-ref { color: #FFB199; }
+    .s07-desc {
+      font-size: 36px;
+      font-weight: 500;
+      color: #FFFBF4;
+      line-height: 1.38;
+      text-wrap: balance;
+    }
+    #s07-b4-rule {
+      margin: 26px 0 0;
+      width: 140px; height: 5px; border-radius: 4px; background: var(--gold);
+    }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <!-- Architectural Justice Hall Backdrop -->
+    <svg id="s07-hall-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" data-layout-ignore>
+      <polygon points="360,0 780,0 920,1080 220,1080" fill="#2A3B66" opacity="0.24"/>
+      <rect x="70" y="0" width="66" height="1080" fill="#182340" opacity="0.72"/>
+      <rect x="1784" y="0" width="66" height="1080" fill="#182340" opacity="0.72"/>
+      <rect x="0" y="920" width="1920" height="160" fill="#0F1629"/>
+    </svg>
+
+    <div id="s07-head" data-hold>
+      <h2 id="s07-title">Garis Tegas Hukum Indonesia</h2>
+    </div>
+
+    <!-- Monumental Gravity-Accurate Counter-Rotated Scales (F18 FIXED!) -->
+    <div id="s07-scale-box" data-hold>
+      <svg viewBox="0 0 480 420" style="width:100%;height:100%;display:block;" data-layout-ignore>
+        <circle id="s07-glow" cx="240" cy="210" r="168" fill="#2D406E" opacity="0.48"/>
+        <rect x="140" y="352" width="200" height="26" rx="8" fill="#E3B04B"/>
+        <rect x="240" y="352" width="100" height="26" rx="8" fill="#C49234"/>
+        <rect x="226" y="96" width="28" height="256" rx="6" fill="#E3B04B"/>
+        <rect x="240" y="96" width="14" height="256" fill="#C49234"/>
+        <circle cx="240" cy="94" r="22" fill="#F6D17A"/>
+        <g id="s07-beam">
+          <rect x="82" y="96" width="316" height="16" rx="8" fill="#F6D17A"/>
+          <g id="s07-pan-left">
+            <line x1="106" y1="104" x2="72" y2="236" stroke="#E3B04B" stroke-width="5"/>
+            <line x1="106" y1="104" x2="140" y2="236" stroke="#E3B04B" stroke-width="5"/>
+            <path d="M56,236 L156,236 C150,276 62,276 56,236 Z" fill="#C25134"/>
+          </g>
+          <g id="s07-pan-right">
+            <line x1="374" y1="104" x2="340" y2="236" stroke="#E3B04B" stroke-width="5"/>
+            <line x1="374" y1="104" x2="408" y2="236" stroke="#E3B04B" stroke-width="5"/>
+            <path d="M324,236 L424,236 C418,276 330,276 324,236 Z" fill="#4BA37B"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Clean 4-Step Progress Trail -->
+    <div id="s07-dots" data-layout-ignore>
+      <div id="s07-pip1" class="s07-pip"></div>
+      <div id="s07-pip2" class="s07-pip"></div>
+      <div id="s07-pip3" class="s07-pip"></div>
+      <div id="s07-pip4" class="s07-pip"></div>
+    </div>
+
+    <!-- Spotlight 1 Active Statute Per Beat (<=3 text chunks at once! F11 & F16 FIXED!) -->
+    <div id="s07-spotlight">
+      <div id="s07-b0" class="s07-beat">
+        <div class="s07-statute">Hak Asasi &amp; Hukum</div>
+        <div class="s07-ref">Empat payung hukum utama Indonesia</div>
+        <div class="s07-desc">Setiap warga negara dilindungi secara tegas dari pemaksaan perkawinan.</div>
+      </div>
+
+      <div id="s07-b1" class="s07-beat">
+        <div class="s07-statute">UU Perkawinan</div>
+        <div class="s07-ref">UU No. 1/1974 jo. UU No. 16 Tahun 2019</div>
+        <div class="s07-desc">Mensyaratkan <strong>persetujuan sukarela</strong> kedua calon mempelai.</div>
+      </div>
+
+      <div id="s07-b2" class="s07-beat">
+        <div class="s07-statute">UU Hak Asasi Manusia</div>
+        <div class="s07-ref">UU No. 39 Tahun 1999</div>
+        <div class="s07-desc">Menjamin <strong>kemerdekaan dan rasa aman</strong> setiap warga negara.</div>
+      </div>
+
+      <div id="s07-b3" class="s07-beat">
+        <div class="s07-statute">KUHP · Penculikan</div>
+        <div class="s07-ref">Pasal 328 &amp; Pasal 333 KUHP</div>
+        <div class="s07-desc">Pelaku pemaksaan dapat dijerat pidana <strong>penculikan dan perampasan kemerdekaan</strong>.</div>
+      </div>
+
+      <div id="s07-b4" class="s07-beat">
+        <div class="s07-statute">Pasal 10 · UU TPKS</div>
+        <div class="s07-ref">UU No. 12 Tahun 2022 · Tindak Pidana Kekerasan Seksual</div>
+        <div class="s07-desc"><strong>Pemaksaan perkawinan</strong> adalah tindak pidana yang dapat diproses hukum.</div>
+        <div id="s07-b4-rule"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s07-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s07-scale-box", { y: 8 }, { y: -8, duration: 27.6, ease: "none" }, 0.4);
+    // Gravity-accurate counter-rotation on left & right scale pans!
+    tl.fromTo("#s07-beam", { rotation: -9, svgOrigin: "240 104" }, { rotation: 6, svgOrigin: "240 104", duration: 9.5, ease: "power1.inOut" }, 0.4);
+    tl.fromTo("#s07-pan-left", { rotation: 9, svgOrigin: "106 104" }, { rotation: -6, svgOrigin: "106 104", duration: 9.5, ease: "power1.inOut" }, 0.4);
+    tl.fromTo("#s07-pan-right", { rotation: 9, svgOrigin: "374 104" }, { rotation: -6, svgOrigin: "374 104", duration: 9.5, ease: "power1.inOut" }, 0.4);
+    tl.to("#s07-beam", { rotation: -4, svgOrigin: "240 104", duration: 10.5, ease: "power1.inOut" }, 10.0);
+    tl.to("#s07-pan-left", { rotation: 4, svgOrigin: "106 104", duration: 10.5, ease: "power1.inOut" }, 10.0);
+    tl.to("#s07-pan-right", { rotation: 4, svgOrigin: "374 104", duration: 10.5, ease: "power1.inOut" }, 10.0);
+    tl.to("#s07-beam", { rotation: 0, svgOrigin: "240 104", duration: 6.5, ease: "power2.out" }, 20.6);
+    tl.to("#s07-pan-left", { rotation: 0, svgOrigin: "106 104", duration: 6.5, ease: "power2.out" }, 20.6);
+    tl.to("#s07-pan-right", { rotation: 0, svgOrigin: "374 104", duration: 6.5, ease: "power2.out" }, 20.6);
+
+    // Beat 0: Intro (0.4..4.0)
+    tl.fromTo("#s07-b0", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.5);
+    tl.to("#s07-b0", { opacity: 0, y: -14, duration: 0.35, ease: "power2.in" }, 3.9);
+    // Beat 1: UU Perkawinan (4.3..9.5)
+    tl.to("#s07-pip1", { backgroundColor: "#E3B04B", duration: 0.3 }, 4.25);
+    tl.fromTo("#s07-b1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 4.25);
+    tl.to("#s07-b1", { opacity: 0, y: -14, duration: 0.35, ease: "power2.in" }, 9.4);
+    // Beat 2: UU HAM (9.75..14.45)
+    tl.to("#s07-pip2", { backgroundColor: "#E3B04B", duration: 0.3 }, 9.75);
+    tl.fromTo("#s07-b2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 9.75);
+    tl.to("#s07-b2", { opacity: 0, y: -14, duration: 0.35, ease: "power2.in" }, 14.4);
+    // Beat 3: KUHP (14.75..20.4)
+    tl.to("#s07-pip3", { backgroundColor: "#E3B04B", duration: 0.3 }, 14.75);
+    tl.fromTo("#s07-b3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 14.75);
+    tl.to("#s07-b3", { opacity: 0, y: -14, duration: 0.35, ease: "power2.in" }, 20.35);
+    // Beat 4: Pasal 10 UU TPKS Climax (20.7..28.7)
+    tl.to("#s07-pip4", { backgroundColor: "#FF947A", duration: 0.35 }, 20.7);
+    tl.fromTo("#s07-b4", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "expo.out" }, 20.7);
+    window.__timelines["s07"] = tl;
+  </script>
+</template>

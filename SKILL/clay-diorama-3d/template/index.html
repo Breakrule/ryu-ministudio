@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mini Studio — Stop-Motion Clay Diorama 3D Starter</title>
+<style>
+  @font-face { font-family: 'Fredoka'; font-weight: 700; src: url('../../../Tools/vendor/fonts/Fredoka-Var.ttf') format('truetype'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #231D19; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+  #title-hud {
+    position: absolute; left: 64px; right: 200px; top: 262px; z-index: 10; pointer-events: none;
+    font-family: 'Fredoka', sans-serif; color: #FFF8EB;
+    text-shadow: 0 6px 22px rgba(15, 10, 8, 0.72);
+  }
+  #title-hud .kicker { display: inline-block; background: #E07A5F; color: #1A1412; font-size: 26px; font-weight: 700; padding: 6px 16px; border-radius: 99px; letter-spacing: 0.08em; }
+  #title-hud h1 { font-size: 86px; line-height: 1.04; margin-top: 14px; }
+  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(16,12,10,0.48) 100%); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../Tools/vendor/js/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="root" data-composition-id="clay-diorama-3d" data-start="0" data-duration="10.0" data-width="1080" data-height="1920" data-fps="24">
+  <div id="title-hud">
+    <span class="kicker">MINIATURE CLAY STUDIO</span>
+    <h1>Handcrafted Worlds, Zero Slop</h1>
+  </div>
+  <div id="vignette"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {
+  applyDirectorLighting,
+  createContactShadow,
+  createProceduralTexture,
+  CollisionRegistry,
+  createSeededCrowd,
+  DirectorCameraRig,
+} from '../../../Tools/director/three_polish_kit.js';
+import {
+  createModernCharacter,
+  createModernCar,
+  createStreetLamp,
+  createParkBench,
+} from '../../../Tools/upgrades/modern_props_and_cast.js';
+
+const W = 1080, H = 1920, DUR = 10.0, FPS = 24;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+document.getElementById('root').prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+applyDirectorLighting(THREE, scene, renderer, 'dioramaClay', 12);
+
+const camera = new THREE.PerspectiveCamera(36, W / H, 0.1, 80);
+const camRig = new DirectorCameraRig(camera);
+
+// Ground diorama base (matte hand-pressed clay turntable)
+const groundTex = createProceduralTexture(THREE, 'clay', '#8E7D6B', 101, 256);
+groundTex.repeat.set(6, 6);
+const ground = new THREE.Mesh(
+  new THREE.CylinderGeometry(8.5, 8.8, 0.6, 48),
+  new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.92, metalness: 0.0 })
+);
+ground.position.y = -0.3;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Sidewalk slab
+const curbTex = createProceduralTexture(THREE, 'plaster', '#C9BFA8', 102, 256);
+const curb = new THREE.Mesh(
+  new THREE.BoxGeometry(12, 0.16, 4.2),
+  new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.9, metalness: 0.0 })
+);
+curb.position.set(0, 0.08, -1.2);
+curb.receiveShadow = true;
+scene.add(curb);
+
+// Collision registry
+const collisions = new CollisionRegistry(THREE);
+
+// Detailed multi-part props (wheels, windshield, lamp glow, slatted bench)
+const car = createModernCar(THREE, { bodyColor: '#D97757', isCruiser: false, seed: 11 });
+car.position.set(-2.3, 0, 1.55);
+car.rotation.y = 0.28;
+scene.add(car);
+collisions.addStatic('sedan', car);
+
+const lamp = createStreetLamp(THREE, { warmHex: '#FFE4A3' });
+lamp.position.set(2.3, 0.16, -2.2);
+scene.add(lamp);
+collisions.addStatic('streetlamp', lamp);
+
+const bench = createParkBench(THREE);
+bench.position.set(-0.6, 0.16, -2.1);
+scene.add(bench);
+collisions.addStatic('bench', bench);
+
+// Hero matte-clay expressive character
+const hero = createModernCharacter(THREE, {
+  outfit: 'hoodie',
+  outfitColor: '#3D5A80',
+  pantsColor: '#293241',
+  skinColor: '#E6B89C',
+  hairStyle: 'beanie',
+  hairColor: '#E07A5F',
+  glasses: true,
+  clayMatte: true,
+  seed: 33,
+});
+hero.group.position.set(0.85, 0.16, -0.3);
+hero.group.rotation.y = -0.25;
+scene.add(hero.group);
+collisions.addActor('hero', hero.group);
+
+// Seeded anti-twinning background crowd (zero identical clones)
+const crowd = createSeededCrowd(THREE, {
+  count: 8,
+  seed: 505,
+  area: { minX: -4.2, maxX: 4.2, minZ: -5.4, maxZ: -3.2 },
+  palette: [0x5B6E7D, 0x7A6855, 0x5E7162, 0x8C5E58, 0x6C6478],
+  minSpacing: 1.0,
+});
+scene.add(crowd.group);
+
+function renderAt(t) {
+  // Stop-motion craft: characters & crowd animate ON TWOS (12 fps), camera glides smoothly at 24 fps
+  const tTwos = Math.floor(t * 12) / 12;
+  hero.update(tTwos, { walkSpeed: 0.0, headLookX: Math.sin(tTwos * 1.4) * 0.25, waveRight: Math.max(0, Math.sin(tTwos * 2.4)) * 0.5 });
+  crowd.update(tTwos);
+
+  const u = Math.max(0, Math.min(1, t / DUR));
+  const angle = -0.25 + u * 0.52;
+  camRig.apply(t, {
+    pos: [Math.sin(angle) * 6.8, 2.55 - u * 0.25, Math.cos(angle) * 6.8],
+    lookAt: [0.2, 1.15, -0.5],
+    zoom: 1.0 + u * 0.14,
+  });
+  renderer.render(scene, camera);
+}
+
+window.DUR = DUR;
+window.FPS = FPS;
+window.seek = (t) => renderAt(t);
+window.__collisionAudit = () => collisions.audit(0);
+window.READY = document.fonts.ready.then(() => renderAt(2.5));
+</script>
+</body>
+</html>

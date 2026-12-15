@@ -1,0 +1,137 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #cutaway-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <!--
+    Optional Mode B Cutaway Scaffold (mount in timeline.json as a single scene spanning 0..DUR):
+    - Reads palette, duration, speedBadges, and callouts directly from timeline.json.
+    - 0.0-2.8s:       Establishing macro view + corner reticle [ ] lock-on
+    - 2.8-3.35s:      Cyan-bordered vertical cutaway wipe opens
+    - 3.35-(DUR-2.6): Topic-neutral layered cross-section with tall 24px badges & direction-aware callouts
+    - (DUR-2.6)-DUR:  Reverse cyan wipe returns cleanly to Frame 0
+  -->
+  <div id="root" data-composition-id="scene-cutaway" data-width="1080" data-height="1920">
+    <canvas id="cutaway-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      easeInOutCubic,
+      easeOutCubic,
+      hexToU32,
+      lerp,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import {
+      drawCutawayWipe,
+      drawHudScrim,
+      drawLeaderCallout,
+      drawSpeedBadge,
+    } from "../engine/ui-widgets.js";
+    import { drawMacroSubject } from "../engine/macro-subjects.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("cutaway-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const cutawayFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+
+    function renderMacroSurface(buf, t, dur) {
+      const cut = TIMELINE.cutaway || {};
+      const showReticle = t >= 1.2 && t <= 2.9;
+      const reticleSize = lerp(34, 18, seg(t, 1.2, 0.8, easeOutCubic));
+      drawMacroSubject(buf, cut.macroSubject || "surface-macro", {
+        tGlobal: t,
+        organ: cut.organ || "lungs",
+        targetX: cut.targetX ?? 180,
+        targetY: cut.targetY ?? 370,
+        mood: t > dur - 2.6 ? "happy" : "calm",
+        flareStrength: seg(t, 0.6, 1.0, easeOutCubic) * (1 - seg(t, dur - 3.2, 1.4, easeInOutCubic)),
+        showReticle,
+        reticleSize,
+      });
+    }
+
+    function renderLayeredCrossSection(buf, t, dur, pal) {
+      const phase = (t / Math.max(0.01, dur)) * Math.PI * 2;
+      buf.fillRect(0, 0, VIRTUAL_W, 200, pal.bgBottom);
+      // 3 neutral cutaway strata tinted by the active palette (customize per topic)
+      buf.fillRect(0, 200, VIRTUAL_W, 95, pal.bgMid);
+      buf.fillRect(0, 200, VIRTUAL_W, 2, pal.outline);
+      buf.fillRect(0, 295, VIRTUAL_W, 175, pal.bgMotif);
+      buf.fillRect(0, 295, VIRTUAL_W, 2, pal.outline);
+      buf.fillRect(0, 470, VIRTUAL_W, 170, pal.bgMotifDeep);
+      buf.fillRect(0, 470, VIRTUAL_W, 2, pal.outline);
+
+      // Periodic flowing particles inside central channel (exact integer loop)
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const px = ((i * (VIRTUAL_W / count) + (t / dur) * VIRTUAL_W * 3) % VIRTUAL_W);
+        const py = 382 + Math.sin(phase * 4 + i) * 14;
+        buf.fillShadedEllipsoid(px, py, 8, 6, pal.heroRamp, { outlineHex: pal.outline, specularScale: 0.16 });
+      }
+
+      const cut = TIMELINE.cutaway || {};
+      for (const b of cut.speedBadges || []) {
+        if (t >= b.start && t < b.end) {
+          drawSpeedBadge(buf, 16, 190, b.label, Boolean(b.fast), pal.textPrimary);
+          break;
+        }
+      }
+      for (const c of cut.callouts || []) {
+        if (t >= c.start && t < c.end) {
+          const pIn = seg(t, c.start, 0.35, easeOutCubic);
+          const pOut = 1 - seg(t, c.end - 0.3, 0.3, easeInOutCubic);
+          drawLeaderCallout(buf, c.ax, c.ay, c.lx, c.ly, c.label, {
+            progress: Math.min(pIn, pOut),
+            align: c.lx >= c.ax ? "left" : "right",
+            color: pal.textPrimary,
+            outlineColor: pal.outline,
+          });
+        }
+      }
+    }
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+      const dur = scene.duration;
+      renderMacroSurface(fb, tLocal, dur);
+
+      const wipeOpen = seg(tLocal, 2.8, 0.55, easeInOutCubic);
+      const wipeClose = seg(tLocal, Math.max(4.0, dur - 2.6), 0.45, easeInOutCubic);
+      const cutawayProgress = wipeOpen * (1 - wipeClose);
+
+      if (cutawayProgress > 0.01) {
+        renderLayeredCrossSection(cutawayFb, tLocal, dur, pal);
+        drawCutawayWipe(fb, cutawayFb, cutawayProgress, 260, "#56E4EA");
+      }
+
+      drawHudScrim(fb, 76, 184, { color: pal.bgBottom, maxAlpha: 0.9, fadeRows: 14 });
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: scene.id });
+      fb.present(canvas);
+      return texts;
+    }
+
+    if ((TIMELINE.scenes || []).some((s) => s.id === "scene-cutaway")) {
+      mountScene("scene-cutaway", renderAt);
+    }
+  </script>
+</template>

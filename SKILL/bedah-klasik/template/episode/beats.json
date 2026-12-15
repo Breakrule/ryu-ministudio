@@ -1,0 +1,20 @@
+{
+  "tail": 1.2,
+  "zoom": 1.0,
+  "fov": 28,
+  "hud": { "unit": "rpm", "decimals": 0, "min": 0, "max": 120 },
+  "marks": { "lepas": "dilepas", "bedah": "Kita+0.1" },
+  "judul": [
+    { "at": "@0", "text": "Kok roda gigi ini *muter sendiri*?" },
+    { "at": "Di", "text": "Isinya: *pegas* yang ditarik" },
+    { "at": "Bukan", "text": "Bukan sulap. *Fisika.*" }
+  ],
+  "stiker": [{ "at": "dilepas", "text": "TEK!", "color": "biru", "y": 640, "dur": 1.0 }],
+  "label": [{ "text": "PEGAS", "side": "R", "anchor": "pegas", "wins": [["Di", "ngedorong>"]] }],
+  "kamera": [
+    { "at": "@0", "pos": [5, 4, 8], "target": [0, 0.3, 0] },
+    { "at": "bedah", "pos": [3.5, 3, 5.5], "target": [0, 0.3, 0] },
+    { "at": "end", "pos": [5.5, 4.2, 8.5], "target": [0, 0.3, 0] }
+  ],
+  "sfx": [{ "at": "dilepas", "file": "click.mp3", "vol": 0.8 }]
+}

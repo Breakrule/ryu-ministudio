@@ -1,0 +1,184 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #E28F62 0%, #F2BE91 40%, #FBE2C3 76%, #EFD1AD 100%);
+      font-family: var(--font-sans);
+    }
+    #s01-scene { position: absolute; inset: 0; }
+    #s01-sky-svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 840px; }
+    #s01-tenun-top { position: absolute; left: 0; top: 0; width: 100%; height: 24px; opacity: 0.94; }
+    #s01-hook-wrap {
+      position: absolute;
+      left: 130px;
+      right: 620px;
+      top: 112px;
+      text-align: left;
+    }
+    #s01-hook-title {
+      font-family: var(--font-display);
+      font-size: 76px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    #s01-hook-sub {
+      margin-top: 18px;
+      font-size: 32px;
+      font-weight: 600;
+      color: #462319;
+      line-height: 1.38;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    #s01-title-wrap {
+      position: absolute;
+      left: 130px;
+      right: 560px;
+      top: 108px;
+      text-align: left;
+    }
+    #s01-title {
+      font-family: var(--font-display);
+      font-size: 118px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      opacity: 0;
+    }
+    #s01-sub-tag {
+      display: inline-block;
+      margin-top: 24px;
+      background: var(--accent);
+      color: #FFFBF4;
+      font-family: var(--font-sans);
+      font-size: 32px;
+      font-weight: 800;
+      padding: 13px 28px;
+      border-radius: 10px;
+      letter-spacing: 0.04em;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div id="s01-scene">
+
+      <svg id="s01-sky-svg" viewBox="0 0 1920 840" preserveAspectRatio="xMidYMax slice" data-layout-allow-overflow>
+        <circle id="s01-sun" cx="1480" cy="195" r="118" fill="#FFF3D6" opacity="0.9"/>
+        <circle cx="1480" cy="195" r="172" fill="#FDE0B6" opacity="0.28"/>
+        <g id="s01-clouds" fill="#FCECD5" opacity="0.86">
+          <path d="M120,165 Q185,118 270,144 Q330,110 400,148 Q445,148 450,172 L110,172 Z"/>
+          <path d="M900,122 Q980,80 1075,105 Q1145,76 1230,112 Q1275,116 1280,136 L890,136 Z"/>
+          <path d="M1540,228 Q1605,190 1690,214 Q1745,192 1815,228 Z"/>
+        </g>
+        <g id="s01-birds" fill="#463532" opacity="0.72">
+          <path d="M620,255 Q634,240 650,254 Q666,240 680,255 Q664,250 650,260 Q636,250 620,255 Z"/>
+          <path d="M708,224 Q719,212 732,223 Q745,212 756,224 Q743,220 732,228 Q721,220 708,224 Z"/>
+          <path d="M785,274 Q794,265 804,273 Q814,265 823,274 Q812,271 804,278 Q796,271 785,274 Z"/>
+        </g>
+        <path id="s01-hill-far" d="M-80,530 Q280,365 660,450 T1420,400 T2020,465 L2020,860 L-80,860 Z" fill="#D4845E"/>
+        <path d="M240,425 Q450,415 660,450 L660,565 L240,565 Z" fill="#BC6A47" opacity="0.55"/>
+        <g id="s01-hill-mid">
+          <path d="M-100,600 Q310,420 760,525 T1650,480 T2050,560 L2050,860 L-100,860 Z" fill="#6AA161"/>
+          <path d="M420,475 Q590,485 760,525 Q1120,570 1420,520 L1420,700 L420,700 Z" fill="#51884E"/>
+        </g>
+        <g id="s01-palms">
+          <g transform="translate(150,425)">
+            <path d="M0,195 Q10,95 2,0 L14,0 Q24,95 14,195 Z" fill="#5C3B2B"/>
+            <path d="M8,4 L-44,-24 L-12,-8 L-56,12 L-10,8 L-32,40 L8,12 L44,40 L20,8 L64,10 L20,-8 L54,-26 Z" fill="#2F5B3D"/>
+            <path d="M8,4 L44,40 L20,8 L64,10 L20,-8 L54,-26 Z" fill="#22452E"/>
+          </g>
+          <g transform="translate(1785,410) scale(1.06)">
+            <path d="M0,195 Q-10,95 0,0 L12,0 Q2,95 14,195 Z" fill="#5C3B2B"/>
+            <path d="M6,4 L-44,-22 L-12,-6 L-54,12 L-10,8 L-30,38 L6,12 L42,38 L18,8 L60,10 L18,-6 L52,-24 Z" fill="#2F5B3D"/>
+            <path d="M6,4 L42,38 L18,8 L60,10 L18,-6 L52,-24 Z" fill="#22452E"/>
+          </g>
+        </g>
+        <g id="s01-uma-group">
+          <g transform="translate(390,378)">
+            <rect x="-50" y="176" width="8" height="32" fill="#46281A"/><rect x="42" y="176" width="8" height="32" fill="#46281A"/>
+            <rect x="-18" y="176" width="8" height="32" fill="#3B2115"/><rect x="12" y="176" width="8" height="32" fill="#3B2115"/>
+            <rect x="-56" y="132" width="112" height="48" fill="#8C5639"/>
+            <rect x="0" y="132" width="56" height="48" fill="#6A3E27"/>
+            <polygon points="0,-10 -44,84 -108,140 108,140 44,84" fill="#BA794C"/>
+            <polygon points="0,-10 44,84 108,140 0,140" fill="#925634"/>
+            <rect x="-10" y="-22" width="20" height="14" rx="2" fill="#6A3E27"/>
+            <rect x="-64" y="138" width="128" height="8" fill="#522E1C"/>
+          </g>
+          <g transform="translate(1310,330) scale(1.22)">
+            <rect x="-56" y="180" width="9" height="34" fill="#46281A"/><rect x="47" y="180" width="9" height="34" fill="#46281A"/>
+            <rect x="-20" y="180" width="9" height="34" fill="#3B2115"/><rect x="13" y="180" width="9" height="34" fill="#3B2115"/>
+            <rect x="-62" y="134" width="124" height="52" fill="#8D583B"/>
+            <rect x="0" y="134" width="62" height="52" fill="#683C26"/>
+            <polygon points="0,-18 -46,82 -118,142 118,142 46,82" fill="#C68454"/>
+            <polygon points="0,-18 46,82 118,142 0,142" fill="#9A5C37"/>
+            <rect x="-12" y="-30" width="24" height="15" rx="2" fill="#6A3E27"/>
+            <rect x="-18" y="148" width="36" height="38" fill="#2A1D1B"/>
+            <rect x="-70" y="140" width="140" height="8" fill="#522E1C"/>
+          </g>
+          <g transform="translate(1625,405) scale(0.8)">
+            <rect x="-50" y="130" width="100" height="50" fill="#7C4D34"/>
+            <polygon points="0,-8 -42,82 -102,136 102,136 42,82" fill="#AC6E45"/>
+            <polygon points="0,-8 42,82 102,136 0,136" fill="#844F30"/>
+          </g>
+        </g>
+        <g id="s01-hill-fg">
+          <path d="M-80,690 Q440,575 980,655 T2020,620 L2020,860 L-80,860 Z" fill="#366643"/>
+          <path d="M-80,745 Q520,685 1120,745 T2020,720 L2020,860 L-80,860 Z" fill="#264932"/>
+          <path d="M-40,800 Q580,765 1240,805 T1980,782 L1980,850 L-40,850 Z" fill="#1D3827"/>
+        </g>
+      </svg>
+        
+      <div id="s01-tenun-top" data-layout-ignore>
+<svg viewBox="0 0 1920 24" width="1920" height="24" style="width:100%;height:24px;display:block;" data-layout-ignore>
+  <defs>
+    <pattern id="s01-pat" width="72" height="24" patternUnits="userSpaceOnUse">
+      <rect width="72" height="24" fill="#1E2844"/>
+      <rect y="2" width="72" height="2" fill="#E3B04B"/>
+      <rect y="20" width="72" height="2" fill="#E3B04B"/>
+      <polygon points="18,12 28,5 38,12 28,19" fill="#B84B32"/>
+      <polygon points="54,12 60,7 66,12 60,17" fill="#F6E6CF"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="24" fill="url(#s01-pat)"/>
+</svg>
+</div>
+      <!-- Instant 0.9s opening editorial hook (F8), dissolves cleanly into Piti Rambang at 7.1s -->
+      <div id="s01-hook-wrap">
+        <h1 id="s01-hook-title">Pulau Sumba, NTT</h1>
+        <p id="s01-hook-sub">Sebuah istilah lama yang memicu perdebatan besar di seluruh Indonesia.</p>
+      </div>
+      <!-- Main title beat locked to VO 7.6s -->
+      <div id="s01-title-wrap">
+        <h1 id="s01-title">Piti Rambang</h1>
+        <div id="s01-sub-tag">Tradisi Kawin Tangkap</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01-clouds", { x: -24 }, { x: 72, duration: 13.0, ease: "none" }, 0);
+    tl.fromTo("#s01-birds", { x: -40, y: 12 }, { x: 165, y: -24, duration: 13.0, ease: "none" }, 0);
+    tl.fromTo("#s01-hill-far", { x: -16 }, { x: 18, duration: 13.0, ease: "none" }, 0);
+    tl.fromTo("#s01-hill-mid", { x: 16 }, { x: -34, duration: 13.0, ease: "none" }, 0);
+    tl.fromTo("#s01-palms", { x: 18 }, { x: -36, duration: 13.0, ease: "none" }, 0);
+    tl.fromTo("#s01-uma-group", { x: 20 }, { x: -40, duration: 13.0, ease: "none" }, 0);
+    tl.fromTo("#s01-hill-fg", { x: 24 }, { x: -54, duration: 13.0, ease: "none" }, 0);
+    tl.fromTo("#s01-sun", { y: 20, scale: 0.94 }, { y: -12, scale: 1.05, duration: 13.0, ease: "power1.out" }, 0);
+    // Immediate 0.8s hook!
+    tl.fromTo("#s01-hook-title", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.8);
+    tl.fromTo("#s01-hook-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.5);
+    tl.to("#s01-hook-wrap", { opacity: 0, y: -16, duration: 0.45, ease: "power2.in" }, 6.95);
+    // Title beat at 7.5s
+    tl.fromTo("#s01-title", { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 7.45);
+    tl.fromTo("#s01-sub-tag", { opacity: 0, y: 16, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.3)" }, 9.75);
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

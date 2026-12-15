@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"palette","type":"enum","label":"Palette Theme","default":"oceanicMap","options":[
+      {"value":"financeGold","label":"Vault & Gold (Finance)"},
+      {"value":"cyberTerminal","label":"Cyber & Terminal (Tech / AI)"},
+      {"value":"parchmentHistory","label":"Chronicle & Brass (History)"},
+      {"value":"kitchenWarm","label":"Hearth & Spice (Food / Craft)"},
+      {"value":"arcadeNeon","label":"Arcade & Synth (Gaming / Lists)"},
+      {"value":"oceanicMap","label":"Atlas & Ocean (Maps / Travel)"},
+      {"value":"cobaltBone","label":"Cobalt & Synovial (Science)"},
+      {"value":"berryMucosa","label":"Berry & Mucosa (Bio)"},
+      {"value":"plumCellular","label":"Plum & Hepatocyte (Cells)"},
+      {"value":"midnightAcoustic","label":"Midnight & Acoustic (Audio)"},
+      {"value":"stormNight","label":"Storm & Electric (Weather)"},
+      {"value":"medicalCutaway","label":"Histology Cutaway (Medical)"}
+    ]},
+    {"id":"color-ground","type":"color","label":"Ground Color","default":"#0C1B2E"},
+    {"id":"color-ink","type":"color","label":"Text Ink","default":"#FFFFFF"},
+    {"id":"color-accent","type":"color","label":"Punchline Gold","default":"#FDD13F"},
+    {"id":"watermark","type":"string","label":"Optional Handle","default":""}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Billboard Evolution — 8-Bit Satire Explainer</title>
+    <script src="engine/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0c1b2e;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      canvas {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Root HyperFrames Composition (9:16 Vertical, 1080x1920 @ 60fps).
+      Single source of truth: timeline.json -> run `node engine/sfx-synth.mjs && node scripts/sync-timeline.mjs`.
+    -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="32"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- BEGIN TIMELINE_TRACKS (auto-generated from timeline.json by scripts/sync-timeline.mjs) -->
+      <div
+        id="scene-street"
+        class="clip"
+        data-composition-id="scene-street"
+        data-composition-src="compositions/scene-street.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="0"
+        data-duration="12"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <div
+        id="scene-chart"
+        class="clip"
+        data-composition-id="scene-chart"
+        data-composition-src="compositions/scene-chart.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="12"
+        data-duration="8"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <div
+        id="scene-eclipse"
+        class="clip"
+        data-composition-id="scene-eclipse"
+        data-composition-src="compositions/scene-eclipse.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="20"
+        data-duration="12"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+      <audio
+        id="bgm-main"
+        class="clip"
+        src="assets/audio/bgm-8bit-loop.wav"
+        data-start="0"
+        data-duration="32"
+        data-track-index="2"
+        data-volume="0.52"
+      ></audio>
+      <!-- Billboard pops up to Cycle 2 with tooth glint -->
+      <audio
+        id="sfx-grow-1"
+        class="clip"
+        src="assets/audio/sfx-pop.wav"
+        data-start="1.491"
+        data-duration="0.15"
+        data-track-index="3"
+        data-volume="0.34"
+      ></audio>
+      <!-- Billboard upgrades to towering steel truss -->
+      <audio
+        id="sfx-grow-2"
+        class="clip"
+        src="assets/audio/sfx-bloop.wav"
+        data-start="3.939"
+        data-duration="0.16"
+        data-track-index="3"
+        data-volume="0.3"
+      ></audio>
+      <!-- 99% smile vs 1% plan magnifying glass punchline -->
+      <audio
+        id="sfx-ratio-alert"
+        class="clip"
+        src="assets/audio/sfx-alarm.wav"
+        data-start="7.941"
+        data-duration="0.32"
+        data-track-index="3"
+        data-volume="0.28"
+      ></audio>
+      <!-- Distinct retro chime launches satire evolution bar chart -->
+      <audio
+        id="sfx-chart-in"
+        class="clip"
+        src="assets/audio/sfx-coin.wav"
+        data-start="11.923"
+        data-duration="0.34"
+        data-track-index="3"
+        data-volume="0.28"
+      ></audio>
+      <!-- FACE bar smashes past 100% chart ceiling -->
+      <audio
+        id="sfx-chart-overload"
+        class="clip"
+        src="assets/audio/sfx-laser.wav"
+        data-start="15.989"
+        data-duration="0.26"
+        data-track-index="3"
+        data-volume="0.32"
+      ></audio>
+      <!-- Top-down cyan scan returns to street before tree trim -->
+      <audio
+        id="sfx-street-cutaway"
+        class="clip"
+        src="assets/audio/sfx-whoosh.wav"
+        data-start="19.753"
+        data-duration="0.44"
+        data-track-index="3"
+        data-volume="0.26"
+      ></audio>
+      <!-- Loudest payoff hit aligned tightly to 22.0s after 0.64s silence drop -->
+      <audio
+        id="sfx-eclipse-payoff"
+        class="clip"
+        src="assets/audio/sfx-payoff.wav"
+        data-start="21.956"
+        data-duration="0.72"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+      <!-- On-grid bar13 chime inviting viewers to comment their city's biggest billboard -->
+      <audio
+        id="sfx-comment-chime"
+        class="clip"
+        src="assets/audio/sfx-chime.wav"
+        data-start="25.739"
+        data-duration="0.52"
+        data-track-index="3"
+        data-volume="0.32"
+      ></audio>
+      <!-- END TIMELINE_TRACKS -->
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const rootTl = gsap.timeline({ paused: true });
+      rootTl.to({}, { duration: 32 }, 0);
+      window.__timelines["main"] = rootTl;
+      window.DUR = 32;
+      window.FPS = 60;
+    </script>
+  </body>
+</html>

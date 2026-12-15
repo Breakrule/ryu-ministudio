@@ -1,0 +1,314 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #surge-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-surge" data-width="1080" data-height="1920">
+    <canvas id="surge-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import {
+      PixelBuffer,
+      VIRTUAL_W,
+      VIRTUAL_H,
+      bayerThreshold,
+      clamp01,
+      easeInOutCubic,
+      easeOutCubic,
+      hexToU32,
+      lerp,
+      parseHex,
+      seg,
+    } from "../engine/pixel-renderer.js";
+    import { Camera2D } from "../engine/camera.js";
+    import { drawPixelText } from "../engine/pixel-font.js";
+    import { drawHudScrim, drawSpeedBadge } from "../engine/ui-widgets.js";
+    import {
+      ALARM_RAMPS,
+      drawBedsideClock,
+      drawBedroomBackdrop,
+      drawLedTime,
+      drawSchematicBadge,
+    } from "../engine/alarm-stage.js";
+    import {
+      TIMELINE,
+      drawActiveHeadline,
+      getBeat,
+      getPalette,
+      mountScene,
+    } from "../engine/timeline.js";
+
+    const canvas = document.getElementById("surge-canvas");
+    const fb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const roomFb = new PixelBuffer(VIRTUAL_W, VIRTUAL_H);
+    const DUR = Number(TIMELINE.meta.dur);
+    const acthT = getBeat("scene-surge.acthPulse");
+    const cortT = getBeat("scene-surge.cortisolIn");
+    const tickT = getBeat("scene-surge.countdownTick");
+    const freezeT = getBeat("scene-surge.freeze658");
+
+    function mixHex(aHex, bHex, f) {
+      const a = parseHex(aHex);
+      const b = parseHex(bHex);
+      const t = clamp01(f);
+      const r = Math.round(lerp(a[0], b[0], t));
+      const g = Math.round(lerp(a[1], b[1], t));
+      const bl = Math.round(lerp(a[2], b[2], t));
+      return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${bl.toString(16).padStart(2, "0")}`;
+    }
+
+    function renderAt(tLocal, tGlobal, scene) {
+      const pal = getPalette();
+
+      // Overall progression through the 1-hour pre-dawn window (06:00 -> 06:58)
+      const hourProg = clamp01((tGlobal - scene.start) / Math.max(0.1, freezeT - scene.start));
+      // Progressive disclosure: spotlight ACTH relay first (16.8->22.2s), then illuminate CORTISOL + SLEEP chart at 22.2s!
+      const chartWake = clamp01(0.32 + 0.68 * seg(tGlobal, cortT - 0.35, 0.7, easeOutCubic));
+
+      const cam = new Camera2D({ x: 180, y: 360, pivotY: 360, zoom: 1.0 });
+      cam.addBeatPunch(tGlobal, acthT, 0.02, 14);
+      cam.addBeatPunch(tGlobal, cortT, 0.025, 14);
+
+      // 1. Progressive Pre-Dawn -> Sunrise Bayer Backdrop
+      const skyTop = mixHex("#1C101E", "#2C1826", hourProg);
+      const skyMid = mixHex("#301929", "#5C2A32", hourProg);
+      const skyBot = mixHex("#1A0E14", "#2E1618", hourProg);
+      fb.fillBayerVerticalGradient([skyTop, skyMid, skyBot], false);
+      fb.drawBayerRadialGlow(180, 440, 155, mixHex("#7D3238", "#FDD13F", hourProg), 0.18 + hourProg * 0.2, false);
+
+      // =========================================================================
+      // TOP STAGE (y = 222..282): PITUITARY -> ACTH SIGNAL -> ADRENAL RELAY
+      // Clean >= 19 vpx below top badges (y = 192..206) and inside x <= 294 safe rail!
+      // =========================================================================
+      const pitX = cam.tx(78);
+      const adrX = cam.tx(236);
+      const relayY = cam.ty(250);
+      const acthFocus = 1 - 0.35 * seg(tGlobal, cortT, 0.6, easeInOutCubic);
+
+      fb.fillShadedCapsule(pitX + 20, relayY, adrX - 20, relayY, 5, ALARM_RAMPS.glass, { outlineHex: "#10090B" });
+
+      // Animated golden ACTH pulses streaming Pituitary -> Adrenal
+      for (let i = 0; i < 4; i++) {
+        const pf = ((tLocal * 0.95 + i / 4) % 1 + 1) % 1;
+        const px = Math.round(lerp(pitX + 22, adrX - 22, pf));
+        fb.drawBayerRadialGlow(px, relayY, 15, "#FDD13F", 0.62 * acthFocus, false);
+        fb.fillCircle(px, relayY, 4.5, "#FFF0B5", "#10090B");
+      }
+
+      fb.fillShadedEllipsoid(pitX, relayY, 24, 18, ALARM_RAMPS.cyan, { outlineHex: "#10090B" });
+      drawPixelText(fb, "PITUITARY", pitX, relayY + 22, { scale: 1, tall: true, color: "#C2E3ED", outlineColor: "#10090B" });
+
+      fb.drawBayerRadialGlow(adrX, relayY, 30, "#FDD13F", (0.28 + hourProg * 0.42) * acthFocus, false);
+      fb.fillShadedEllipsoid(adrX, relayY, 24, 18, ALARM_RAMPS.brass, { outlineHex: "#10090B" });
+      drawPixelText(fb, "ADRENAL", adrX, relayY + 22, { scale: 1, tall: true, color: "#FDD13F", outlineColor: "#10090B" });
+
+      drawPixelText(fb, "ACTH SIGNAL ▶", cam.tx(157), relayY - 19, {
+        scale: 1,
+        tall: true,
+        color: "#FFF0B5",
+        outlineColor: "#10090B",
+      });
+
+      // =========================================================================
+      // MID STAGE (y = 294..442, x = 18..292): SEPARATED CORTISOL + SLEEP + TEMP
+      // Zero crossing curves, crisp square swatches, safe inside Reels right rail!
+      // =========================================================================
+      const gx = cam.tx(18);
+      const gy = cam.ty(294);
+      const gw = Math.round(cam.tr(228));
+      const gh = Math.round(cam.tr(148));
+      const panelBorder = mixHex("#6E4F32", "#FDD13F", chartWake);
+
+      fb.fillRect(gx - 3, gy - 3, gw + 6, gh + 6, "#10090B");
+      fb.strokeRect1px(gx - 2, gy - 2, gw + 4, gh + 4, panelBorder);
+      fb.fillRect(gx, gy, gw, gh, "#140B10");
+
+      const gridU = hexToU32("#291720");
+      for (let rx = 1; rx < 4; rx++) fb.fillRect(gx + Math.round((gw * rx) / 4), gy, 1, gh, gridU);
+      for (let ry = 1; ry < 4; ry++) fb.fillRect(gx, gy + Math.round((gh * ry) / 4), gw, 1, gridU);
+
+      // Dashed horizontal track divider separating UPPER SLEEP BAND (y+20..y+78) & LOWER CORTISOL BAND (y+84..y+130)
+      // Guarantees 0 pixel collisions between curves and labels on every single frame!
+      const splitBandY = gy + 80;
+      for (let x = gx + 6; x < gx + gw - 6; x += 5) {
+        fb.fillRect(x, splitBandY, 3, 1, "#4D2E38");
+      }
+
+      const plotX0 = gx + 10;
+      const plotW = gw - 20;
+      const sleepTop = gy + 26;
+      const sleepBot = splitBandY - 8;
+      const cortTop = splitBandY + 14;
+      const cortBot = gy + gh - 18;
+      const drawCols = Math.max(2, Math.round(plotW * clamp01(0.14 + hourProg * 0.86)));
+
+      let prevCortY = cortBot;
+      let prevSleepY = sleepBot;
+      for (let dx = 0; dx < drawCols; dx++) {
+        const u = dx / Math.max(1, plotW - 1);
+        const sx = plotX0 + dx;
+
+        // LOWER TRACK: Golden CORTISOL surge area + crisp trace (strictly below splitBandY)
+        const cortVal = clamp01(0.06 + 0.9 * Math.pow(u, 1.4));
+        const cortY = Math.round(lerp(cortBot, cortTop, cortVal));
+        for (let yy = cortY + 1; yy < cortBot; yy++) {
+          const fillA = clamp01((0.28 + 0.24 * chartWake) * (1 - (yy - cortY) / Math.max(1, cortBot - cortY)));
+          if (fillA > bayerThreshold(sx, yy, false)) {
+            fb.blendPixel(sx, yy, 253, 209, 63, 0.36 * chartWake);
+          }
+        }
+
+        // UPPER TRACK: SLEEP DEPTH lifting cleanly from DEEP (cyan) -> LIGHT (mint) strictly above splitBandY
+        const sleepBase = clamp01(0.1 + 0.85 * easeInOutCubic(u));
+        const ripple = Math.sin(u * 24 - tLocal * 3.8) * (0.08 * (1 - u * 0.45));
+        const sleepY = Math.round(lerp(sleepBot, sleepTop, clamp01(sleepBase + ripple)));
+
+        if (dx > 0) {
+          const cortCol = chartWake > 0.6 ? "#FDD13F" : "#C49E48";
+          fb.drawLine(sx - 1, prevCortY, sx, cortY, cortCol);
+          fb.drawLine(sx - 1, prevCortY + 1, sx, cortY + 1, cortCol);
+
+          const sleepCol = u > 0.56 ? (chartWake > 0.6 ? "#7CE87E" : "#559E5E") : (chartWake > 0.6 ? "#78C4DE" : "#568FA6");
+          fb.drawLine(sx - 1, prevSleepY, sx, sleepY, sleepCol);
+          fb.drawLine(sx - 1, prevSleepY + 1, sx, sleepY + 1, sleepCol);
+        }
+        prevCortY = cortY;
+        prevSleepY = sleepY;
+      }
+
+      const tipX = plotX0 + drawCols - 1;
+      fb.fillCircle(tipX, prevCortY, 3.5, "#FFF0B5", "#10090B");
+      fb.fillCircle(tipX, prevSleepY, 3.5, "#7CE87E", "#10090B");
+
+      // Crisp non-overlapping color swatches (>= 4 vpx clear gap!) in dedicated header margins
+      // Top track legend: [cyan] DEEP -> [mint] LIGHT SLEEP
+      fb.fillRect(gx + 8, gy + 8, 5, 5, "#78C4DE");
+      drawPixelText(fb, "DEEP SLEEP", gx + 17, gy + 7, { scale: 1, tall: true, align: "left", color: "#78C4DE", outlineColor: "#10090B" });
+      fb.fillRect(gx + gw - 84, gy + 8, 5, 5, "#7CE87E");
+      drawPixelText(fb, "LIGHT SLEEP", gx + gw - 8, gy + 7, { scale: 1, tall: true, align: "right", color: "#7CE87E", outlineColor: "#10090B" });
+
+      // Lower track legend: [gold] CORTISOL cleanly tucked inside top-left of lower band (zero curve overlap!)
+      fb.fillRect(gx + 8, splitBandY + 5, 5, 5, "#FDD13F");
+      drawPixelText(fb, "CORTISOL", gx + 17, splitBandY + 4, { scale: 1, tall: true, align: "left", color: "#FDD13F", outlineColor: "#10090B" });
+
+      drawPixelText(fb, "06:00", gx + 10, gy + gh - 11, { scale: 1, tall: true, align: "left", color: "#E8D0B0", outlineColor: "#10090B" });
+      drawPixelText(fb, "06:30", gx + Math.round(gw * 0.5), gy + gh - 11, { scale: 1, tall: true, align: "center", color: "#E8D0B0", outlineColor: "#10090B" });
+      drawPixelText(fb, "06:58", gx + gw - 10, gy + gh - 11, { scale: 1, tall: true, align: "right", color: "#FF6470", outlineColor: "#10090B" });
+
+      // Thermometer cleanly inside x <= 290 safe zone with 4 brass scale ticks
+      const thX = cam.tx(274);
+      const thTop = cam.ty(298);
+      const thH = Math.round(cam.tr(110));
+      fb.fillRect(thX - 9, thTop - 2, 18, thH + 4, "#10090B");
+      fb.fillRect(thX - 7, thTop, 14, thH, "#241317");
+      fb.strokeRect1px(thX - 7, thTop, 14, thH, "#DBB267");
+      for (let tk = 1; tk <= 4; tk++) {
+        const ty = thTop + Math.round((thH * tk) / 5);
+        fb.fillRect(thX + 8, ty, 4, 1, "#DBB267");
+      }
+      const fillH = Math.round(lerp(22, thH - 10, hourProg));
+      const mercCol = mixHex("#78B0C4", "#FF7B4D", hourProg);
+      fb.fillRect(thX - 4, thTop + thH - fillH, 8, fillH, mercCol);
+      fb.fillRect(thX - 4, thTop + thH - fillH, 2, fillH, "#FFF0B5");
+      fb.fillCircle(thX, thTop + thH + 8, 11, mercCol, "#10090B");
+      fb.fillCircle(thX - 3, thTop + thH + 5, 3, "#FFFFFF");
+      drawPixelText(fb, "TEMP", thX, thTop + thH + 22, { scale: 1, tall: true, color: "#E8D0B0", outlineColor: "#10090B" });
+
+      // =========================================================================
+      // LOWER STAGE (y = 458..512, cleanly above safe_bottom = 520!): 06:00 -> 06:58
+      // =========================================================================
+      const steps = ["06:00", "06:15", "06:30", "06:45", "06:55", "06:58"];
+      let stepIdx = 0;
+      if (tGlobal >= freezeT) stepIdx = 5;
+      else if (tGlobal >= tickT) stepIdx = 4;
+      else if (tGlobal >= cortT + 1.0) stepIdx = 3;
+      else if (tGlobal >= cortT - 1.2) stepIdx = 2;
+      else if (tGlobal >= acthT) stepIdx = 1;
+      const clockStr = steps[stepIdx];
+      const colonOn = Math.floor(tGlobal * 2.5) % 2 === 0;
+
+      // Smooth Bayer dissolve directly into centered pre-dawn bedroom + rising 06:58 clock (ZERO empty black void or double cut!)
+      const clockMorph = seg(tGlobal, freezeT, scene.end - freezeT, easeInOutCubic);
+      if (clockMorph <= 0.02) {
+        const bx = cam.tx(96);
+        const by = cam.ty(458);
+        const bw = Math.round(cam.tr(168));
+        const bh = Math.round(cam.tr(54));
+        fb.fillRect(bx - 3, by - 3, bw + 6, bh + 6, "#10090B");
+        fb.strokeRect1px(bx - 2, by - 2, bw + 4, bh + 4, "#DBB267");
+        fb.fillRect(bx, by, bw, bh, "#12090C");
+        drawLedTime(fb, cam.tx(180), by + Math.round(bh / 2) - 4, clockStr, {
+          scale: 2,
+          litHex: stepIdx >= 4 ? "#FF6470" : "#FDD13F",
+          dimHex: stepIdx >= 4 ? "#1B0C0F" : "#1F180B",
+          colonOn,
+        });
+        drawPixelText(fb, "ALARM SET 07:00", cam.tx(180), by + bh - 11, {
+          scale: 1,
+          tall: true,
+          color: "#DBB267",
+          outlineColor: "#0B0709",
+        });
+      } else {
+        // Composite exact target Phase A bedroom backdrop via smooth ordered Bayer dissolve across 27.0->27.8s!
+        drawBedroomBackdrop(roomFb, tGlobal, DUR, { dawn: 0.32, hideCenterMullion: true, shiftY: -44 });
+        for (let y = 0; y < fb.h; y++) {
+          const row = y * fb.w;
+          for (let x = 0; x < fb.w; x++) {
+            if (clockMorph >= 0.99 || clockMorph > bayerThreshold(x, y, false)) {
+              fb.u32[row + x] = roomFb.u32[row + x];
+            }
+          }
+        }
+        const cy = lerp(480, 390, easeOutCubic(clockMorph));
+        const sc = lerp(0.95, 1.32, easeOutCubic(clockMorph));
+        fb.drawBayerRadialGlow(180, cy, Math.round(lerp(72, 92, clockMorph)), "#FDD13F", 0.24 * clockMorph, false);
+        drawBedsideClock(fb, 180, cy, sc, {
+          timeStr: "06:58",
+          colonOn: true,
+          switchOff: false,
+          tremblePhase: tLocal,
+          ledMode: "red",
+          t: tGlobal,
+        });
+      }
+
+      // 2. Fast dawn wipe finishes cleanly by 17.05s (100% settled BEFORE 17.10s beat tile!)
+      const openWipe = seg(tGlobal, scene.start, 0.25, easeOutCubic);
+      if (openWipe < 0.99) {
+        const cutX = Math.round(fb.w * openWipe);
+        fb.fillRect(cutX, 184, fb.w - cutX, fb.h - 184, "#24131D");
+        fb.fillRect(cutX, 184, 10, fb.h - 184, "#C96A42");
+        fb.fillRect(cutX, 184, 3, fb.h - 184, "#FDD13F");
+      }
+
+      // 3. Top status & citation badges ("NATURE 1999 · SCHEMATIC") + seamless HUD canopy fading cleanly during room dissolve
+      if (clockMorph < 0.15) {
+        drawSpeedBadge(fb, 16, 192, tGlobal >= cortT ? "DAWN RAMP" : "1 HR BEFORE", tGlobal >= cortT, "#FFF0B5");
+        drawSchematicBadge(fb, 294, 192, "NATURE 1999 · SCHEMATIC", { align: "right", color: "#E8D0B0" });
+      }
+
+      const hudAlpha = 0.94 * (1 - seg(tGlobal, freezeT, 0.55, easeOutCubic));
+      if (hudAlpha > 0.04) {
+        drawHudScrim(fb, 0, 184, { color: pal.bgBottom, maxAlpha: hudAlpha, fadeRows: 18, fadeTop: false });
+      }
+      const texts = drawActiveHeadline(fb, tGlobal, pal, { sceneId: "scene-surge" });
+
+      fb.present(canvas);
+      return texts;
+    }
+
+    mountScene("scene-surge", renderAt);
+  </script>
+</template>
