@@ -128,6 +128,7 @@ Includes **15 sub-styles**: `ps2`, `sims`, `roblox`, `anthropic`, `vox`, `graph`
 | **edge-tts** | Free neural TTS voiceover option inside `vo_pipeline.py` | https://github.com/rany2/edge-tts |
 | **yt-dlp** | Reference video downloader (into `Reference/<N>_ref/` only) | https://github.com/yt-dlp/yt-dlp |
 | **Openverse API** | Commercial-only (`cc0`, `pdm`, `by`) archival media & audio search | https://github.com/WordPress/openverse |
+| **pixelfx** | 244 MIT pure-code pixel art VFX & sprite-sheet engine + HyperFrames deterministic seek bridge (`gallery/fonts/` excluded) | https://github.com/patch-gg/pixelfx |
 
 ### External Style Pack Sources
 

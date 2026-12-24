@@ -191,6 +191,20 @@ def stage_vendor(mode: str, pkg: str, sub: str | None, assets_dir: Path) -> list
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(s, out)
 
+    if "pixelfx" in wanted:
+        pfx_core = ROOT / "Tools" / "standalone" / "pixelfx" / "src" / "core"
+        if pfx_core.is_dir():
+            n_pfx = safe_copy_tree(pfx_core, v_dst / "pixelfx" / "core")
+            if n_pfx:
+                manifest_entries.append({
+                    "file": "assets/vendor/pixelfx/core/",
+                    "type": "js-library",
+                    "source": "Tools/standalone/pixelfx (https://github.com/patch-gg/pixelfx)",
+                    "license": "MIT",
+                    "attribution": "MIT License — Patch, Hugo Duprez, rehan-remade (gallery/fonts excluded)",
+                    "verified": True,
+                })
+
     if "fonts" in wanted and (VENDOR_ROOT / "fonts").is_dir():
         for f in sorted((VENDOR_ROOT / "fonts").iterdir()):
             if not f.is_file():

@@ -70,7 +70,7 @@
 - **`Tools/upgrades/`**
   - `modern_props_and_cast.js` — Drop-in Three.js modern cast/vehicles/props pack (`robmotion`, `cartoon-premium-kit`, `pov-painted-3d`, `clay-diorama-3d`)
   - `SKILL_WRAPPERS.md` — Windows/offline/bug workarounds for read-only `SKILL/` bundles
-- **`Tools/vendor/`** — Offline MIT `Three.js r187` (`three.module.js`, `three.core.js`), `gsap.min.js`, 19 SIL OFL fonts (`fonts/fonts.css`, `VENDOR_LICENSES.md`)
+- **`Tools/vendor/`** — Offline MIT `Three.js r188` (`three.module.js`, `three.core.js`), `gsap.min.js` (`3.15.1`), 19 SIL OFL fonts (`fonts/fonts.css`, `VENDOR_LICENSES.md`)
 - **`Tools/runners/`**
   - `style_brief.py` — Single-command targeted style card (`~400` tok instead of reading 4 full docs)
   - `scaffold_project.py` — Zero-output-token project & engine scaffolder (`src/`, `assets/`, `verify/`, `build/`, lean stubs, optional engine/vendor copy)
@@ -95,12 +95,13 @@
   - `references/INDEX.md` — Lazy-loaded deterministic external reference supplements
 - **`Tools/runtimes/`**
   - `playwright/pw_python.cmd` — Python 3.13 + Playwright + NumPy + Pillow + `faster-whisper` + `edge-tts` + Chromium
-  - `hyperframes/` — Local HyperFrames CLI `0.10.10` (`Tools/runtimes/hyperframes/node_modules/.bin/hyperframes.cmd`)
+  - `hyperframes/` — Local HyperFrames CLI `0.10.67` (`Tools/runtimes/hyperframes/node_modules/.bin/hyperframes.cmd`)
   - `manim/` — Python 3.13 + Manim Community `0.22.1` (`manim.cmd`, `manim_python.cmd`)
 - **`Tools/standalone/`** *(wrappers & native skills in `.agents/skills/`)*
   - `.agents/skills/story-maker/` — Phase 0 viral ideation (`1->4` sub-topics, `10+10` bank synced to `episode_ledger.py`), retention psychology, EN/ID `[TTS BUBBLE]`, high-CTR faceless packaging, + lazy `references/horror-story-prompts.md`
   - `humanizer/CHEATSHEET.md` — Compact 26-rule EN+ID anti-AI-slop checklist
   - `video-director/`, `earshot/` (`+ real-sound`), `beat-sync-editing/`, `rea-video/`
+  - `pixelfx/` (`.agents/skills/pixelfx/`) — 244 MIT-licensed pure-code pixel art VFX & sprite-sheet engine (`patch-gg/pixelfx`, non-MIT `gallery/fonts/` removed) + `src/core/hf-bridge.js` deterministic HyperFrames/`PixelBuffer` seek bridge (`scaffold_project.py ... --vendor gsap,pixelfx`)
   - `ffmpeg-skill/scripts/` — Auto-wired `check.py` in `director_gate.py` (`--platform auto|youtube|shorts|reels|tiktok`) + 4 Stage 3B post-render CLI recipes (`python -B Tools/standalone/ffmpeg-skill/scripts/<script>`):
     - `export.py <in.mp4> --preset <youtube|shorts|reels|tiktok> [--fit crop|pad] -o <out.mp4>` (compliant re-encode / `16:9`↔`9:16` repurpose)
     - `join.py <ch1.mp4> <ch2.mp4> [--transition fade --duration 0.5] -o <final.mp4>` (multi-chapter `>1 min` assembly)
