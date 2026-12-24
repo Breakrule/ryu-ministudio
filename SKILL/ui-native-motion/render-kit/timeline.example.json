@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "title": "Liquid Glass vs Retro 95 UI Motion",
+    "w": 1080,
+    "h": 1920,
+    "fps": 60,
+    "dur": 12.0,
+    "clock": "music",
+    "bpm": 120,
+    "meter": "4/4",
+    "loop": true,
+    "vo": {
+      "status": "LOCKED"
+    }
+  },
+  "terms": [
+    "Liquid Glass",
+    "Spring Physics",
+    "Retro 95"
+  ],
+  "hero": {
+    "t": 9.04,
+    "what": "Retro 95 dialog cascade completes and pixel cursor clicks OK"
+  },
+  "silences": [
+    {
+      "from": 6.32,
+      "to": 6.80,
+      "why": "0.48s tension breath before the CRT scanline drop into Retro 95"
+    }
+  ],
+  "cuts": [3.0, 6.8, 9.8],
+  "scenes": [
+    {
+      "id": "hook_glass",
+      "start": 0.0,
+      "end": 3.0,
+      "beats": {
+        "pill_open": 0.08,
+        "notif_1": 0.42,
+        "notif_2": 0.96
+      },
+      "reads": [
+        { "from": 0.25, "to": 2.85, "what": "Hook headline and two frosted notifications" }
+      ],
+      "transitionOut": {
+        "type": "fade",
+        "why": "Smooth palette shift from twilight mesh into interactive Bento lab"
+      }
+    },
+    {
+      "id": "bento_lab",
+      "start": 3.0,
+      "end": 6.8,
+      "beats": {
+        "grid_in": 3.10,
+        "toggle_click": 4.65,
+        "chat_reply": 5.45
+      },
+      "reads": [
+        { "from": 3.20, "to": 6.30, "what": "Stat counter, waveform, toggle snap, and chat reply" }
+      ],
+      "transitionOut": {
+        "type": "crt-wipe",
+        "why": "Chat message cues instant nostalgic snap into Retro 95 mode"
+      }
+    },
+    {
+      "id": "retro_payoff",
+      "start": 6.8,
+      "end": 9.8,
+      "beats": {
+        "cascade_1": 6.94,
+        "cascade_2": 7.18,
+        "cascade_3": 7.42,
+        "hero_dialog": 7.70,
+        "ok_click": 9.04
+      },
+      "reads": [
+        { "from": 7.70, "to": 9.70, "what": "Hero Retro 95 dialog loading bar and OK click" }
+      ],
+      "transitionOut": {
+        "type": "fade",
+        "why": "Resolve nostalgic contrast into side-by-side A/B audience poll"
+      }
+    },
+    {
+      "id": "interactive_cta",
+      "start": 9.8,
+      "end": 12.0,
+      "beats": {
+        "poll_in": 9.92,
+        "cta_in": 10.10
+      },
+      "reads": [
+        { "from": 9.95, "to": 11.95, "what": "Interactive A/B vote bars and final comment CTA" }
+      ]
+    }
+  ],
+  "sfx": [
+    { "at": "hook_glass.pill_open", "file": "pop_in.wav" },
+    { "at": "hook_glass.notif_1", "file": "notif_chime.wav" },
+    { "at": "hook_glass.notif_2", "file": "glass_tap.wav" },
+    { "at": "bento_lab.grid_in", "file": "card_whoosh.wav" },
+    { "at": "bento_lab.toggle_click", "file": "toggle_on.wav" },
+    { "at": "bento_lab.chat_reply", "file": "pop_in.wav" },
+    { "at": "retro_payoff.cascade_1", "file": "retro_chord.wav" },
+    { "at": "retro_payoff.cascade_2", "file": "retro_error.wav" },
+    { "at": "retro_payoff.ok_click", "file": "cursor_click.wav" },
+    { "at": "interactive_cta.cta_in", "file": "payoff_bell.wav" }
+  ],
+  "texts": [
+    {
+      "id": "hook_main",
+      "role": "hook",
+      "px": 90,
+      "from": 0.10,
+      "to": 2.95,
+      "text": "WHY LIQUID GLASS FEELS ALIVE"
+    },
+    {
+      "id": "early_cta_badge",
+      "role": "cta",
+      "px": 48,
+      "from": 0.35,
+      "to": 2.95,
+      "text": "VOTE AT THE END"
+    },
+    {
+      "id": "term_spring",
+      "role": "term",
+      "px": 62,
+      "from": 3.05,
+      "to": 6.70,
+      "text": "SPRING PHYSICS IN ACTION"
+    },
+    {
+      "id": "term_retro",
+      "role": "term",
+      "px": 58,
+      "from": 6.85,
+      "to": 9.75,
+      "text": "RETRO 95 MODE"
+    },
+    {
+      "id": "closing_cta",
+      "role": "cta",
+      "px": 58,
+      "from": 9.80,
+      "to": 12.0,
+      "text": "COMMENT A OR B"
+    }
+  ],
+  "captions": [
+    { "from": 0.25, "to": 2.85, "text": "Liquid Glass bends light with spring physics." },
+    { "from": 3.15, "to": 6.25, "text": "Every Bento widget snaps with tactile overshoot." },
+    { "from": 6.95, "to": 9.65, "text": "Switch into Retro 95 with crisp 3D bevels." },
+    { "from": 9.95, "to": 11.95, "text": "Liquid Glass or Retro 95? Vote below!" }
+  ],
+  "vo": [
+    {
+      "id": "line_1",
+      "status": "LOCKED",
+      "text": "Liquid Glass bends light with spring physics.",
+      "words": [
+        { "w": "Liquid", "t": 0.25 },
+        { "w": "Glass", "t": 0.60 },
+        { "w": "bends", "t": 0.95 },
+        { "w": "light", "t": 1.30 },
+        { "w": "with", "t": 1.65 },
+        { "w": "spring", "t": 1.95 },
+        { "w": "physics.", "t": 2.35 }
+      ]
+    },
+    {
+      "id": "line_2",
+      "status": "LOCKED",
+      "text": "Every Bento widget snaps with tactile overshoot.",
+      "words": [
+        { "w": "Every", "t": 3.15 },
+        { "w": "Bento", "t": 3.55 },
+        { "w": "widget", "t": 3.95 },
+        { "w": "snaps", "t": 4.45 },
+        { "w": "with", "t": 4.90 },
+        { "w": "tactile", "t": 5.25 },
+        { "w": "overshoot.", "t": 5.75 }
+      ]
+    },
+    {
+      "id": "line_3",
+      "status": "LOCKED",
+      "text": "Switch into Retro 95 with crisp 3D bevels.",
+      "words": [
+        { "w": "Switch", "t": 6.95 },
+        { "w": "into", "t": 7.30 },
+        { "w": "Retro", "t": 7.65 },
+        { "w": "95", "t": 8.05 },
+        { "w": "with", "t": 8.40 },
+        { "w": "crisp", "t": 8.70 },
+        { "w": "3D", "t": 9.05 },
+        { "w": "bevels.", "t": 9.35 }
+      ]
+    },
+    {
+      "id": "line_4",
+      "status": "LOCKED",
+      "text": "Liquid Glass or Retro 95? Vote below!",
+      "words": [
+        { "w": "Liquid", "t": 9.95 },
+        { "w": "Glass", "t": 10.25 },
+        { "w": "or", "t": 10.55 },
+        { "w": "Retro", "t": 10.75 },
+        { "w": "95?", "t": 11.05 },
+        { "w": "Vote", "t": 11.40 },
+        { "w": "below!", "t": 11.68 }
+      ]
+    }
+  ]
+}

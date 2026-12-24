@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Mini Studio — PS1 Retro 3D Stage</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/js/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #060b0f;
+      -webkit-font-smoothing: none;
+      text-rendering: geometricPrecision;
+    }
+
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #060b0f;
+    }
+
+    #ps1-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Subtle CRT glass scan-flash overlay during CCTV cuts */
+    #hud-cut-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(220, 245, 240, 0.7) 0px,
+        rgba(220, 245, 240, 0.7) 4px,
+        rgba(12, 22, 26, 0.5) 4px,
+        rgba(12, 22, 26, 0.5) 8px
+      );
+      opacity: 0;
+      z-index: 5;
+    }
+
+    /* Decorative non-essential CRT corner brackets (outside safe zone) */
+    .crt-bezel {
+      position: absolute;
+      inset: 18px;
+      pointer-events: none;
+      z-index: 6;
+      border: 2px solid rgba(135, 175, 185, 0.14);
+    }
+
+    /* UNIFIED 9:16 SAFE ZONE LOCK: x: 60..885 (w=825), y: 250..1500 (h=1250) */
+    #safe-zone {
+      position: absolute;
+      left: 60px;
+      top: 250px;
+      width: 825px;
+      height: 1250px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Top cluster inside safe zone: CCTV badge + opening hook card */
+    .safe-top {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+
+    #hud-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      padding: 12px 18px;
+      background: rgba(6, 12, 18, 0.88);
+      border: 3px solid #7f9ea8;
+      box-shadow: inset 0 0 0 3px #192933, 5px 5px 0 rgba(3, 7, 10, 0.82);
+    }
+
+    .rec-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    #hud-rec-dot {
+      width: 20px;
+      height: 20px;
+      background: #ff4238;
+      box-shadow: 0 0 10px rgba(255, 66, 56, 0.85);
+      display: inline-block;
+    }
+
+    .rec-word {
+      font-family: 'Pixelify Sans', monospace;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1;
+      color: #ff6e66;
+      letter-spacing: 2px;
+    }
+
+    #hud-cam-text {
+      font-family: 'Pixelify Sans', monospace;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1;
+      color: #f2f8f5;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Opening Hook Card (strictly >= 84px headline, high contrast) */
+    #hud-hook {
+      display: none;
+      width: 100%;
+      padding: 20px 24px 22px;
+      background: rgba(6, 12, 18, 0.88);
+      border: 4px solid #e6a94e;
+      box-shadow: inset 0 0 0 4px #24343e, 7px 7px 0 rgba(3, 7, 10, 0.88);
+    }
+
+    #hud-hook-eyebrow {
+      font-family: 'Pixelify Sans', monospace;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1.1;
+      color: #7df5cf;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    #hud-hook-title {
+      font-family: 'Bungee', 'Pixelify Sans', sans-serif;
+      font-weight: 400;
+      font-size: 86px;
+      line-height: 1.04;
+      color: #fff3d1;
+      text-shadow: 5px 5px 0 #050a0e;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Bottom cluster inside safe zone: 1998 RPG Dialogue Box OR Binary Choice Card */
+    .safe-bottom {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    /* Retro 1998 RPG Beveled Typewriter Dialogue Box */
+    #hud-dialogue {
+      display: none;
+      position: relative;
+      width: 100%;
+      padding-top: 28px;
+    }
+
+    #hud-speaker {
+      position: absolute;
+      top: 0;
+      left: 18px;
+      z-index: 2;
+      padding: 6px 18px;
+      background: #10222d;
+      border: 4px solid #9ab8c4;
+      box-shadow: 4px 4px 0 rgba(3, 7, 10, 0.85);
+      font-family: 'Pixelify Sans', monospace;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1;
+      color: #ffd97d;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .rpg-window {
+      position: relative;
+      width: 100%;
+      min-height: 235px;
+      padding: 38px 28px 42px;
+      background: rgba(7, 13, 20, 0.94);
+      border: 4px solid #9ab8c4;
+      box-shadow:
+        inset 0 0 0 4px #1d303c,
+        inset 0 0 0 8px #0a141c,
+        7px 7px 0 rgba(2, 6, 9, 0.9);
+    }
+
+    #hud-dialogue-text {
+      font-family: 'Pixelify Sans', monospace;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1.24;
+      color: #f4faf7;
+      text-shadow: 2px 2px 0 #04090d;
+      letter-spacing: 0.4px;
+      word-break: break-word;
+    }
+
+    #hud-advance {
+      position: absolute;
+      right: 22px;
+      bottom: 14px;
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 36px;
+      line-height: 1;
+      color: #ffd97d;
+      text-shadow: 2px 2px 0 #04090d;
+    }
+
+    /* Interactive Binary Cliffhanger Choice Prompt (1998 RPG Command Menu) */
+    #hud-choice {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      padding: 24px 26px 22px;
+      background: rgba(7, 13, 20, 0.95);
+      border: 4px solid #e8b054;
+      box-shadow:
+        inset 0 0 0 4px #1f3340,
+        inset 0 0 0 8px #0a141c,
+        7px 7px 0 rgba(2, 6, 9, 0.92);
+    }
+
+    #hud-choice-prompt {
+      font-family: 'Pixelify Sans', monospace;
+      font-weight: 700;
+      font-size: 38px;
+      line-height: 1.18;
+      color: #ffd97d;
+      text-shadow: 2px 2px 0 #04090d;
+      text-transform: uppercase;
+    }
+
+    .choice-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: rgba(15, 27, 36, 0.92);
+      border: 3px solid #4d6b78;
+      font-family: 'Pixelify Sans', monospace;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1.08;
+      color: #e4f0ec;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .choice-row.active {
+      background: #173444;
+      border-color: #ffd97d;
+      color: #ffffff;
+      box-shadow: inset 6px 0 0 #ffd97d;
+    }
+
+    .choice-cursor {
+      width: 34px;
+      display: inline-block;
+      color: #ffd97d;
+      opacity: 0;
+    }
+
+    .choice-row.active .choice-cursor {
+      opacity: 1;
+    }
+
+    #hud-choice-footer {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 36px;
+      line-height: 1.12;
+      color: #7df5cf;
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="ps1-canvas" width="1080" height="1920"></canvas>
+    <div id="hud-cut-flash"></div>
+    <div class="crt-bezel"></div>
+
+    <!-- Strictly Locked Unified 9:16 Safe Zone (x: 60..885, y: 250..1500) -->
+    <div id="safe-zone">
+      <div class="safe-top">
+        <div id="hud-topbar">
+          <div class="rec-cluster">
+            <span id="hud-rec-dot"></span>
+            <span class="rec-word">REC</span>
+          </div>
+          <div id="hud-cam-text">[CAM 04 // 03:14:00 AM]</div>
+        </div>
+
+        <div id="hud-hook">
+          <div id="hud-hook-eyebrow">OUTPOST 9 // SIGNAL LOG</div>
+          <div id="hud-hook-title">3:14 AM NIGHT SHIFT</div>
+        </div>
+      </div>
+
+      <div class="safe-bottom">
+        <div id="hud-dialogue">
+          <div id="hud-speaker">NIGHT CLERK</div>
+          <div class="rpg-window">
+            <div id="hud-dialogue-text"></div>
+            <div id="hud-advance">▼</div>
+          </div>
+        </div>
+
+        <div id="hud-choice">
+          <div id="hud-choice-prompt">THE PAYPHONE RINGS AGAIN. WHAT DO YOU DO?</div>
+          <div class="choice-options">
+            <div id="hud-choice-a" class="choice-row active">
+              <span class="choice-cursor">▶</span>
+              <span id="hud-choice-a-label">A: INVESTIGATE</span>
+            </div>
+            <div id="hud-choice-b" class="choice-row">
+              <span class="choice-cursor">▶</span>
+              <span id="hud-choice-b-label">B: LOCK DOOR</span>
+            </div>
+          </div>
+          <div id="hud-choice-footer">COMMENT A OR B</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./episode_config.js"></script>
+  <script type="module">
+    import { bootPs1Engine } from './engine/ps1_engine.js';
+    const cfg = window.__PS1_CONFIG__ || {};
+    bootPs1Engine(cfg).catch((err) => {
+      console.error('[ps1-retro-3d] Boot error:', err);
+      window.__PS1_BOOT_ERROR__ = String(err);
+    });
+  </script>
+</body>
+</html>

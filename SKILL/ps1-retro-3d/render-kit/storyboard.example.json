@@ -1,0 +1,99 @@
+{
+  "title": "The 3:14 AM Night Shift Signal",
+  "preset": "night-gas-station",
+  "duration": 12.0,
+  "fps": 30,
+  "clockStart": "03:14 AM",
+  "lowResWidth": 270,
+  "lowResHeight": 480,
+  "jitterGrid": [135, 240],
+  "colorSteps": 31,
+  "ditherStrength": 0.92,
+  "scanlineStrength": 0.11,
+  "vignetteStrength": 0.34,
+  "exposure": 1.18,
+  "hook": {
+    "start": 0.0,
+    "end": 2.85,
+    "eyebrow": "OUTPOST 9 // SIGNAL LOG",
+    "title": "3:14 AM NIGHT SHIFT"
+  },
+  "hero": {
+    "start": 6.4,
+    "peak": 8.4
+  },
+  "shots": [
+    {
+      "id": "shot_wide",
+      "start": 0.0,
+      "end": 3.4,
+      "preset": "night-gas-station",
+      "camera": "cam_wide",
+      "camBadge": "CAM 04",
+      "sway": 1.0,
+      "drift": [0.18, 0.0, -0.35]
+    },
+    {
+      "id": "shot_payphone",
+      "start": 3.4,
+      "end": 6.6,
+      "preset": "night-gas-station",
+      "camera": "cam_payphone",
+      "camBadge": "CAM 02",
+      "sway": 0.85,
+      "drift": [-0.12, 0.02, -0.25]
+    },
+    {
+      "id": "shot_kiosk",
+      "start": 6.6,
+      "end": 9.3,
+      "preset": "night-gas-station",
+      "camera": "cam_kiosk",
+      "camBadge": "CAM 03",
+      "sway": 0.9,
+      "drift": [-0.28, -0.05, -0.2],
+      "lookDrift": [-0.35, 0.05, 0.0]
+    },
+    {
+      "id": "shot_cctv",
+      "start": 9.3,
+      "end": 12.0,
+      "preset": "night-gas-station",
+      "camera": "cam_cctv",
+      "camBadge": "CAM 01",
+      "sway": 0.65,
+      "drift": [-0.1, 0.0, 0.1]
+    }
+  ],
+  "dialogue": [
+    {
+      "start": 0.35,
+      "end": 3.3,
+      "speaker": "NIGHT CLERK",
+      "text": "03:14 AM. Not a single car since midnight... then the payphone lit up.",
+      "cps": 32
+    },
+    {
+      "start": 3.5,
+      "end": 6.55,
+      "speaker": "PAYPHONE #2",
+      "text": "Line is dead. Yet every thirty seconds, someone dials the counter.",
+      "cps": 30
+    },
+    {
+      "start": 7.1,
+      "end": 9.25,
+      "speaker": "CAM 03 ALERT",
+      "text": "Look past the sodium glow. Someone is standing at the fog line.",
+      "cps": 36
+    }
+  ],
+  "choice": {
+    "start": 9.3,
+    "end": 12.0,
+    "prompt": "THE PAYPHONE RINGS AGAIN. WHAT DO YOU DO?",
+    "optionA": "A: INVESTIGATE",
+    "optionB": "B: LOCK DOOR",
+    "footer": "COMMENT A OR B"
+  }
+}

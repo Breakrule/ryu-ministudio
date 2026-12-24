@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Mini Studio — Blob Comedy Skit</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #1A1E2E;
+    }
+    #stage {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+    }
+    /* Hidden font warm-up nodes so Chromium loads every SIL OFL weight before frame 0 */
+    .font-preload {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <div class="font-preload" aria-hidden="true">
+    <span style="font-family:'Fredoka';font-weight:600">Warmup</span>
+    <span style="font-family:'Fredoka';font-weight:700">Warmup</span>
+    <span style="font-family:'Baloo 2';font-weight:800">Warmup</span>
+    <span style="font-family:'Nunito';font-weight:700">Warmup</span>
+    <span style="font-family:'Nunito';font-weight:800">Warmup</span>
+    <span style="font-family:'JetBrains Mono';font-weight:500">11:59</span>
+  </div>
+
+  <!-- Optional inline data.js compiled by build_blob.py (zero async fetch race!) -->
+  <script src="./data.js"></script>
+  <script src="./engine/blob_rig.js"></script>
+  <script src="./engine/skit_engine.js"></script>
+  <script>
+    (async function boot() {
+      window.READY = false;
+      window.DUR = 12;
+      window.FPS = 30;
+      window.seek = function () {};
+
+      let sb = window.__BLOB_STORYBOARD__ || null;
+      let words = window.__BLOB_WORDS__ || null;
+
+      if (!sb) {
+        try {
+          const resp = await fetch("./storyboard.json");
+          if (resp.ok) sb = await resp.json();
+        } catch (err) {
+          console.error("Failed to load storyboard.json:", err);
+        }
+      }
+      if (!words) {
+        try {
+          const wResp = await fetch("./words.json");
+          if (wResp.ok) words = await wResp.json();
+        } catch (_) {
+          words = [];
+        }
+      }
+
+      // Ensure all bundled offline fonts are loaded and ready before painting frame 0
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await Promise.all([
+            document.fonts.load("700 86px 'Fredoka'"),
+            document.fonts.load("600 42px 'Fredoka'"),
+            document.fonts.load("800 44px 'Baloo 2'"),
+            document.fonts.load("800 40px 'Nunito'"),
+            document.fonts.load("500 34px 'JetBrains Mono'"),
+            document.fonts.ready,
+          ]);
+        } catch (_) {}
+      }
+
+      const canvas = document.getElementById("stage");
+      const eng = window.BlobSkitEngine.createEngine(canvas, sb || {}, words || []);
+
+      window.DUR = eng.dur;
+      window.FPS = eng.fps;
+      window.seek = function (t) {
+        eng.seek(t);
+      };
+
+      // Paint initial frame 0 cleanly before marking READY
+      window.seek(0);
+      window.READY = true;
+
+      // Optional live interactive playback when viewing manually with ?preview=1
+      if (window.location.search.indexOf("preview=1") >= 0) {
+        const startMs = performance.now();
+        function tick(now) {
+          const elapsed = ((now - startMs) / 1000) % window.DUR;
+          window.seek(elapsed);
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>

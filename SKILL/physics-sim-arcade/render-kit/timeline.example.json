@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "slug": "physics-sim-escape-rings-starter",
+    "title": "Can One Accelerating Orb Escape 8 Rotating Rings?",
+    "palette": "arcade_neon",
+    "scale": "pentatonic_bright",
+    "w": 1080,
+    "h": 1920,
+    "fps": 60,
+    "dur": 15.0,
+    "clock": "voice",
+    "mode": "escape_rings",
+    "vo": {
+      "status": "LOCKED"
+    }
+  },
+  "terms": [
+    "elastic bounce",
+    "angular velocity"
+  ],
+  "hero": {
+    "t": 11.4,
+    "what": "Final outer ring shatters in a luminous harmonic chord burst as the accelerating orb escapes"
+  },
+  "silences": [
+    {
+      "from": 10.5,
+      "to": 11.15,
+      "why": "Brief 0.65s narration breath right before the outer ring escapes so the harmonic chord hits hard"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "setup",
+      "start": 0.0,
+      "end": 3.5,
+      "beats": {
+        "open": 0.0,
+        "bet_in": 1.4,
+        "first_break": 2.6
+      },
+      "reads": [
+        {
+          "what": "Hook title and 8 nested glowing concentric rings",
+          "from": 0.0,
+          "to": 3.5
+        }
+      ],
+      "transitionOut": {
+        "type": "continuous-physics",
+        "why": "Ring 1 shatters seamlessly into the wider accelerating bounce arena"
+      }
+    },
+    {
+      "id": "escalation",
+      "start": 3.5,
+      "end": 10.5,
+      "beats": {
+        "speed_ramp": 4.2,
+        "mid_shatter": 7.2,
+        "outer_pressure": 9.6
+      },
+      "reads": [
+        {
+          "what": "Elastic bounce speed gain and rising pentatonic scale arpeggio",
+          "from": 3.5,
+          "to": 7.0
+        },
+        {
+          "what": "Counter-rotating outer rings narrow the angular velocity escape window",
+          "from": 7.0,
+          "to": 10.5
+        }
+      ],
+      "transitionOut": {
+        "type": "tension-breath",
+        "why": "Narration pauses for 0.65s as the orb approaches the final rotating gap"
+      }
+    },
+    {
+      "id": "climax",
+      "start": 10.5,
+      "end": 15.0,
+      "beats": {
+        "breath": 10.5,
+        "final_escape": 11.4,
+        "payoff": 13.0
+      },
+      "reads": [
+        {
+          "what": "Final ring shatter cascade and exact escape time verdict",
+          "from": 11.2,
+          "to": 15.0
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "id": "hook_title",
+      "role": "hook",
+      "text": "CAN IT ESCAPE ALL 8 RINGS?",
+      "from": 0.0,
+      "to": 15.0,
+      "px": 84
+    },
+    {
+      "id": "viewer_bet",
+      "role": "cta",
+      "text": "BET NOW: DOES IT CLEAR RING 8?",
+      "from": 1.4,
+      "to": 11.2,
+      "px": 48
+    },
+    {
+      "id": "term_elastic",
+      "role": "term",
+      "text": "ELASTIC BOUNCE + ANGULAR VELOCITY",
+      "from": 4.0,
+      "to": 9.8,
+      "px": 48
+    }
+  ],
+  "captions": [
+    {
+      "from": 0.2,
+      "to": 3.2,
+      "text": "Watch this glowing orb test eight rotating cages"
+    },
+    {
+      "from": 3.4,
+      "to": 6.8,
+      "text": "Every elastic bounce adds speed and shifts the note"
+    },
+    {
+      "from": 7.0,
+      "to": 10.4,
+      "text": "Faster angular velocity shrinks the timing window"
+    },
+    {
+      "from": 11.2,
+      "to": 14.8,
+      "text": "One clean gap line clears the final outer ring"
+    }
+  ],
+  "vo": [
+    {
+      "id": "vo_1",
+      "status": "LOCKED",
+      "text": "Watch this glowing orb test eight rotating cages. Pick now, does it clear ring eight?",
+      "words": [
+        { "w": "Watch", "t": 0.2 },
+        { "w": "eight", "t": 1.5 },
+        { "w": "cages", "t": 2.4 }
+      ]
+    },
+    {
+      "id": "vo_2",
+      "status": "LOCKED",
+      "text": "Every elastic bounce adds speed and shifts the musical note higher.",
+      "words": [
+        { "w": "Every", "t": 3.4 },
+        { "w": "elastic", "t": 4.0 },
+        { "w": "bounce", "t": 4.6 },
+        { "w": "higher", "t": 6.2 }
+      ]
+    },
+    {
+      "id": "vo_3",
+      "status": "LOCKED",
+      "text": "Faster angular velocity shrinks the timing window on the outer rings.",
+      "words": [
+        { "w": "Faster", "t": 7.0 },
+        { "w": "angular", "t": 7.6 },
+        { "w": "velocity", "t": 8.2 },
+        { "w": "rings", "t": 10.0 }
+      ]
+    },
+    {
+      "id": "vo_4",
+      "status": "LOCKED",
+      "text": "One clean gap alignment clears the final outer ring right on cue.",
+      "words": [
+        { "w": "One", "t": 11.25 },
+        { "w": "clears", "t": 12.6 },
+        { "w": "cue", "t": 14.2 }
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "id": "sfx_ring1",
+      "src": "assets/sfx/ring_break.wav",
+      "at": "setup.first_break"
+    },
+    {
+      "id": "sfx_mid",
+      "src": "assets/sfx/ring_break.wav",
+      "at": "escalation.mid_shatter"
+    },
+    {
+      "id": "sfx_win",
+      "src": "assets/sfx/win_fanfare.wav",
+      "at": "climax.final_escape"
+    }
+  ]
+}

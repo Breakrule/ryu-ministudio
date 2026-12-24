@@ -1,0 +1,294 @@
+{
+  "title": "Me at 11:59 PM vs 3:17 AM",
+  "hook": "11:59 PM vs 3:17 AM",
+  "hookFontSize": 86,
+  "hookDuration": 3.2,
+  "set": "3am-bedroom",
+  "lighting": "night",
+  "fps": 30,
+  "dur": 12.0,
+  "loop": true,
+  "cast": [
+    {
+      "id": "mint",
+      "name": "Mint Bean (Rational Brain)",
+      "color": "mint",
+      "accessory": "sleep_cap",
+      "x": 310,
+      "groundY": 1358,
+      "scale": 1.05,
+      "facing": 1,
+      "phaseOffset": 0.0,
+      "breathSpeed": 3.0,
+      "blinkSeed": 1.15
+    },
+    {
+      "id": "peach",
+      "name": "Peach Bean (3 AM Brain)",
+      "color": "peach",
+      "accessory": "tuft",
+      "x": 645,
+      "groundY": 1358,
+      "scale": 0.96,
+      "facing": -1,
+      "phaseOffset": 1.95,
+      "breathSpeed": 3.55,
+      "blinkSeed": 2.75
+    }
+  ],
+  "beats": [
+    {
+      "id": "setup_1159",
+      "start": 0.0,
+      "end": 3.2,
+      "blend": 0.22,
+      "set": "3am-bedroom",
+      "lighting": "night",
+      "clock": "11:59 PM",
+      "camera": { "zoom": 1.0, "focusX": 472.5, "focusY": 1090 },
+      "characters": {
+        "mint": {
+          "x": 312,
+          "mood": "smug",
+          "lookX": 0.35,
+          "lookY": -0.05,
+          "armPose": "wave",
+          "hopBounce": true,
+          "speaking": true
+        },
+        "peach": {
+          "x": 648,
+          "mood": "happy",
+          "lookX": -0.65,
+          "lookY": 0.05,
+          "armPose": "idle",
+          "accent": "sparkle_eyes",
+          "speaking": false
+        }
+      },
+      "bubbles": [
+        {
+          "text": "Fixing my sleep schedule tonight!",
+          "speakerBadge": "ME",
+          "badgeColor": "#9AE6C9",
+          "style": "speech",
+          "x": 370,
+          "y": 735,
+          "tailX": 300,
+          "targetX": 305,
+          "targetY": 1015,
+          "delay": 0.28,
+          "fontSize": 42
+        }
+      ],
+      "caption": "Fixing my sleep schedule tonight."
+    },
+    {
+      "id": "escalation_142",
+      "start": 3.2,
+      "end": 7.7,
+      "blend": 0.24,
+      "set": "3am-bedroom",
+      "lighting": "night",
+      "clock": "1:42 AM",
+      "camera": { "zoom": 1.06, "focusX": 472.5, "focusY": 1110 },
+      "characters": {
+        "mint": {
+          "x": 298,
+          "mood": "suspicious",
+          "lookX": 0.72,
+          "lookY": 0.10,
+          "armPose": "phone_both",
+          "prop": "glowing_phone",
+          "phoneGlow": 0.95,
+          "accent": "sweat_drop",
+          "lean": -0.25,
+          "speaking": false
+        },
+        "peach": {
+          "x": 632,
+          "mood": "smug",
+          "lookX": -0.75,
+          "lookY": 0.02,
+          "armPose": "point_left",
+          "hopBounce": true,
+          "accent": "sparkle_eyes",
+          "lean": -0.35,
+          "speaking": true
+        }
+      },
+      "bubbles": [
+        {
+          "text": "Just ONE quick video... trust me.",
+          "speakerBadge": "3 AM BRAIN",
+          "badgeColor": "#FFC0A2",
+          "style": "speech",
+          "fill": "#FFF3EC",
+          "x": 540,
+          "y": 655,
+          "tailX": 625,
+          "targetX": 625,
+          "targetY": 1010,
+          "delay": 0.20,
+          "fontSize": 42
+        }
+      ],
+      "caption": "3 AM brain says just one quick video."
+    },
+    {
+      "id": "deadpan_pause",
+      "start": 7.7,
+      "end": 8.35,
+      "blend": 0.20,
+      "set": "3am-bedroom",
+      "lighting": "night",
+      "clock": "3:17 AM",
+      "camera": { "zoom": 1.24, "focusX": 350, "focusY": 1165 },
+      "characters": {
+        "mint": {
+          "x": 310,
+          "mood": "sleepy",
+          "lookX": 0.15,
+          "lookY": 0.35,
+          "armPose": "phone_both",
+          "prop": "glowing_phone",
+          "phoneGlow": 1.0,
+          "blinkAt": [7.82, 8.08],
+          "speaking": false
+        },
+        "peach": {
+          "x": 650,
+          "mood": "happy",
+          "lookX": -0.8,
+          "lookY": 0.1,
+          "armPose": "shrug",
+          "speaking": false
+        }
+      },
+      "bubbles": [],
+      "caption": "..."
+    },
+    {
+      "id": "punchline_317",
+      "start": 8.35,
+      "end": 10.55,
+      "blend": 0.18,
+      "set": "3am-bedroom",
+      "lighting": "night",
+      "clock": "3:17 AM",
+      "clockAlert": true,
+      "freezeFrame": true,
+      "impactLines": true,
+      "impactIntensity": 0.94,
+      "flash": true,
+      "camera": {
+        "zoom": 1.82,
+        "focusX": 318,
+        "focusY": 1195,
+        "snap": true,
+        "zoomDur": 0.15,
+        "shake": 14
+      },
+      "characters": {
+        "mint": {
+          "x": 312,
+          "mood": "deadpan",
+          "lookX": 0.0,
+          "lookY": -0.04,
+          "armPose": "phone_both",
+          "prop": "glowing_phone",
+          "phoneGlow": 1.0,
+          "stretchPop": 0.14,
+          "accent": "sweat_drop",
+          "speaking": false
+        },
+        "peach": {
+          "x": 670,
+          "mood": "shocked",
+          "lookX": -0.9,
+          "lookY": 0.0,
+          "armPose": "arms_up",
+          "speaking": false
+        }
+      },
+      "bubbles": [
+        {
+          "text": "WAIT... DO PENGUINS HAVE KNEES?!",
+          "speakerBadge": "3 AM BRAIN",
+          "badgeColor": "#FFE47A",
+          "style": "shout",
+          "fill": "#FFF3B0",
+          "x": 472,
+          "y": 545,
+          "tailX": 472,
+          "targetX": 472,
+          "targetY": 765,
+          "delay": 0.08,
+          "fontSize": 44,
+          "maxWidth": 660
+        }
+      ],
+      "caption": "Wait... do penguins have knees?!"
+    },
+    {
+      "id": "payoff_600",
+      "start": 10.55,
+      "end": 12.0,
+      "blend": 0.24,
+      "set": "3am-bedroom",
+      "lighting": "morning",
+      "clock": "6:00 AM",
+      "clockAlert": true,
+      "camera": { "zoom": 1.0, "focusX": 472.5, "focusY": 1090, "shake": 6 },
+      "characters": {
+        "mint": {
+          "x": 362,
+          "mood": "melting",
+          "lookX": -0.25,
+          "lookY": 0.25,
+          "armPose": "melting_flop",
+          "prop": "none",
+          "phoneGlow": 0.0,
+          "accent": "dizzy_spiral",
+          "speaking": true
+        },
+        "peach": {
+          "x": 672,
+          "mood": "smug",
+          "lookX": -0.55,
+          "lookY": -0.05,
+          "armPose": "hold_prop",
+          "prop": "coffee_mug",
+          "facing": -1,
+          "accent": "none",
+          "speaking": false
+        }
+      },
+      "stageProps": [
+        {
+          "prop": "alarm_clock",
+          "x": 162,
+          "y": 1312,
+          "scale": 1.12,
+          "options": { "ringing": true }
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "Tonight I sleep early.",
+          "speakerBadge": "ME",
+          "badgeColor": "#9AE6C9",
+          "style": "speech",
+          "x": 400,
+          "y": 675,
+          "tailX": 365,
+          "targetX": 365,
+          "targetY": 1065,
+          "delay": 0.14,
+          "fontSize": 44
+        }
+      ],
+      "caption": "Tonight I sleep early."
+    }
+  ]
+}

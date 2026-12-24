@@ -1,0 +1,141 @@
+{
+  "status": "completed",
+  "output": null,
+  "dry_run": false,
+  "commands": [
+    "'C:\\Users\\user\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffmpeg.EXE' -hide_banner -nostdin -protocol_whitelist file -i 'D:\\animation\\Mini Studio\\Project\\1_project\\bldc_fan_cutaway.mp4' -map 0:a:0 -vn -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null -"
+  ],
+  "verified": false,
+  "lossless": false,
+  "verification": [],
+  "platform": "shorts",
+  "checks": [
+    {
+      "check": "duration",
+      "status": "PASS",
+      "value": "32.00s",
+      "expected": "<= 180s",
+      "fix": "choose what to keep with cut.py, or explicitly retime with fit.py --duration N --method speed",
+      "reason": "",
+      "kind": "judgement",
+      "basis": "guidance"
+    },
+    {
+      "check": "aspect",
+      "status": "PASS",
+      "value": "9:16",
+      "expected": "9:16/1:1",
+      "fix": "fit.py --aspect 9:16 --fit pad (keeps everything, adds bars) or crop (fills the frame, loses the edges: check the subject with look.py)",
+      "reason": "",
+      "kind": "judgement",
+      "basis": "requirement"
+    },
+    {
+      "check": "resolution",
+      "status": "PASS",
+      "value": "1080x1920",
+      "expected": "short side >= 1080",
+      "fix": "upscaling will not add detail; re-export from the master",
+      "reason": "",
+      "kind": "judgement",
+      "basis": "requirement"
+    },
+    {
+      "check": "fps",
+      "status": "PASS",
+      "value": "30",
+      "expected": "<= 60",
+      "fix": "fit.py --fps 30 (drops half the frames of 60 fps motion; fine for talking heads, visible on sports/gaming)",
+      "reason": "",
+      "kind": "judgement",
+      "basis": "requirement"
+    },
+    {
+      "check": "vfr",
+      "status": "PASS",
+      "value": "constant",
+      "expected": "constant",
+      "fix": "fit.py --fps N (any re-encode conforms it)",
+      "reason": "",
+      "kind": "format",
+      "basis": "requirement"
+    },
+    {
+      "check": "video codec",
+      "status": "PASS",
+      "value": "h264",
+      "expected": "h264/hevc",
+      "fix": "export.py --preset shorts",
+      "reason": "",
+      "kind": "format",
+      "basis": "requirement"
+    },
+    {
+      "check": "colour",
+      "status": "PASS",
+      "value": "bt709/bt709",
+      "expected": "bt709/bt709 tagged (or HDR)",
+      "fix": "",
+      "reason": "",
+      "kind": "format",
+      "basis": "requirement"
+    },
+    {
+      "check": "file size",
+      "status": "PASS",
+      "value": "91.0 MB",
+      "expected": "<= 262144 MB",
+      "fix": "export.py --crf 24 or lower resolution",
+      "reason": "",
+      "kind": "format",
+      "basis": "guidance"
+    },
+    {
+      "check": "audio",
+      "status": "PASS",
+      "value": "aac 2ch 48000Hz",
+      "expected": "present",
+      "fix": "",
+      "reason": "",
+      "kind": "format",
+      "basis": "requirement"
+    },
+    {
+      "check": "subtitles",
+      "status": "WARN",
+      "value": "none",
+      "expected": ">= 1 language-tagged subtitle track",
+      "fix": "caption.py video.mp4 --mode mux --srt subs.srt:en -o video_subs.mkv (streams are copied)",
+      "reason": "subtitles are optional, but they are the cheapest accessibility win a delivery has",
+      "kind": "format",
+      "basis": "requirement"
+    },
+    {
+      "check": "loudness",
+      "status": "PASS",
+      "value": "-13.9 LUFS",
+      "expected": "-14 ± 2 LUFS",
+      "fix": "loudness.py -I -14 for speech or music; leave ambience/near-silence (<= -40 LUFS) alone and say so",
+      "reason": "",
+      "kind": "judgement",
+      "basis": "requirement"
+    },
+    {
+      "check": "true peak",
+      "status": "PASS",
+      "value": "-0.9 dBTP",
+      "expected": "<= -1 dBTP (+0.1 dB tolerance)",
+      "fix": "loudness.py --tp -1",
+      "reason": "",
+      "kind": "judgement",
+      "basis": "requirement"
+    }
+  ],
+  "failed": 0,
+  "warnings": 1,
+  "ok": true,
+  "input_identity": {
+    "size": 95453326,
+    "mtime_ns": 1797950458298231300
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "mode": "bar_race",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "duration": 14.0,
+  "eyebrow": "DATA RACE · CLEAN POWER SHIFT",
+  "hook": "SOLAR'S UNSTOPPABLE CLIMB",
+  "title": "Global Renewable Energy Capacity 2010–2026",
+  "subtitle": "Global Installed Capacity · Gigawatts (GW)",
+  "sourceNote": "IRENA / IEA Schematic Trend",
+  "unit": "GW",
+  "decimals": 0,
+  "maxBars": 7,
+  "minAxisMax": 1150,
+  "raceStartT": 0.45,
+  "raceEndT": 12.85,
+  "entities": [
+    { "id": "solar",    "name": "Solar PV",       "code": "SOL", "color": "#F59E0B" },
+    { "id": "hydro",    "name": "Hydropower",     "code": "HYD", "color": "#38BDF8" },
+    { "id": "wind_on",  "name": "Onshore Wind",   "code": "WND", "color": "#10B981" },
+    { "id": "bio",      "name": "Bioenergy",      "code": "BIO", "color": "#A78BFA" },
+    { "id": "wind_off", "name": "Offshore Wind",  "code": "OFF", "color": "#FB7185" },
+    { "id": "geo",      "name": "Geothermal",     "code": "GEO", "color": "#F97316" },
+    { "id": "csp",      "name": "Solar Thermal",  "code": "CSP", "color": "#2DD4BF" }
+  ],
+  "keyframes": [
+    { "year": 2010, "values": { "hydro": 935,  "wind_on": 178,  "bio": 66,  "solar": 40,   "geo": 10, "wind_off": 3,   "csp": 1.3 } },
+    { "year": 2012, "values": { "hydro": 990,  "wind_on": 261,  "bio": 77,  "solar": 101,  "geo": 11, "wind_off": 5,   "csp": 2.6 } },
+    { "year": 2014, "values": { "hydro": 1055, "wind_on": 340,  "bio": 90,  "solar": 176,  "geo": 12, "wind_off": 9,   "csp": 4.4 } },
+    { "year": 2016, "values": { "hydro": 1110, "wind_on": 452,  "bio": 105, "solar": 298,  "geo": 13, "wind_off": 14,  "csp": 5.0 } },
+    { "year": 2018, "values": { "hydro": 1155, "wind_on": 540,  "bio": 118, "solar": 489,  "geo": 14, "wind_off": 23,  "csp": 5.6 } },
+    { "year": 2020, "values": { "hydro": 1195, "wind_on": 698,  "bio": 130, "solar": 714,  "geo": 15, "wind_off": 35,  "csp": 6.4 } },
+    { "year": 2022, "values": { "hydro": 1245, "wind_on": 836,  "bio": 146, "solar": 1055, "geo": 16, "wind_off": 63,  "csp": 6.8 } },
+    { "year": 2024, "values": { "hydro": 1278, "wind_on": 1042, "bio": 156, "solar": 1865, "geo": 17, "wind_off": 84,  "csp": 7.5 } },
+    { "year": 2026, "values": { "hydro": 1315, "wind_on": 1240, "bio": 168, "solar": 2680, "geo": 19, "wind_off": 118, "csp": 8.4 } }
+  ],
+  "milestones": [
+    {
+      "year": 2010,
+      "tag": "STARTING GRID",
+      "title": "Hydropower Rules 75% Share",
+      "detail": "Massive river dams anchor global clean energy while solar PV begins at just 40 GW.",
+      "accent": "#38BDF8"
+    },
+    {
+      "year": 2012,
+      "tag": "OVERTAKE · #3",
+      "title": "Solar Passes Bioenergy",
+      "detail": "Wafer scaling cuts panel manufacturing costs in half, kicking off exponential installations.",
+      "accent": "#F59E0B"
+    },
+    {
+      "year": 2020,
+      "tag": "OVERTAKE · #2",
+      "title": "Solar Overtakes Onshore Wind",
+      "detail": "Utility solar becomes the lowest-cost new electricity source across major sun-belt grids.",
+      "accent": "#10B981"
+    },
+    {
+      "year": 2023,
+      "tag": "NEW #1 CROWN",
+      "title": "Solar Claims Global #1 Spot",
+      "detail": "Record factory output pushes solar past hydropower's century-old lead worldwide.",
+      "accent": "#F59E0B"
+    }
+  ],
+  "captions": [
+    { "start": 0.0,  "end": 2.4,  "text": "In 2010 hydropower dominated global clean energy." },
+    { "start": 2.5,  "end": 5.2,  "text": "Watch solar PV sprint past bioenergy." },
+    { "start": 5.4,  "end": 8.4,  "text": "Falling panel costs send solar past onshore wind." },
+    { "start": 8.6,  "end": 11.2, "text": "By 2023 solar overtakes hydropower for number one." },
+    { "start": 11.4, "end": 14.0, "text": "From 40 gigawatts to over 2,600 gigawatts." }
+  ]
+}

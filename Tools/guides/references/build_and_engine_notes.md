@@ -23,7 +23,7 @@ Use this reference for shared deterministic animation architecture, HyperFrames/
   - **HyperFrames CLI `0.10.10`** = **`Tools/runtimes/hyperframes/node_modules/.bin/hyperframes.cmd`**.
   - **Video Director QA (`check_timeline.py`, `qa_video.py`)** = **`Tools/standalone/video-director/.venv/Scripts/python.exe`**.
   - **Earshot / Real-Sound / Beat-Sync (`librosa`)** = **`Tools/standalone/earshot/.venv/Scripts/python.exe`** & `earshot.exe`.
-  - **Windows Runners:** Wrap noisy builds with `python "Tools/runners/quiet_run.py" --log "Project/<N>_project/build/cmd.log" -- <cmd>` and wrap read-only `artemnovitcki-style` `build.py` scripts with `python "Tools/runners/win_npx_run.py" --local-hf <script.py>`.
+  - **Windows Runners:** Wrap noisy builds with `python "Tools/runners/quiet_run.py" --log "Project/<N>_project/build/cmd.log" -- <cmd>` and wrap read-only `artemnovitckii-style-pack` `build.py` scripts with `python "Tools/runners/win_npx_run.py" --local-hf <script.py>`.
   - **Offline Libraries (`Tools/vendor/`):** Prefer local `Tools/vendor/js/` (`three.module.js`, `three.core.js`, `gsap.min.js`) and `Tools/vendor/fonts/fonts.css` (18 SIL OFL fonts) over external CDNs.
 - **Headless WebGL fallback:** If GPU acceleration is unavailable in headless Chrome/Remotion/HyperFrames, pass `GL=swangle` / `--gl=swiftshader` and warn the user once about slower render speed.
 - **Chunked rendering for `1–10 min` and `>10 min`:** Render chapters independently (`build/ch_01.mp4`, `ch_02.mp4`, ...) with identical codec/resolution/fps/sample-rate, then join with `ffmpeg -f concat -safe 0 -i build/chapters.txt -c copy`.

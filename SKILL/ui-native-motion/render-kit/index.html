@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1" />
+  <title>UI Native Motion — Mini Studio</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <style>
+    #preview-bar {
+      position: fixed;
+      left: 24px;
+      right: 24px;
+      bottom: 24px;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: rgba(6, 10, 24, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #F8FAFC;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+    }
+    #preview-bar input[type="range"] { flex: 1; }
+    #preview-bar button {
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: #38BDF8;
+      color: #060A18;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="preview-bar">
+    <button id="preview-play" type="button">Play</button>
+    <input id="preview-scrub" type="range" min="0" max="12" step="0.016" value="0" />
+    <span id="preview-time">0.00s</span>
+  </div>
+
+  <!-- Optional inline JSON injected by build_ui.py -->
+  <!-- INLINE_STORYBOARD_SLOT -->
+  <!-- INLINE_WORDS_SLOT -->
+
+  <script type="module">
+    import { initUINativeMotion } from './engine/ui_engine.js';
+
+    async function loadJSON(scriptId, fallbackUrl, optional = false) {
+      const inline = document.getElementById(scriptId);
+      if (inline) {
+        const txt = inline.textContent.trim();
+        return txt ? JSON.parse(txt) : null;
+      }
+      if (optional) return null;
+      try {
+        const res = await fetch(fallbackUrl);
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      return null;
+    }
+
+    async function boot() {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      const storyboard = await loadJSON('storyboard-data', './storyboard.json', false);
+      if (!storyboard) {
+        throw new Error('storyboard.json not found or empty');
+      }
+      const words = await loadJSON('words-data', './words.json', true);
+      initUINativeMotion({ storyboard, words, mountId: 'stage' });
+
+      // Optional manual preview scrubber when opened with ?preview=1
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('preview') === '1') {
+        const bar = document.getElementById('preview-bar');
+        const btn = document.getElementById('preview-play');
+        const scrub = document.getElementById('preview-scrub');
+        const lbl = document.getElementById('preview-time');
+        bar.style.display = 'flex';
+        scrub.max = String(window.DUR);
+        let playing = false;
+        let curT = 0;
+        let lastTs = 0;
+
+        function renderT(t) {
+          curT = Math.max(0, Math.min(window.DUR, t));
+          window.seek(curT);
+          scrub.value = String(curT);
+          lbl.textContent = `${curT.toFixed(2)}s / ${window.DUR.toFixed(2)}s`;
+        }
+        scrub.addEventListener('input', () => {
+          playing = false;
+          btn.textContent = 'Play';
+          renderT(Number(scrub.value));
+        });
+        btn.addEventListener('click', () => {
+          playing = !playing;
+          btn.textContent = playing ? 'Pause' : 'Play';
+          lastTs = performance.now();
+          if (playing) requestAnimationFrame(tick);
+        });
+        function tick(now) {
+          if (!playing) return;
+          const dt = (now - lastTs) / 1000;
+          lastTs = now;
+          renderT((curT + dt) % window.DUR);
+          requestAnimationFrame(tick);
+        }
+      }
+    }
+
+    boot().catch((err) => {
+      console.error('[ui-native-motion] Boot failed:', err);
+      window.READY = false;
+    });
+  </script>
+</body>
+</html>

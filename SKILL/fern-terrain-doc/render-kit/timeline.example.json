@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 30,
+    "dur": 14.0,
+    "clock": "voice",
+    "vo": {
+      "status": "LOCKED"
+    },
+    "preset": "subsea-cable-corridor",
+    "title": "Why 99% of Global Internet Crosses Thin Undersea Cables"
+  },
+  "terms": [
+    "subsea cables",
+    "fiber optic",
+    "chokepoint"
+  ],
+  "hero": {
+    "t": 9.6,
+    "what": "Interactive quiz reveals 17 mm garden-hose diameter while crimson strait chokepoint beacon ignites"
+  },
+  "silences": [
+    {
+      "from": 8.85,
+      "to": 9.45,
+      "why": "0.60s breathless anticipation pause before revealing the 17 mm fiber cable width"
+    }
+  ],
+  "cuts": [
+    3.6,
+    7.4,
+    11.0
+  ],
+  "scenes": [
+    {
+      "id": "overview_corridor",
+      "start": 0.0,
+      "end": 3.6,
+      "beats": {
+        "hook_in": 0.1,
+        "trace_start": 0.35,
+        "pins_lock": 1.0
+      },
+      "reads": [
+        {
+          "from": 0.1,
+          "to": 3.4,
+          "what": "Hook title establishing 99% subsea internet paradox over wide contoured strait"
+        }
+      ],
+      "transitionOut": {
+        "type": "hard_cut_dive",
+        "why": "Drop from regional satellite altitude straight into the narrow seabed canyon to prove scale"
+      }
+    },
+    {
+      "id": "chokepoint_dive",
+      "start": 3.6,
+      "end": 7.4,
+      "beats": {
+        "stat_slam": 3.8,
+        "beacon_ignite": 4.0,
+        "branch_trace": 4.6
+      },
+      "reads": [
+        {
+          "from": 3.75,
+          "to": 7.2,
+          "what": "99% traffic share stat card paired with glowing seabed trunk routes"
+        }
+      ],
+      "transitionOut": {
+        "type": "elevation_pullback",
+        "why": "Pull to near-overhead cartographic map so the viewer can inspect the narrow strait quiz"
+      }
+    },
+    {
+      "id": "tactical_overhead",
+      "start": 7.4,
+      "end": 11.0,
+      "beats": {
+        "quiz_open": 7.6,
+        "silence_beat": 8.85,
+        "hero_reveal": 9.6
+      },
+      "reads": [
+        {
+          "from": 7.6,
+          "to": 10.85,
+          "what": "Interactive 17 mm fiber optic diameter prediction card with countdown and verified reveal"
+        }
+      ],
+      "transitionOut": {
+        "type": "hero_dolly_cut",
+        "why": "Push tight onto the pulsing crimson chokepoint to land the $10T daily financial stakes"
+      }
+    },
+    {
+      "id": "hero_chokepoint",
+      "start": 11.0,
+      "end": 14.0,
+      "beats": {
+        "stakes_stat": 11.2,
+        "final_pulse": 12.6
+      },
+      "reads": [
+        {
+          "from": 11.15,
+          "to": 13.9,
+          "what": "$10T daily financial transfer telemetry card over pulsing crimson strait bottleneck"
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "id": "hook_headline",
+      "role": "hook",
+      "px": 92,
+      "from": 0.0,
+      "to": 3.45,
+      "text": "WHY 99% OF GLOBAL INTERNET CROSSES THIN CABLES"
+    },
+    {
+      "id": "term_subsea",
+      "role": "term",
+      "px": 54,
+      "from": 3.75,
+      "to": 7.2,
+      "text": "99% VIA SUBSEA CABLES"
+    },
+    {
+      "id": "term_fiber",
+      "role": "term",
+      "px": 50,
+      "from": 7.55,
+      "to": 10.9,
+      "text": "17 MM FIBER OPTIC TRUNK"
+    },
+    {
+      "id": "term_chokepoint",
+      "role": "term",
+      "px": 52,
+      "from": 11.15,
+      "to": 13.95,
+      "text": "STRAIT CHOKEPOINT: $10T DAILY"
+    }
+  ],
+  "captions": [
+    {
+      "from": 0.15,
+      "to": 2.4,
+      "text": "Satellites carry under one percent"
+    },
+    {
+      "from": 2.45,
+      "to": 4.9,
+      "text": "Ninety-nine percent crosses subsea cables"
+    },
+    {
+      "from": 5.0,
+      "to": 7.35,
+      "text": "Threads of glass hug narrow straits"
+    },
+    {
+      "from": 7.38,
+      "to": 8.85,
+      "text": "How wide is fiber optic?"
+    },
+    {
+      "from": 9.55,
+      "to": 11.4,
+      "text": "Just seventeen millimeters wide"
+    },
+    {
+      "from": 11.5,
+      "to": 13.85,
+      "text": "One chokepoint moves ten trillion daily"
+    }
+  ],
+  "sfx": [
+    { "at": "overview_corridor.hook_in", "file": "assets/sfx/sub_impact.wav" },
+    { "at": "overview_corridor.trace_start", "file": "assets/sfx/route_trace_hum.wav" },
+    { "at": "overview_corridor.pins_lock", "file": "assets/sfx/radar_ping.wav" },
+    { "at": "chokepoint_dive.stat_slam", "file": "assets/sfx/drone_whoosh.wav" },
+    { "at": "chokepoint_dive.beacon_ignite", "file": "assets/sfx/alert_beacon.wav" },
+    { "at": "tactical_overhead.quiz_open", "file": "assets/sfx/dossier_click.wav" },
+    { "at": "tactical_overhead.hero_reveal", "file": "assets/sfx/reveal_chord.wav" },
+    { "at": "hero_chokepoint.stakes_stat", "file": "assets/sfx/stat_tick.wav" },
+    { "at": "hero_chokepoint.final_pulse", "file": "assets/sfx/sub_impact.wav" }
+  ],
+  "vo": [
+    {
+      "id": "vo_1",
+      "status": "LOCKED",
+      "text": "Satellites carry under one percent. Ninety-nine percent crosses subsea cables.",
+      "words": [
+        { "w": "Satellites", "t": 0.18 },
+        { "w": "carry", "t": 0.65 },
+        { "w": "under", "t": 1.02 },
+        { "w": "one", "t": 1.38 },
+        { "w": "percent.", "t": 1.72 },
+        { "w": "Ninety-nine", "t": 2.48 },
+        { "w": "percent", "t": 3.05 },
+        { "w": "crosses", "t": 3.55 },
+        { "w": "subsea", "t": 4.02 },
+        { "w": "cables.", "t": 4.45 }
+      ]
+    },
+    {
+      "id": "vo_2",
+      "status": "LOCKED",
+      "text": "Threads of glass hug narrow straits. Guess how thick fiber optic lines are.",
+      "words": [
+        { "w": "Threads", "t": 5.05 },
+        { "w": "of", "t": 5.38 },
+        { "w": "glass", "t": 5.62 },
+        { "w": "hug", "t": 6.02 },
+        { "w": "narrow", "t": 6.38 },
+        { "w": "straits.", "t": 6.82 },
+        { "w": "Guess", "t": 7.52 },
+        { "w": "how", "t": 7.75 },
+        { "w": "thick", "t": 7.96 },
+        { "w": "fiber", "t": 8.18 },
+        { "w": "optic", "t": 8.42 },
+        { "w": "lines", "t": 8.62 },
+        { "w": "are.", "t": 8.78 }
+      ]
+    },
+    {
+      "id": "vo_3",
+      "status": "LOCKED",
+      "text": "Just seventeen millimeters wide. One chokepoint moves ten trillion daily.",
+      "words": [
+        { "w": "Just", "t": 9.58 },
+        { "w": "seventeen", "t": 9.95 },
+        { "w": "millimeters", "t": 10.48 },
+        { "w": "wide.", "t": 11.02 },
+        { "w": "One", "t": 11.52 },
+        { "w": "chokepoint", "t": 11.86 },
+        { "w": "moves", "t": 12.38 },
+        { "w": "ten", "t": 12.74 },
+        { "w": "trillion", "t": 13.06 },
+        { "w": "daily.", "t": 13.48 }
+      ]
+    }
+  ]
+}

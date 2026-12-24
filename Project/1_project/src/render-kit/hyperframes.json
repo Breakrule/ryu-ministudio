@@ -1,0 +1,10 @@
+{
+  "name": "engineering-pixel-render-kit",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 32,
+  "notes": "360x640 Three.js pixel-toon WebGL framebuffer upscaled 3x nearest-neighbor to 1080x1920 @ 30fps (or --fps 60). Includes 4x4 Bayer toon shader, 1-vpx Sobel depth+normal outlines, Fresnel X-ray clip-plane wipes, post-pixelation additive bloom, thematic retro HUD, and 120 BPM BGM with tape-stop slowdown."
+}

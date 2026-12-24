@@ -1,0 +1,74 @@
+{
+  "title": "Midnight Rainy Coder Loft — Isometric Diorama",
+  "preset": "rainy-coder-loft",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 12.0,
+  "loop": true,
+  "eyebrow": "RAINY CODER LOFT · 14.5 m²",
+  "hookHeadline": "COZY RAINY LOFT",
+  "accent": "#FFB454",
+  "cameraHalfWidth": 4.55,
+  "lookAtY": 1.08,
+  "orbitAmp": 0.068,
+  "assemblySchedule": {
+    "slab": 0.0,
+    "walls": 0.45,
+    "window": 1.05,
+    "rug": 1.65,
+    "bookshelf": 2.20,
+    "bed": 2.90,
+    "nightstand": 3.55,
+    "globeLamp": 4.05,
+    "globeLamp_on": 4.35,
+    "desk": 4.55,
+    "chair": 5.20,
+    "workstation": 5.80,
+    "workstation_on": 6.10,
+    "mug": 6.45,
+    "deskLamp": 6.95,
+    "deskLamp_on": 7.35,
+    "plant": 7.65,
+    "pouf": 8.15,
+    "wallDecor": 8.55,
+    "wallDecor_on": 8.80
+  },
+  "callouts": [
+    {
+      "start": 0.0,
+      "end": 1.64,
+      "tag": "STEP 01 · ARCHITECTURE",
+      "title": "ISOMETRIC CUTAWAY SHELL",
+      "meta": "5.0m × 5.0m · OAK & PLASTER"
+    },
+    {
+      "start": 1.65,
+      "end": 4.54,
+      "tag": "STEP 02 · SLEEP ZONE",
+      "title": "KNIT BED & OAK BOOKSHELF",
+      "meta": "MATTE OAK & WOOL · 0.95"
+    },
+    {
+      "start": 4.55,
+      "end": 6.94,
+      "tag": "STEP 03 · CODER DESK",
+      "title": "OAK DESK & CODE WORKSTATION",
+      "meta": "LIVE RAIN WINDOW · 6500K"
+    },
+    {
+      "start": 6.95,
+      "end": 9.19,
+      "tag": "STEP 04 · WARM LIGHTING",
+      "title": "WARM AMBER LIGHTING POOL",
+      "meta": "2800K LAMP vs RAIN NIGHT"
+    },
+    {
+      "start": 9.20,
+      "end": 12.0,
+      "tag": "COMPLETE · RAINY LOFT",
+      "title": "14.5 m² RAINY LOFT STUDIO",
+      "meta": "SEAMLESS 12s LOOP · 30 FPS"
+    }
+  ]
+}

@@ -1,94 +1,38 @@
-# Mini Studio — Workspace Rules
+# Mini Studio — Workspace Rules (Lean Core)
 
-Applies to every project inside `d:\animation\Mini Studio`.
+Applies to every project inside `d:\animation\Mini Studio`. Full tool inventory, 27-package catalog, and per-package audio rules live in `Tools/REGISTRY.md` (query via `python "Tools/runners/style_brief.py" <style_id>` instead of loading full docs).
 
-## 1. Workspace Invariants
-1. **Read-Only `SKILL\` (Production Invariant + Maintainer Override):**
-   - **During video production:** Never edit, move, or write generated project files, frames, audio, `node_modules`, or `__pycache__` inside `SKILL\<package>\`.
-   - **Maintainer Override:** Adding or upgrading style packages inside `SKILL\` is allowed **only when explicitly requested by the user** (never automatically during video generation). Shared cross-style upgrades live in `Tools/upgrades/`.
-2. **Project Isolation:** Every video lives in `Project\<N>_project\`:
-   - Root: final `.mp4`, `publish.md`, `thumbnail_16x9.png` / `thumbnail_9x16.png` (+ `.srt` / `CHECKPOINT-*.md` if used)
-   - `src/`: `TREATMENT.md`, `FACTS.md`, `timeline.json`, `script_brief.md`, scene/animation/audio code
-   - `assets/`: VO, BGM/SFX, images/logos, `ASSET_MANIFEST.json`, `OPENVERSE_ATTRIBUTION.md`
-   - `verify/`: contact sheets, 3-point safe-zone triptych, `qc_report.md`, `qa/`, `REVIEW.md`, `compliance_report.md`
-   - `build/`: temporary render chunks, frames, logs (prune via `Tools/runners/clean_project.py` after final ship)
-3. **Zero-Copyright Asset Firewall (Hard Rule):**
-   - Never use copyrighted videos, ripped creator frames, unlicensed scripts, commercial proprietary fonts (`Futura`, `Helvetica`, etc.), or `BY-NC`/`BY-ND`/`BY-SA` stock assets.
-   - **Purged copyright-risk files (blocked if ever re-introduced by `asset_firewall.py`):**
-     - `SKILL/zelva-story-video` (deleted) -> use **`SKILL/handdrawn-cinema/`** instead.
-     - `SKILL/manim/examples/{attention,lorenz_attractor.py}` (deleted) -> never re-introduce unlicensed `3b1b/videos` code.
-     - `SKILL/bedah-klasik/template/assets/sfx/*.mp3` (deleted) -> use `earshot` / CC0 / bundled clean `.wav` files.
-   - Never include third-party trademarks or living creator names (`Roblox`, `Minecraft`, `Kurzgesagt`, `Zach D Films`, `ZelvaStudio`, `Ricks Clips`) in titles, descriptions, tags, or visuals.
-   - Run `python "Tools/pipeline/compliance/asset_firewall.py" "Project/<N>_project"` on every project and declare YouTube Altered/Synthetic Content disclosure in `publish.md`.
-4. **Green-Dollar Precedence (4 Pillars — full EN/ID table in `Tools/pipeline/compliance/GREEN_DOLLAR_GUIDE.md`):**
-   - **Whole Package:** Keep Title + Thumbnail + Description + Tags + VO + Captions + Visuals aligned & clean (`publish_template.md`).
-   - **0:00–0:15 Clean Zone (+ Titles/Thumbnails):** Zero profanity/slurs, graphic violence, or dark buzzwords (`murder`, `suicide`, `blood`, `gore`, `pembunuhan`, `bunuh diri`, `darah`, `mayat`, `sadis`); use suspenseful safe framing.
-   - **Stylized Violence Only:** No realistic blood/gore/wounds/self-harm; use silhouettes, shadows, mood lighting, symbolism, off-screen SFX.
-   - **Beat Repetitive YPP Rejections:** Pass `episode_ledger.py check` (`>= 6/9` DNA dims unique vs prior episode), humanize scripts (`Tools/standalone/humanizer/CHEATSHEET.md`), vary pacing, layer unique VO/BGM/SFX, and log provenance in `ASSET_MANIFEST.json`.
+## 1. Hard Invariants
+1. **Read-Only `SKILL\` (+ Maintainer Override):** Never write project files, renders, audio, `node_modules`, or `__pycache__` inside `SKILL\<package>\` during video production. Modify `SKILL\` only when explicitly requested by the user. Cross-style upgrades live in `Tools/upgrades/`.
+2. **Project Isolation (`Project\<N>_project\`):**
+   - Root: final `.mp4`, `publish.md`, `thumbnail_16x9.png` / `thumbnail_9x16.png` (+ `.srt` / `CHECKPOINT-*.md`)
+   - `src/`: `TREATMENT.md`, `FACTS.md`, `timeline.json`, scene/config code
+   - `assets/`: VO, BGM/SFX, images, `ASSET_MANIFEST.json`, `OPENVERSE_ATTRIBUTION.md`
+   - `verify/`: compact contact sheets, `look_proof_sheet.jpg`, `SCORECARD.md`, `REVIEW.md`, `compliance_report.md`
+   - `build/`: temp frames/chunks/logs (prune via `Tools/runners/clean_project.py` after ship)
+3. **Zero-Copyright Asset Firewall (Hard P0):**
+   - Never use copyrighted videos/frames/scripts, commercial proprietary fonts (`Futura`, `Helvetica`, etc.), or `BY-NC`/`BY-ND`/`BY-SA` stock media.
+   - Blocked purged assets: `SKILL/zelva-story-video` (-> use `SKILL/handdrawn-cinema/`), `SKILL/manim/examples/{attention,lorenz_attractor.py}`, `SKILL/bedah-klasik/template/assets/sfx/*.mp3`. Study-only files (`SKILL/ricks-style/references/{frames,sheets}/`, `SKILL/how-it-works-3d/references/frames/`) must never enter `Project/*/assets/` or renders.
+   - Zero third-party trademarks or living creator names (`Roblox`, `Minecraft`, `Kurzgesagt`, `Zach D Films`, `ZelvaStudio`, `Ricks Clips`, `Studio Ghibli`, `Sims`, `PlayStation`, `Vox`) in titles, descriptions, tags, or visuals.
+   - Run `python "Tools/pipeline/compliance/asset_firewall.py" "Project/<N>_project"` and declare YouTube Altered/Synthetic Content disclosure in `publish.md`.
+4. **Green-Dollar Precedence (`Tools/pipeline/compliance/GREEN_DOLLAR_GUIDE.md`):**
+   - **Whole Package:** Title + Thumbnail + Description + Tags + VO + Captions + Visuals aligned & clean.
+   - **0:00–0:15 Clean Zone (+ Titles/Thumbnails):** Zero profanity/slurs, graphic violence, or dark buzzwords (`murder`, `suicide`, `blood`, `gore`, `pembunuhan`, `bunuh diri`, `darah`, `mayat`, `sadis`).
+   - **Stylized Violence Only:** Silhouettes, shadows, mood lighting, symbolism, off-screen SFX — zero realistic blood/gore/wounds/self-harm.
+   - **Beat Repetitive YPP Rejections:** Pass `episode_ledger.py check` (`>= 6/9` DNA dims unique vs prior episode), humanize (`Tools/standalone/humanizer/CHEATSHEET.md`), vary pacing, layer unique VO/BGM/SFX, log provenance in `ASSET_MANIFEST.json`.
 
-## 2. Director Pre-Production, Reviews & Token Report
-- **Pre-Code Gate (Mandatory):** Follow `Tools/director/STORYBOARD_ENGINE.md` & `Tools/director/CRAFT_POLISH_SPEC.md` (`episode_ledger.py check` -> `TREATMENT.md` + `FACTS.md` with >= 1 interactive audience mechanic -> `timeline.json` -> `python "Tools/director/storyboard_gate.py" "Project/<N>_project" --animatic "Project/<N>_project/verify/animatic.html"` returning `0 errors`).
-- **Stage A — Before Final Render (Look Proof Stills Stage):** Inspect 2–4 full-res Look Proof stills (shadows, matte/specular honesty, collisions via `CollisionRegistry`/`LayoutGuard`, unified `9:16` safe zone `x: 60..885, y: 250..1500`). Ask user `(Yes/No)` to run **Impeccable** on HTML/UI cards/thumbnail.
-- **Stage B — After Final Render:**
-  1. **Unified Director Gate + Independent Critic:** Run `python "Tools/pipeline/qc/director_gate.py" "Project/<N>_project"` (chains `storyboard_gate`, `qc_render.py` + `video-director/scripts/qa_video.py`, `earshot timeline`, `asset_firewall.py`, `check_green_dollar.py`, and `STUDIO_LEDGER.json` into `verify/SCORECARD.md`), then run a clean-context **Independent Critic** subagent (`>= 8/10` all 9 axes, `0 P0`).
-  2. **Ledger Record:** Record approved episode DNA via `episode_ledger.py record`.
-  3. **Token Usage:** Report exact input/output/total tokens if exposed by runtime; otherwise state clearly and give a labeled `~est.` (never fabricate exact numbers).
-  4. **Optional Green-Dollar Review:** Ask user `(Yes/No)` for deeper manual review of `Project/<N>_project/verify/compliance_report.md` (already generated by `director_gate.py`).
-
-## 3. Tool Precedence & Token Discipline
-- **Package-First (except quarantined assets):** Use `SKILL/<package>/`'s built-in clean tools first; always apply `Tools/upgrades/SKILL_WRAPPERS.md` workarounds on Windows/offline builds.
-- **Token Discipline:**
-  - Read `Tools/standalone/humanizer/CHEATSHEET.md` (not full 34 KB `SKILL.md`) and lazy-load `Tools/guides/references/*.md` only at the exact step needed.
-  - Wrap verbose CLI commands (`npm install`, renders, `ffmpeg`) with `python "Tools/runners/quiet_run.py" --log "Project/<N>_project/build/cmd.log" -- <cmd>`.
-  - Inspect compact JPEG contact sheets first; open full-res PNGs only when judging fine detail or fixing flagged shots.
-  - Recommend 1 fresh chat per video (and per chapter on `>3 min` videos) or `/compact` after locked milestones.
-
-## 4. Global Tools Registry (`Tools/`)
-- **`Tools/director/`**
-  - `STORYBOARD_ENGINE.md` & `CRAFT_POLISH_SPEC.md` — 4-gate storyboard, retention/interactivity & director polish bibles
-  - `storyboard_gate.py` — Automated 4-gate pre-code validator (`TREATMENT.md`, `FACTS.md`, `timeline.json` via `check_timeline.py`) + scrubbable Visual Animatic Pitch Board HTML (`--animatic`)
-  - `interactive_overlays.js` — Reusable safe-zone DOM & Canvas2D renderer for all 6 interactive retention mechanics
-  - `episode_ledger.py` + `Project/STUDIO_LEDGER.json` — 9-dimension anti-sameness DNA enforcer
-  - `three_polish_kit.js` & `canvas_polish_kit.js` — Drop-in lighting, shadows, `Box3`/AABB collision & safe-zone guards, seeded anti-twinning crowds, matte textures, locked camera rig
-- **`Tools/upgrades/`** *(Shared Cross-Style Upgrades — keeps all style packages cleanly inside `SKILL/`)*
-  - `modern_props_and_cast.js` — Drop-in Three.js modern cast/vehicles/props pack for `robmotion`, `cartoon-premium-kit`, `pov-painted-3d`, and `SKILL/clay-diorama-3d`
-  - `SKILL_WRAPPERS.md` — Windows/offline/bug workarounds for read-only `SKILL/` bundles
-- **`Tools/vendor/`** — Offline MIT `Three.js r187` (`three.module.js`, `three.core.js`), `gsap.min.js`, and 18 SIL OFL fonts (`fonts/fonts.css`, `VENDOR_LICENSES.md`)
-- **`Tools/runners/`**
-  - `quiet_run.py` — Windows-safe (`shutil.which`) quiet runner saving full logs to disk with `PYTHONDONTWRITEBYTECODE=1`
-  - `win_npx_run.py` — Windows `npx`/`npm` shim for read-only `SKILL/` Python builders (`artemnovitcki-style`)
-  - `clean_project.py` — Safely prunes temp `Project/*/build/` chunks while preserving final deliverables
-  - `studio_doctor.py` — 5-second health check across skills, runtimes, vendor pack, `SKILL/` integrity, and bloat
-- **`Tools/pipeline/`**
-  - `audio/vo_pipeline.py` — Unified expressive TTS (`gemini-3.8-flash-tts` `--engine gemini --style`, `edge-tts`, offline Windows `sapi`) + `pw_python` `faster-whisper` word aligner (`vo.wav`, `words.json`, `words_flat.json`, kinetic `captions.srt`)
-  - `audio/score_router.py` & `audio/compose_bgm.py` — Unified copyright-free music router (`procedural` 6-genre × 12-key × 4-scale composer, Gemini `lyria-3-clip-preview`/`lyria-3.5`, and commercial-safe `openverse` CC0/PDM/BY) with `beats.json` & provenance
-  - `audio/master_audio.py` — True 2-pass linear `-14 LUFS` normalizer + VO/BGM sidechain ducker + multi-layer `--sfx`/`--sfx-cues` mixer
-  - `sfx/` — 19 procedural WAVs (last zero-latency fallback after package synths, `earshot`, and `real-sound`)
-  - `openverse/openverse_cli.py` — Hard-verified commercial-only (`cc0,pdm,by`) Openverse media CLI (blocks `BY-SA`/`NC`/`ND` even on `--id` & `related`)
-  - `qc/director_gate.py` & `qc/qc_render.py` — Single-command post-render scorecard (`verify/SCORECARD.md` `SHIP`/`REVIEW`/`BLOCKED`) chaining `storyboard_gate`, `qc_render.py` + `qa_video.py`, `earshot timeline`, `asset_firewall.py`, `check_green_dollar.py`, and `STUDIO_LEDGER.json`
-  - `compliance/asset_firewall.py` & `check_green_dollar.py` — Zero-copyright manifest/license firewall + Green-Dollar Whole-Package auditor (`--all-projects`, `timeline.json`/`TREATMENT.md`/`.ass` support)
-  - `yt-dlp/yt-dlp.exe` — Download references to `Reference/<N>_ref/`
-- **`Tools/guides/`**
-  - `duration/DURATION_GUIDE.md` — Custom duration (`50–60s` | `1–10 min` | `>10 min`) & chaptering across all eligible styles
-  - `references/INDEX.md` — Lazy-loaded deterministic external reference supplements
-- **`Tools/runtimes/`**
-  - `playwright/pw_python.cmd` — Isolated Python 3.13 + Playwright + NumPy + Pillow + `faster-whisper` + `edge-tts` + Chromium
-  - `hyperframes/` — Local HyperFrames CLI `0.10.10` (`Tools/runtimes/hyperframes/node_modules/.bin/hyperframes.cmd`)
-  - `manim/` — Isolated Python 3.13 + Manim Community `0.22.1` (`manim.cmd`, `manim_python.cmd`)
-- **`Tools/standalone/`** *(All discoverable natively via real wrappers in `.agents/skills/`)*
-  - `humanizer/CHEATSHEET.md` — Compact 26-rule anti-AI-slop checklist
-  - `gemini-image/gen_image.py` — Gemini Nano Banana image CLI (default `gemini-nano-banana-2.1`, max `4K`, reads `GEMINI_API_KEY` from `.env`)
-  - `video-director/` — Director workflow, `check_timeline.py`, `qa_video.py`, clean-context Critic rubric (`.agents/skills/video-director`)
-  - `earshot/` — 922 realistic foley designs + `earshot` listening QA + `real-sound` licensed soundtrack pipeline (`.agents/skills/earshot`, `.agents/skills/real-sound`)
-  - `beat-sync-editing/` — Beat-locked editing & `scripts/detect_beats.py` librosa extractor (`.agents/skills/beat-sync-editing`)
-  - `ffmpeg-skill/` — 41 stdlib FFmpeg post-processing & platform validation scripts (`.agents/skills/ffmpeg-skill`)
-  - `rea-video/` — Shot-by-shot reference video decomposer (`.agents/skills/rea-video`)
-
-## 5. Per-Package Audio & Openverse Routing (Package-First)
-Always use clean package-native audio tools first, respecting these hard conflict rules:
-- **Do Not Download Internet Audio:**
-  - `konten-animasi`: `vo_pipeline.py` + `compose_bgm.py` / `suara.py` + optional `earshot` local SFX only; **no `openverse_cli.py` or `media-use` internet audio downloads**.
-  - `papercraft`: `paper-sound.js` + `paper-music.js` only for paper foley; **skip `earshot`/`openverse_cli.py` for paper sounds**.
-  - `pixel-animation-v2`: `sfx-synth.mjs` + `sfx-peaks.json` first; `earshot`, `compose_bgm.py`, & `openverse_cli.py` compatible.
-- **Package Native Synth First, `earshot` / `compose_bgm.py` Optional:** `artemnovitcki-style` (`kurzgesagt/audio.py` first), `pixel-engineering-cutaway` (`compose_bgm.py` recommended to break single-BGM lock), `pov-painted-3d` (`sfx_synth.py` first; `earshot` for non-horror genres), `stikman-cerita` (`compose_bgm.py` + `earshot` upgrade over `audio.py`).
-- **Strong Direct Fit (`earshot` + `compose_bgm.py` + `real-sound` + `openverse_cli.py`):** `bedah-klasik` (replaces quarantined Pixabay MP3s), `handdrawn-cinema`, `editorial-collage`, `clay-diorama-3d`, `cartoon-premium-kit`, `manim`, `motion-graphics`, `psych-parable`, `robmotion`.
+## 2. Production Gates & Token Discipline
+1. **Lean Onboarding (1 Command):** Run `python "Tools/runners/style_brief.py" <style_id>` + read `Tools/director/DIRECTOR_CHEATSHEET.md` + chosen style `SKILL.md` only. Do not load full `SKILL_WRAPPERS.md`, `DURATION_GUIDE.md`, `INDEX.md`, `STORYBOARD_ENGINE.md`, or `CRAFT_POLISH_SPEC.md` unless a specific edge case requires them.
+2. **Zero-Boilerplate Scaffold:** Run `python "Tools/runners/scaffold_project.py" <style_id>` to copy unchanged engine/vendor files via Python (`0` LLM output tokens) and emit lean starter stubs; edit only small `episode_config.json` / scene deltas.
+3. **Pre-Code Gate:** Pass `episode_ledger.py check` -> concise `TREATMENT.md` (`<=800` tok) + `FACTS.md` + `timeline.json` (`<=2k` tok) -> `python "Tools/director/storyboard_gate.py" "Project/<N>_project"` (`0` errors; pass `--animatic` only when visual pitch board is needed).
+4. **Audio CLI-First:** Use `vo_pipeline.py` + `score_router.py` + `master_audio.py --sfx-cues src/sfx_cues.json` directly instead of hand-writing custom `build_audio.py` scripts. Respect package audio precedence in `style_brief.py` / `Tools/REGISTRY.md`.
+5. **Stage A — Compact Look Proof (Before Full Render):** Render 2–6 key stills -> stitch into **1 compact `verify/look_proof_sheet.jpg`** via `python "Tools/pipeline/qc/make_look_proof_sheet.py" "Project/<N>_project/verify/look_proof"`. Inspect the single sheet (open `<= 2` full-res PNGs only for flagged defects). Check shadows, material honesty, collisions, and `9:16` safe zone `x: 60..885, y: 250..1500`. Ask user `(Yes/No)` for **Impeccable** on HTML/UI/thumbnail.
+6. **Stage B — Post-Render Ship Gate:**
+   - Run `python "Tools/pipeline/qc/director_gate.py" "Project/<N>_project"` (`verify/SCORECARD.md`). Inspect only compact `contact_sheet.jpg`, `safe_zone_check.jpg`, and `hook_sheet.jpg` — **never** open giant raw `beats_sheet.jpg` or `phone_sheet.jpg` in the main chat.
+   - Run clean-context **Independent Critic** subagent (prefer `Model: "flash"`, `>= 8/10` all 9 axes, `0 P0`, once on final candidate).
+   - Record approved DNA via `episode_ledger.py record`. Report exact tokens if exposed, else labeled `~est.`. Ask `(Yes/No)` for deeper manual review of `verify/compliance_report.md`.
+7. **3-Stage Effort & Optional Outside-Agent Handoff:**
+   - **Stage 1 (`High / XHigh` — Antigravity OR Outside Agent):** Story (`TREATMENT.md`), `FACTS.md`, and Shared Visual Core (`SHARED_CORE_SPEC.md` / `src/shared/`). Ask user via `ask_question`; if Outside Agent -> `python "Tools/runners/export_stage_prompts.py" stage1 ... --include-skill-doc`. Run `/compact` before Stage 2.
+   - **Stage 2 (`Low / Medium` — Antigravity OR optional Outside Agent on modular/config styles):** Local `scaffold_project.py` + CLI Audio first (zero custom audio code) -> `timeline.json` -> scene code (`export_stage_prompts.py stage2` optional; save dropped-in files directly to disk, **never** paste scene code into chat; verify blind with `python "Tools/runners/scene_lint.py" "Project/<N>_project"`) -> render first `verify/look_proof_sheet.jpg`. Run `/compact` before Stage 3.
+   - **Stage 3A (`XHigh`) -> Stage 3B (`Low / Minimal` + `flash` Critic):** Use `XHigh` to inspect `verify/look_proof_sheet.jpg` and fix visual root causes; drop effort for full render, `director_gate.py`, `flash` Critic, `asset_firewall.py`, and `episode_ledger.py record`.
+8. **Context Hygiene:** Wrap noisy commands with `Tools/runners/quiet_run.py`; batch parallel tool calls; 1 fresh chat per video (or per chapter on `>3 min`).

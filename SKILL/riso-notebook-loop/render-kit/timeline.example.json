@@ -1,0 +1,245 @@
+{
+  "meta": {
+    "title": "Why 1% Daily Beats 100% Once",
+    "style": "riso-notebook-loop",
+    "w": 1080,
+    "h": 1920,
+    "fps": 24,
+    "dur": 12.0,
+    "clock": "music",
+    "bpm": 120,
+    "meter": "4/4",
+    "loop": true,
+    "vo": {
+      "status": "LOCKED",
+      "engine": "vo_pipeline"
+    }
+  },
+  "terms": [
+    "1% daily",
+    "compounding",
+    "consistency"
+  ],
+  "hero": {
+    "t": 6.6,
+    "what": "37.78x exponential compounding curve stamped onto the notebook page"
+  },
+  "silences": [
+    {
+      "from": 5.9,
+      "to": 6.45,
+      "why": "Half-second anticipation pause right before the 37.78x compounding payoff"
+    }
+  ],
+  "cuts": [
+    3.0,
+    6.0,
+    9.2
+  ],
+  "scenes": [
+    {
+      "id": "s1_hook",
+      "start": 0.0,
+      "end": 3.0,
+      "goal": "Contrast a 100% burnout sprint against a quietly growing 1% daily snowball",
+      "beats": {
+        "sketch_in": 0.05,
+        "highlight": 0.30,
+        "snowball_compare": 1.20
+      },
+      "reads": [
+        {
+          "what": "1% DAILY BEATS 100% ONCE headline + battery vs snowball cards",
+          "from": 0.0,
+          "to": 3.0
+        }
+      ],
+      "transitionOut": {
+        "type": "paper_flip",
+        "why": "Turns notebook page from hook premise into interactive math prediction"
+      }
+    },
+    {
+      "id": "s2_predict",
+      "start": 3.0,
+      "end": 6.0,
+      "goal": "Engage the viewer with a 3-choice prediction beat before revealing the number",
+      "beats": {
+        "page_land": 3.00,
+        "prompt_box": 3.30,
+        "choice_lock": 5.15
+      },
+      "reads": [
+        {
+          "what": "Balance scale tipping + 1.01^365 A/B/C guess prompt",
+          "from": 3.1,
+          "to": 5.9
+        }
+      ],
+      "transitionOut": {
+        "type": "stamp_reveal",
+        "why": "Locks in viewer prediction and pauses briefly before unveiling the exponential curve"
+      }
+    },
+    {
+      "id": "s3_reveal",
+      "start": 6.0,
+      "end": 9.2,
+      "goal": "Deliver the hero visual proof showing 1.01^365 = 37.78x compounding vs flat burnout",
+      "beats": {
+        "curve_draw": 6.10,
+        "insight_chime": 6.45,
+        "highlight_payoff": 6.60
+      },
+      "reads": [
+        {
+          "what": "37.78x stamped badge and exponential J-curve tipping point",
+          "from": 6.4,
+          "to": 9.1
+        }
+      ],
+      "transitionOut": {
+        "type": "paper_flip",
+        "why": "Turns from mathematical proof into actionable daily loop closing beat"
+      }
+    },
+    {
+      "id": "s4_loop",
+      "start": 9.2,
+      "end": 12.0,
+      "goal": "Distill takeaway into consistency and seamlessly bridge back to frame zero",
+      "beats": {
+        "loop_in": 9.20,
+        "takeaway_box": 9.75,
+        "loop_reset": 11.82
+      },
+      "reads": [
+        {
+          "what": "Consistency Wins headline, rotating +1% loop arrows, and reflection card",
+          "from": 9.3,
+          "to": 11.9
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "id": "hook_title",
+      "role": "hook",
+      "text": "1% DAILY BEATS 100% ONCE",
+      "from": 0.0,
+      "to": 3.0,
+      "px": 84
+    },
+    {
+      "id": "predict_prompt",
+      "role": "label",
+      "text": "WHAT IS 1.01 ^ 365 ?",
+      "from": 3.1,
+      "to": 5.9,
+      "px": 48
+    },
+    {
+      "id": "term_compounding",
+      "role": "term",
+      "text": "COMPOUNDING: 37.78x",
+      "from": 6.0,
+      "to": 9.2,
+      "px": 76
+    },
+    {
+      "id": "term_consistency",
+      "role": "term",
+      "text": "CONSISTENCY WINS",
+      "from": 9.2,
+      "to": 12.0,
+      "px": 72
+    }
+  ],
+  "captions": [
+    {
+      "from": 0.15,
+      "to": 2.85,
+      "text": "Why 1% daily beats 100% once."
+    },
+    {
+      "from": 3.15,
+      "to": 5.85,
+      "text": "Guess what 1.01 to the 365th equals."
+    },
+    {
+      "from": 6.45,
+      "to": 9.05,
+      "text": "Compounding turns daily reps into 37.78x growth."
+    },
+    {
+      "from": 9.35,
+      "to": 11.85,
+      "text": "Consistency wins every time, starting right now."
+    }
+  ],
+  "vo": [
+    {
+      "id": "line_1",
+      "text": "Why 1% daily beats 100% once.",
+      "words": [
+        { "w": "Why", "t": 0.15 },
+        { "w": "1%", "t": 0.48 },
+        { "w": "daily", "t": 0.85 },
+        { "w": "beats", "t": 1.32 },
+        { "w": "100%", "t": 1.78 },
+        { "w": "once.", "t": 2.28 }
+      ]
+    },
+    {
+      "id": "line_2",
+      "text": "Guess what 1.01 to the 365th equals.",
+      "words": [
+        { "w": "Guess", "t": 3.18 },
+        { "w": "what", "t": 3.54 },
+        { "w": "1.01", "t": 3.88 },
+        { "w": "to", "t": 4.35 },
+        { "w": "the", "t": 4.58 },
+        { "w": "365th", "t": 4.86 },
+        { "w": "equals.", "t": 5.42 }
+      ]
+    },
+    {
+      "id": "line_3",
+      "text": "Compounding turns daily reps into 37.78x growth.",
+      "words": [
+        { "w": "Compounding", "t": 6.48 },
+        { "w": "turns", "t": 7.05 },
+        { "w": "daily", "t": 7.36 },
+        { "w": "reps", "t": 7.72 },
+        { "w": "into", "t": 8.02 },
+        { "w": "37.78x", "t": 8.32 },
+        { "w": "growth.", "t": 8.75 }
+      ]
+    },
+    {
+      "id": "line_4",
+      "text": "Consistency wins every time, starting right now.",
+      "words": [
+        { "w": "Consistency", "t": 9.38 },
+        { "w": "wins", "t": 9.92 },
+        { "w": "every", "t": 10.28 },
+        { "w": "time,", "t": 10.65 },
+        { "w": "starting", "t": 11.02 },
+        { "w": "right", "t": 11.42 },
+        { "w": "now.", "t": 11.68 }
+      ]
+    }
+  ],
+  "sfx": [
+    { "at": "s1_hook.sketch_in", "file": "pen_scratch_short.wav" },
+    { "at": "s1_hook.highlight", "file": "highlighter_sweep.wav" },
+    { "at": "s2_predict.page_land", "file": "paper_flip.wav" },
+    { "at": "s2_predict.prompt_box", "file": "pen_scratch_long.wav" },
+    { "at": "s2_predict.choice_lock", "file": "stamp_thump.wav" },
+    { "at": "s3_reveal.insight_chime", "file": "bell_insight.wav" },
+    { "at": "s3_reveal.highlight_payoff", "file": "highlighter_sweep.wav" },
+    { "at": "s4_loop.loop_in", "file": "paper_flip.wav" },
+    { "at": "s4_loop.loop_reset", "file": "loop_click.wav" }
+  ]
+}

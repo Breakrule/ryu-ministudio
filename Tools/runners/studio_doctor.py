@@ -3,7 +3,7 @@
 
 Verifies:
   1. All `.agents/skills/` folders are real directories (zero broken NTFS Junctions) with valid SKILL.md.
-  2. Core runtimes (`python`, `pw_python.cmd`, `manim.cmd`, `hyperframes`, `ffmpeg`, `earshot`, `video-director`, `rea-video`, `gemini-image`).
+  2. Core runtimes (`python`, `pw_python.cmd`, `manim.cmd`, `hyperframes`, `ffmpeg`, `earshot`, `video-director`, `rea-video`, `ffmpeg-skill`).
   3. Offline `Tools/vendor/` libraries & SIL OFL fonts exist.
   4. `SKILL/` read-only integrity (zero `__pycache__` or `.pyc` or `node_modules` pollution).
   5. Workspace hygiene (root `.git`, `.env` key names only, `Project/*/build/` bloat, `STUDIO_LEDGER.json`).
@@ -71,7 +71,6 @@ def main() -> int:
         ("hyperframes", [str(ROOT / "Tools/runtimes/hyperframes/node_modules/.bin/hyperframes.cmd"), "--version"]),
         ("video-director py", [str(ROOT / "Tools/standalone/video-director/.venv/Scripts/python.exe"), "--version"]),
         ("earshot", [str(ROOT / "Tools/standalone/earshot/.venv/Scripts/earshot.exe"), "--version"]),
-        ("gemini-image py", [str(ROOT / "Tools/standalone/gemini-image/.venv/Scripts/python.exe"), "--version"]),
         ("ffmpeg-skill", ["python", "-B", str(ROOT / "Tools/standalone/ffmpeg-skill/scripts/_contract.py"), "doctor"]),
     ]
     for label, cmd in checks:
@@ -83,6 +82,9 @@ def main() -> int:
 
     # 3. Core studio scripts & director modules
     required_files = [
+        "Tools/REGISTRY.md",
+        "Tools/runners/style_brief.py",
+        "Tools/runners/scaffold_project.py",
         "Tools/runners/quiet_run.py",
         "Tools/runners/win_npx_run.py",
         "Tools/runners/clean_project.py",
@@ -92,9 +94,11 @@ def main() -> int:
         "Tools/pipeline/audio/score_router.py",
         "Tools/pipeline/qc/qc_render.py",
         "Tools/pipeline/qc/director_gate.py",
+        "Tools/pipeline/qc/make_look_proof_sheet.py",
         "Tools/pipeline/openverse/openverse_cli.py",
         "Tools/pipeline/compliance/check_green_dollar.py",
         "Tools/pipeline/compliance/asset_firewall.py",
+        "Tools/director/DIRECTOR_CHEATSHEET.md",
         "Tools/director/STORYBOARD_ENGINE.md",
         "Tools/director/CRAFT_POLISH_SPEC.md",
         "Tools/director/episode_ledger.py",
@@ -106,6 +110,21 @@ def main() -> int:
         "SKILL/clay-diorama-3d/scripts/render_clay.py",
         "SKILL/editorial-collage/scripts/build_collage.py",
         "SKILL/handdrawn-cinema/scripts/build_cinema.py",
+        "SKILL/ui-native-motion/scripts/build_ui.py",
+        "SKILL/ui-native-motion/scripts/render_ui.py",
+        "SKILL/riso-notebook-loop/scripts/build_riso.py",
+        "SKILL/riso-notebook-loop/scripts/render_riso.py",
+        "SKILL/physics-sim-arcade/scripts/render_sim.py",
+        "SKILL/iso-cozy-diorama/scripts/build_iso.py",
+        "SKILL/iso-cozy-diorama/scripts/render_iso.py",
+        "SKILL/ps1-retro-3d/scripts/build_ps1.py",
+        "SKILL/ps1-retro-3d/scripts/render_ps1.py",
+        "SKILL/scale-and-data-race/scripts/build_race.py",
+        "SKILL/scale-and-data-race/scripts/render_race.py",
+        "SKILL/blob-comedy-skit/scripts/build_blob.py",
+        "SKILL/blob-comedy-skit/scripts/render_blob.py",
+        "SKILL/fern-terrain-doc/scripts/build_terrain.py",
+        "SKILL/fern-terrain-doc/scripts/render_terrain.py",
         "Project/STUDIO_LEDGER.json",
     ]
     missing_core = [f for f in required_files if not (ROOT / f).is_file()]

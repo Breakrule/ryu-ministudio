@@ -1,0 +1,100 @@
+{
+  "mode": "scale_parade",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "duration": 14.0,
+  "eyebrow": "3D SCALE PARADE · LOGARITHMIC ZOOM",
+  "hook": "HUMAN TO EVEREST",
+  "title": "From Human to Everest in 14 Seconds",
+  "referenceMeters": 1.7,
+  "landmarks": [
+    {
+      "id": "human",
+      "kind": "human",
+      "name": "Average Human",
+      "sizeMeters": 1.7,
+      "frameMeters": 2.5,
+      "physX": 0.0,
+      "tFocus": 0.4,
+      "measureAxis": "height",
+      "metricLabel": "1.7 m",
+      "imperialLabel": "5 ft 7 in",
+      "accent": "#38BDF8"
+    },
+    {
+      "id": "bus",
+      "kind": "bus",
+      "name": "City Transit Bus",
+      "sizeMeters": 12.0,
+      "frameMeters": 13.5,
+      "physX": 8.2,
+      "tFocus": 2.8,
+      "measureAxis": "length",
+      "metricLabel": "12.0 m",
+      "imperialLabel": "39 ft LONG",
+      "accent": "#F59E0B"
+    },
+    {
+      "id": "rocket",
+      "kind": "rocket",
+      "name": "Heavy-Lift Rocket",
+      "sizeMeters": 120.0,
+      "frameMeters": 152.0,
+      "physX": 52.0,
+      "tFocus": 5.5,
+      "measureAxis": "height",
+      "metricLabel": "120 m",
+      "imperialLabel": "394 ft",
+      "accent": "#FB7185"
+    },
+    {
+      "id": "megatower",
+      "kind": "megatower",
+      "name": "Skyline Megatower",
+      "sizeMeters": 828.0,
+      "frameMeters": 1050.0,
+      "physX": 340.0,
+      "tFocus": 8.4,
+      "measureAxis": "height",
+      "metricLabel": "828 m",
+      "imperialLabel": "2,717 ft",
+      "accent": "#A78BFA"
+    },
+    {
+      "id": "everest",
+      "kind": "mountain",
+      "name": "Mount Everest",
+      "sizeMeters": 8849.0,
+      "frameMeters": 11600.0,
+      "physX": 3950.0,
+      "tFocus": 11.2,
+      "measureAxis": "height",
+      "metricLabel": "8,849 m",
+      "imperialLabel": "29,032 ft",
+      "accent": "#38BDF8"
+    },
+    {
+      "id": "earth_limb",
+      "kind": "planet",
+      "name": "Earth Curvature",
+      "sizeMeters": 6371000.0,
+      "frameMeters": 36000.0,
+      "physX": 3950.0,
+      "tFocus": 13.4,
+      "measureAxis": "curvature",
+      "metricLabel": "6,371 km RADIUS",
+      "imperialLabel": "3,959 mi",
+      "accent": "#38BDF8",
+      "multiplierOverride": 3747647
+    }
+  ],
+  "captions": [
+    { "start": 0.0,  "end": 2.2,  "text": "Start at 1.7 meters: one human figure." },
+    { "start": 2.4,  "end": 4.8,  "text": "Pull back to a 12-meter city bus." },
+    { "start": 5.0,  "end": 7.6,  "text": "Ten bus lengths equal a 120-meter orbital rocket." },
+    { "start": 7.8,  "end": 10.3, "text": "An 828-meter megatower dwarfs the launchpad." },
+    { "start": 10.6, "end": 12.6, "text": "Mount Everest towers 8,849 meters above sea level." },
+    { "start": 12.7, "end": 14.0, "text": "Yet even Everest curves into Earth's horizon." }
+  ]
+}

@@ -93,10 +93,11 @@ BENIGN_MEDICAL_RE = re.compile(
     re.IGNORECASE,
 )
 
-PLACEHOLDER_RE = re.compile(r"<[A-Za-z][^>\n]{2,60}>")
+PLACEHOLDER_RE = re.compile(r"<[A-Za-z][^>\n]{2,140}>")
 COMMENT_LINE_RE = re.compile(r"^\s*(?://|/\*|\*|#(?![A-Za-z0-9_]+)|<!--)")
 TRADEMARK_TITLE_RE = re.compile(
-    r"\b(?:roblox|minecraft|kurzgesagt|zach\s*d\.?\s*films|zelvastudio|zelva\s*studio|ricks\s*clips|disney|pixar|marvel)\b",
+    r"\b(?:roblox|minecraft|kurzgesagt|zach\s*d\.?\s*films|zelvastudio|zelva\s*studio|ricks\s*clips|"
+    r"studio\s*ghibli|playstation|the\s+sims|vox|disney|pixar|marvel)\b",
     re.IGNORECASE,
 )
 SYNTHETIC_DISCLOSURE_RE = re.compile(
@@ -348,6 +349,7 @@ def jaccard_similarity(a: set[str], b: set[str]) -> float:
 def parse_publish_md(path: Path) -> dict[str, list[tuple[int, str]]]:
     """Split publish.md into classified surfaces with (line_no, text)."""
     sections: dict[str, list[tuple[int, str]]] = {
+        "spec": [],
         "title": [],
         "thumbnail": [],
         "description": [],
@@ -357,6 +359,7 @@ def parse_publish_md(path: Path) -> dict[str, list[tuple[int, str]]]:
     }
     raw = read_text_safe(path)
     current = "description"
+    has_h2_sections = False
     in_code_fence = False
 
     for lineno, line in enumerate(raw.splitlines(), 1):
@@ -369,7 +372,7 @@ def parse_publish_md(path: Path) -> dict[str, list[tuple[int, str]]]:
         # Skip template instructional comments / rule callouts
         if stripped.startswith("> ") and any(
             k in stripped.lower()
-            for k in ("copy to ", "every surface ", "zero profanity", "green-dollar", "whole package", "audit:")
+            for k in ("copy to ", "every surface ", "zero profanity", "green-dollar", "whole package", "audit:", "rule:")
         ):
             continue
         if stripped.startswith("<!--"):
@@ -380,6 +383,7 @@ def parse_publish_md(path: Path) -> dict[str, list[tuple[int, str]]]:
             continue
 
         if stripped.startswith("## "):
+            has_h2_sections = True
             hdr = stripped[3:].lower()
             if any(k in hdr for k in ("judul", "title")):
                 current = "title"
@@ -394,6 +398,20 @@ def parse_publish_md(path: Path) -> dict[str, list[tuple[int, str]]]:
             else:
                 current = "description"
             continue
+
+        # Backwards-compatible section routing for legacy flat-bullet publish.md files
+        if not has_h2_sections and stripped.startswith("- **"):
+            b_low = stripped.lower()
+            if b_low.startswith("- **title"):
+                current = "title"
+            elif b_low.startswith("- **thumbnail"):
+                current = "thumbnail"
+            elif b_low.startswith(("- **description", "- **pinned comment")):
+                current = "description"
+            elif b_low.startswith("- **tags"):
+                current = "tags"
+            elif b_low.startswith(("- **youtube altered", "- **altered or synthetic")):
+                current = "spec"
 
         if current == "signoff":
             continue
@@ -417,6 +435,7 @@ def parse_publish_md(path: Path) -> dict[str, list[tuple[int, str]]]:
             sections["credits"].append((lineno, stripped))
 
         if current == "spec":
+            sections["spec"].append((lineno, stripped))
             continue
 
         # Capture hashtag lines anywhere into tags too
@@ -515,7 +534,7 @@ def extract_ass_segments(path: Path) -> list[TimedSegment]:
 
 
 def extract_kurz_json_segments(path: Path) -> tuple[list[TimedSegment], int]:
-    """Parse artemnovitcki-style *.json specs AND video-director / pixel-animation-v2 timeline.json."""
+    """Parse artemnovitckii-style-pack *.json specs AND video-director / pixel-animation-v2 timeline.json."""
     segs: list[TimedSegment] = []
     sfx_count = 0
     try:
@@ -568,7 +587,7 @@ def extract_kurz_json_segments(path: Path) -> tuple[list[TimedSegment], int]:
         if isinstance(term, str) and term.strip():
             segs.append(TimedSegment(0.0, 3.0, term.strip(), f"{path.name}#terms"))
 
-    # 2. artemnovitcki-style *.kurz.json schema
+    # 2. artemnovitckii-style-pack *.kurz.json schema
     lines = data.get("lines")
     duration = float(data.get("duration") or 30.0)
     if isinstance(lines, list) and lines:
@@ -731,9 +750,35 @@ def audit_project(project_dir: Path, compare_siblings: bool = True) -> AuditResu
                     continue
                 res.add("Title", "WARN", "Pillar 2", f"Contextual caution term '{term}' in title: \"{snip}\"", loc, suggest_reframe(term))
 
-        # 2B. Thumbnail metadata text (Clean Zone — Strict)
+        # 2B. Thumbnail metadata text (Clean Zone — Strict + COVER_TEXT CTR Synergy)
+        primary_title_words: set[str] = set()
+        for _, t_txt in sections["title"]:
+            if t_txt.lower().startswith("publish package"):
+                continue
+            cleaned_t = re.sub(r"^\- \*\*[^*]+\*\*\s*", "", t_txt).strip("`\"' ")
+            if cleaned_t and not PLACEHOLDER_RE.search(cleaned_t):
+                primary_title_words = {
+                    w.lower() for w in re.findall(r"[A-Za-z]{4,}", cleaned_t)
+                    if w.lower() not in {"with", "from", "that", "this", "what", "when", "where", "your", "into", "over", "yang", "dari", "untuk", "dengan"}
+                }
+                break
+
         for lineno, text in sections["thumbnail"]:
             loc = f"publish.md:{lineno}"
+            if PLACEHOLDER_RE.search(text):
+                res.add("Thumbnail", "WARN", "Pillar 1", f"Unfilled template placeholder in thumbnail block: \"{text[:80]}\"", loc, "Replace <...> placeholder with final thumbnail copy/concept.")
+            if any(k in text.lower() for k in ("cover_text", "on-thumbnail")):
+                # Strip bold label prefix before extracting quoted COVER_TEXT value
+                val_part = text.split(":", 1)[1] if ":" in text else text
+                qm = re.search(r"\"([^\"]{1,80})\"", val_part)
+                if qm and not PLACEHOLDER_RE.search(qm.group(1)):
+                    ct_words = [w for w in qm.group(1).strip().split() if w]
+                    if len(ct_words) > 4:
+                        res.add("Thumbnail", "WARN", "Pillar 1", f"Thumbnail COVER_TEXT '{qm.group(1)}' has {len(ct_words)} words (target <= 4 words).", loc, "Trim COVER_TEXT to <= 4 high-contrast words for mobile legibility.")
+                    ct_alpha = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", qm.group(1))}
+                    overlap = sorted(primary_title_words & ct_alpha)
+                    if overlap:
+                        res.add("Thumbnail", "WARN", "Pillar 1", f"Thumbnail COVER_TEXT '{qm.group(1)}' repeats Primary Title word(s) {overlap}.", loc, "Use complementary non-repeating words on thumbnail to maximize CTR synergy.")
             for term, snip in find_matches(text, PAT_PROFANITY_HARD):
                 res.add("Thumbnail", "FAIL", "Pillar 2", f"Profanity/slur '{term}' in thumbnail metadata: \"{snip}\"", loc, suggest_reframe(term))
             for term, snip in find_matches(text, PAT_DARK_HARD):
@@ -741,9 +786,16 @@ def audit_project(project_dir: Path, compare_siblings: bool = True) -> AuditResu
             for term, snip in find_matches(text, PAT_VISUAL_GORE_HARD, allow_negation_bypass=True):
                 res.add("Thumbnail", "FAIL", "Pillar 3", f"Graphic visual cue '{term}' in thumbnail description: \"{snip}\"", loc, "Use atmospheric silhouette or symbolic imagery only.")
 
-        # 2C. Description / Caption (Whole Package)
+        # 2B-Spec. Video Spec placeholders & COPPA declaration on v2 template
+        for lineno, text in sections["spec"]:
+            if PLACEHOLDER_RE.search(text):
+                res.add("Package", "WARN", "Pillar 1", f"Unfilled template placeholder in Video Spec: \"{text[:80]}\"", f"publish.md:{lineno}", "Fill Video Spec fields before upload.")
+
+        # 2C. Description / Caption / Pinned Comment (Whole Package)
         for lineno, text in sections["description"]:
             loc = f"publish.md:{lineno}"
+            if PLACEHOLDER_RE.search(text):
+                res.add("Description", "WARN", "Pillar 1", f"Unfilled template placeholder in description/pinned comment: \"{text[:80]}\"", loc, "Replace <...> placeholder (or set Chapters to 'N/A (Short <60s)').")
             hard_terms = set()
             for term, snip in find_matches(text, PAT_PROFANITY_HARD):
                 hard_terms.add(term.lower())
@@ -761,6 +813,8 @@ def audit_project(project_dir: Path, compare_siblings: bool = True) -> AuditResu
         # 2D. Tags / Hashtags (Whole Package)
         for lineno, text in sections["tags"]:
             loc = f"publish.md:{lineno}"
+            if PLACEHOLDER_RE.search(text):
+                res.add("Tags", "WARN", "Pillar 1", f"Unfilled template placeholder in tags: \"{text[:80]}\"", loc, "Replace <...> placeholder with clean topic keywords.")
             hard_terms = set()
             for term, snip in find_matches(text, PAT_PROFANITY_HARD):
                 hard_terms.add(term.lower())
@@ -791,6 +845,17 @@ def audit_project(project_dir: Path, compare_siblings: bool = True) -> AuditResu
                 "Missing YouTube Altered/Synthetic Content disclosure note in publish.md.",
                 "publish.md",
                 "Declare whether realistic AI/synthetic media was used (Yes/No) per YouTube disclosure policy.",
+            )
+
+        has_v2_spec_hdr = bool(re.search(r"^##\s+.*?\bspec\b", pub_raw_all, re.IGNORECASE | re.MULTILINE))
+        if has_v2_spec_hdr and not re.search(r"(?:coppa|made\s+for\s+kids)", pub_raw_all, re.IGNORECASE):
+            res.add(
+                "Package",
+                "WARN",
+                "Pillar 1",
+                "Missing Audience / COPPA ('Not Made for Kids') declaration in Video Spec.",
+                "publish.md",
+                "Declare 'No — Not Made for Kids' so animated episodes keep comments, pinned comments, and personalized ads.",
             )
 
     # ---- 3. Collect Timed Transcripts, Captions, Scripts, Visuals & Audio Signals ----

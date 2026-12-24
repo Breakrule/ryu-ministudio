@@ -2,7 +2,7 @@
 
 > Adapted from `iart-ai/web-animation-skills@svg-animation` for Mini Studio.
 > Deep recipes: `cookbooks/svg-techniques.md`.
-> Applies to: `psych-parable`, `motion-graphics`, `konten-animasi`, `artemnovitcki-style` (`kurzgesagt`, `graph`, `dan-koe`, `minimalistic-graphics`), `papercraft` (2D mode).
+> Applies to: `psych-parable`, `motion-graphics`, `konten-animasi`, `artemnovitckii-style-pack` (`kurzgesagt`, `graph`, `dan-koe`, `minimalistic-graphics`, `anthropic`, `vox`), `papercraft` (2D mode).
 
 ---
 

@@ -1,0 +1,212 @@
+{
+  "meta": {
+    "title": "Liquid Glass vs Retro 95 UI Motion",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "dur": 12.0,
+    "loop": true,
+    "crtScanlines": true,
+    "defaultTheme": "liquid-glass",
+    "defaultPalette": "twilight-glass"
+  },
+  "lookProofs": [
+    { "label": "hook_notification", "t": 1.75 },
+    { "label": "bento_toggle", "t": 5.05 },
+    { "label": "retro95_cascade", "t": 9.10 },
+    { "label": "final_cta", "t": 11.20 }
+  ],
+  "scenes": [
+    {
+      "id": "hook_glass",
+      "type": "hook-notifications",
+      "theme": "liquid-glass",
+      "palette": "twilight-glass",
+      "start": 0.0,
+      "end": 3.0,
+      "transitionIn": "none",
+      "pill": {
+        "title": "DYNAMIC PILL",
+        "badge": "60 FPS",
+        "expandAt": 0.08,
+        "compactWidth": 270,
+        "expandedWidth": 788
+      },
+      "kicker": "UI MOTION LAB • DUAL ENGINE",
+      "headline": "WHY *LIQUID GLASS* FEELS ALIVE",
+      "notifications": [
+        {
+          "at": 0.42,
+          "app": "MOTION ENGINE",
+          "time": "now",
+          "icon": "layers",
+          "iconBg": "linear-gradient(135deg, #38BDF8 0%, #6366F1 100%)",
+          "title": "Real Refractive Blur",
+          "body": "Specular glass rims bend the glowing mesh underneath."
+        },
+        {
+          "at": 0.96,
+          "app": "PHYSICS CORE",
+          "time": "1s ago",
+          "icon": "bolt",
+          "iconBg": "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)",
+          "title": "Damped Spring Physics",
+          "body": "Natural bounce replaces robotic linear keyframes."
+        }
+      ]
+    },
+    {
+      "id": "bento_lab",
+      "type": "bento-widgets",
+      "theme": "liquid-glass",
+      "palette": "aurora-mint",
+      "start": 3.0,
+      "end": 6.8,
+      "transitionIn": "fade",
+      "transitionDur": 0.22,
+      "pill": {
+        "title": "BENTO WIDGETS",
+        "badge": "LIVE",
+        "expandAt": 0.05,
+        "compactWidth": 280,
+        "expandedWidth": 788
+      },
+      "headline": "SPRING PHYSICS IN ACTION",
+      "stat": {
+        "label": "RETENTION LIFT",
+        "prefix": "+",
+        "target": 340,
+        "suffix": "%",
+        "trend": "+42%"
+      },
+      "waveform": {
+        "label": "LIVE AUDIO",
+        "bars": 20
+      },
+      "toggle": {
+        "title": "LIQUID PHYSICS",
+        "offText": "SPRING: STANDBY",
+        "onText": "SPRING: ACTIVE",
+        "switchAt": 1.65
+      },
+      "chat": {
+        "label": "LIVE THREAD",
+        "incoming": "Wait — what about Retro 95?",
+        "outgoing": "Watch this instant switch...",
+        "typingAt": 1.10,
+        "replyAt": 1.88
+      },
+      "cursor": {
+        "waypoints": [
+          { "t": 0.85, "x": 760, "y": 950 },
+          { "t": 1.58, "x": 676, "y": 592 },
+          { "t": 2.15, "x": 676, "y": 592 },
+          { "t": 2.85, "x": 755, "y": 890 }
+        ],
+        "clicks": [
+          { "t": 1.65, "x": 676, "y": 592 }
+        ]
+      }
+    },
+    {
+      "id": "retro_payoff",
+      "type": "retro-95-cascade",
+      "theme": "retro-95",
+      "palette": "retro-95-teal",
+      "start": 6.8,
+      "end": 9.8,
+      "transitionIn": "crt-wipe",
+      "transitionDur": 0.26,
+      "crtScanlines": true,
+      "headline": "RETRO 95 MODE",
+      "badge": "BUILD 95",
+      "cascade": [
+        {
+          "title": "DESKTOP_SHELL.EXE",
+          "icon": "retroMonitor",
+          "msg": "Classic teal desktop mounted.",
+          "x": 10,
+          "y": 146,
+          "w": 620,
+          "at": 0.14
+        },
+        {
+          "title": "BEVEL_RENDER.DLL",
+          "icon": "retroWarn",
+          "msg": "3D pixel borders locked!",
+          "x": 54,
+          "y": 244,
+          "w": 630,
+          "at": 0.38
+        },
+        {
+          "title": "SYNTH_AUDIO.SYS",
+          "icon": "retroDisk",
+          "msg": "FM startup chord ready.",
+          "x": 98,
+          "y": 342,
+          "w": 640,
+          "at": 0.62
+        }
+      ],
+      "heroDialog": {
+        "title": "RETRO_95_ENGINE.EXE",
+        "icon": "retroInfo",
+        "heading": "CLASSIC UI STILL HITS",
+        "body": "Crisp 3D bevels, chunked bars, zero distraction.",
+        "x": 116,
+        "y": 444,
+        "w": 698,
+        "at": 0.90,
+        "progressStart": 1.02,
+        "progressEnd": 2.02,
+        "okLabel": "OK",
+        "cancelLabel": "Cancel",
+        "clickAt": 2.24
+      },
+      "cursor": {
+        "waypoints": [
+          { "t": 1.45, "x": 760, "y": 1020 },
+          { "t": 2.18, "x": 510, "y": 872 },
+          { "t": 2.85, "x": 510, "y": 872 }
+        ],
+        "clicks": [
+          { "t": 2.24, "x": 510, "y": 872 }
+        ]
+      }
+    },
+    {
+      "id": "interactive_cta",
+      "type": "interactive-cta",
+      "theme": "liquid-glass",
+      "palette": "obsidian-amber",
+      "start": 9.8,
+      "end": 12.0,
+      "transitionIn": "fade",
+      "transitionDur": 0.20,
+      "pill": {
+        "title": "VOTE LIVE",
+        "badge": "POLL",
+        "expandAt": 0.04,
+        "compactWidth": 260,
+        "expandedWidth": 788
+      },
+      "poll": {
+        "question": "WHICH UI WINS?",
+        "optionA": { "key": "A", "label": "LIQUID GLASS", "pct": 62, "color": "#FBBF24" },
+        "optionB": { "key": "B", "label": "RETRO 95", "pct": 38, "color": "#2DD4BF" }
+      },
+      "cta": {
+        "headline": "COMMENT A OR B",
+        "button": "SAVE FOR YOUR NEXT EDIT",
+        "sub": "Dual themes • 100% offline"
+      }
+    }
+  ],
+  "captions": [
+    { "from": 0.25, "to": 2.85, "text": "Liquid Glass bends light with spring physics." },
+    { "from": 3.15, "to": 6.25, "text": "Every Bento widget snaps with tactile overshoot." },
+    { "from": 6.95, "to": 9.65, "text": "Switch into Retro 95 with crisp 3D bevels." },
+    { "from": 9.95, "to": 11.95, "text": "Liquid Glass or Retro 95? Vote below!" }
+  ]
+}

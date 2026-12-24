@@ -59,11 +59,11 @@ Even stylized 2D/3D cartoons get limited ads if frames contain realistic blood p
 
 | Style Group | Forbidden Visuals | Approved Atmospheric / Symbolic Substitutions |
 | :--- | :--- | :--- |
-| **Cutaway & How-It-Works** (`bedah-klasik`, `pixel-engineering-cutaway`) | Realistic injury diagrams, bloody biological gore, hazard shock imagery. | Clean blueprint/X-ray vectors, glowing schematic arrows, temperature/signal waves, neutral amber/cyan alert icons. |
-| **2D Character & Parable** (`stikman-cerita`, `psych-parable`, `cartoon-premium-kit`, `handdrawn-cinema`) | Red blood drips/splatters, open wounds, hanging ropes/nooses, graphic assault, crying abandoned infant close-ups. | High-contrast backlit silhouettes, rain & fog noir atmosphere, dramatic floor shadows, fallen object (dropped hat/lamp/key), flickering monitor/lamp, wide architectural shots, off-screen sound cues. |
+| **Cutaway & How-It-Works** (`bedah-klasik`, `engineering-pixel`, `how-it-works-3d`, `pixel-engineering-cutaway`) | Realistic injury diagrams, bloody biological gore, hazard shock imagery. | Clean blueprint/X-ray vectors, glowing schematic arrows, temperature/signal waves, neutral amber/cyan alert icons. |
+| **2D Character & Parable** (`stikman-cerita`, `stickman-style`, `psych-parable`, `cartoon-premium-kit`, `ricks-style`, `handdrawn-cinema`) | Red blood drips/splatters, open wounds, hanging ropes/nooses, graphic assault, crying abandoned infant close-ups. | High-contrast backlit silhouettes, rain & fog noir atmosphere, dramatic floor shadows, fallen object (dropped hat/lamp/key), flickering monitor/lamp, wide architectural shots, off-screen sound cues. |
 | **3D Storytelling, POV, Clay & Pop-Up Diorama** (`robmotion`, `pov-painted-3d`, `papercraft`, `clay-diorama-3d`) | Red particle blood bursts, dismembered limbs, realistic gun/knife close-ups, realistic jump-scare gore. | Cartoon puff smoke/dust clouds, paper fold/clay shadow silhouettes, flashlight beam sweeps, dramatic camera whip/cutaway on impact, comic star/shockwave rings, tilted low-angle silhouette framing, dramatic lighting shifts. |
 | **Explainer, Collage, Pixel & STEM** (`editorial-collage`, `pixel-animation-v2`, `manim`, `motion-graphics`, `konten-animasi`) | Graphic crime-scene photos/drawings, red drip fonts, realistic weapons. | Editorial newspaper clippings (clean text), evidence-board pins & yarn, minimal geometric icons, amber/gold accent glow instead of blood-red splatter, parallax shadow layers, Bayer pixel metaphors. |
-| **Quick Reels & 3D Explainers** (`artemnovitcki-style`: `kurzgesagt`, `zach-d-films`, `low-poly`, etc.) | Realistic internal gore/blood in "what if" physics impacts. | Abstract force ripples, geometric impact rings, stylized glowing heatmaps, comic cutaway diagrams, clean infographic arrows. |
+| **Quick Reels & 3D Explainers** (`artemnovitckii-style-pack`: `ps2`, `sims`, `roblox`, `anthropic`, `vox`, `kurzgesagt`, `zach-d-films`, `low-poly`, etc.) | Realistic internal gore/blood in "what if" physics impacts. | Abstract force ripples, geometric impact rings, stylized glowing heatmaps, comic cutaway diagrams, clean infographic arrows. |
 
 ---
 
@@ -83,7 +83,7 @@ YouTube's YPP review evaluates channel-wide originality ("Inauthentic / Repetiti
    - Avoid mechanical equal-duration slides (e.g., 8 scenes of exactly 4.0 seconds each).
    - Mix rapid tension beats (`0.8s–1.8s`), breathing/reveal holds (`2.8s–4.5s`), and dynamic camera moves (push-in, whip pan, cutaway, stillness before twist).
 3. **Custom Layered Sound Design:**
-   - Every episode needs at least **3 audio layers** (or 2 rich layers for no-VO styles like `pixel-engineering-cutaway`, `pixel-animation-v2`, `papercraft`):
+   - Every episode needs at least **3 audio layers** (or 2 rich layers for no-VO styles like `engineering-pixel`, `how-it-works-3d`, `pixel-engineering-cutaway`, `pixel-animation-v2`, `papercraft`):
      1. Voiceover (expressive pacing, natural pauses, ducking via `vo_pipeline.py` + `master_audio.py`) — where style uses VO
      2. Mood-matched BGM (unique seeded composition via `compose_bgm.py` or verified CC0/CC-BY track via `openverse_cli.py` + `real-sound`)
      3. Beat-synced / action-synced SFX (`earshot` learned foley, package synths, or verified CC0 recordings)

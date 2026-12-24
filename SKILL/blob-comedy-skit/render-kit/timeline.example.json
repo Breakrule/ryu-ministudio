@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "title": "Me at 11:59 PM vs 3:17 AM",
+    "style": "blob-comedy-skit",
+    "w": 1080,
+    "h": 1920,
+    "fps": 30,
+    "dur": 12.0,
+    "clock": "music",
+    "bpm": 120,
+    "meter": "4/4",
+    "loop": true,
+    "vo": {
+      "status": "ALIGNED",
+      "engine": "example_aligned"
+    }
+  },
+  "hero": {
+    "t": 8.4,
+    "what": "Snap-zoom freeze-frame onto Mint Bean's 3:17 AM deadpan penguin-knees epiphany"
+  },
+  "silences": [
+    {
+      "from": 7.7,
+      "to": 8.35,
+      "why": "Deadpan double-blink comedy beat right before the 3:17 AM snap-zoom punchline"
+    }
+  ],
+  "terms": [
+    "sleep schedule",
+    "3 AM brain"
+  ],
+  "scenes": [
+    {
+      "id": "setup",
+      "start": 0.0,
+      "end": 3.2,
+      "beats": {
+        "hook": 0.0,
+        "hop": 0.25,
+        "bubble": 0.35
+      },
+      "reads": [
+        { "what": "Hook title and confident 11:59 PM Mint Bean", "from": 0.0, "to": 3.2 }
+      ],
+      "transitionOut": {
+        "type": "pose_blend",
+        "why": "Time jumps from 11:59 PM resolve into 1:42 AM inner-brain temptation"
+      }
+    },
+    {
+      "id": "escalation",
+      "start": 3.2,
+      "end": 7.7,
+      "beats": {
+        "ping": 3.3,
+        "tempt": 3.5,
+        "sweat": 5.2
+      },
+      "reads": [
+        { "what": "Glowing phone light and 3 AM brain temptation bubble", "from": 3.4, "to": 7.5 }
+      ],
+      "transitionOut": {
+        "type": "push_in",
+        "why": "Slow camera creep isolates Mint Bean for the deadpan silence beat"
+      }
+    },
+    {
+      "id": "punchline",
+      "start": 7.7,
+      "end": 10.55,
+      "beats": {
+        "blink1": 7.82,
+        "blink2": 8.08,
+        "snap": 8.35,
+        "hero": 8.4
+      },
+      "reads": [
+        { "what": "Deadpan double blink silence anticipation", "from": 7.7, "to": 8.35 },
+        { "what": "Snap-zoom freeze-frame punchline bubble", "from": 8.35, "to": 10.55 }
+      ],
+      "transitionOut": {
+        "type": "sunrise_cut",
+        "why": "Hard shift from 3:17 AM night glow into brutal 6:00 AM sunrise alarm payoff"
+      }
+    },
+    {
+      "id": "payoff",
+      "start": 10.55,
+      "end": 12.0,
+      "beats": {
+        "alarm": 10.6,
+        "melt": 10.8,
+        "loop": 11.9
+      },
+      "reads": [
+        { "what": "6:00 AM melting bean and smug coffee partner looping back to 11:59 PM", "from": 10.6, "to": 12.0 }
+      ]
+    }
+  ],
+  "cuts": [3.2, 7.7, 8.35, 10.55],
+  "sfx": [
+    { "at": "setup.hop", "file": "squish_boing.wav" },
+    { "at": "setup.bubble", "file": "bubble_pop.wav" },
+    { "at": "escalation.ping", "file": "phone_ping.wav" },
+    { "at": "escalation.sweat", "file": "sweat_drop.wav" },
+    { "at": "punchline.blink1", "file": "blink_pip.wav" },
+    { "at": "punchline.blink2", "file": "blink_pip.wav" },
+    { "at": "punchline.snap", "file": "zoom_punch.wav" },
+    { "at": "payoff.alarm", "file": "alarm_beep.wav" },
+    { "at": "payoff.melt", "file": "sigh_whoosh.wav" }
+  ],
+  "texts": [
+    {
+      "id": "hook_title",
+      "role": "hook",
+      "text": "11:59 PM vs 3:17 AM",
+      "px": 86,
+      "from": 0.0,
+      "to": 3.2
+    },
+    {
+      "id": "term_schedule",
+      "role": "term",
+      "text": "sleep schedule",
+      "px": 48,
+      "from": 0.35,
+      "to": 3.15
+    },
+    {
+      "id": "term_brain",
+      "role": "term",
+      "text": "3 AM brain",
+      "px": 48,
+      "from": 3.4,
+      "to": 7.5
+    }
+  ],
+  "captions": [
+    { "from": 0.2, "to": 3.1, "text": "Fixing my sleep schedule tonight." },
+    { "from": 3.4, "to": 7.5, "text": "3 AM brain says just one quick video." },
+    { "from": 8.4, "to": 10.5, "text": "Wait... do penguins have knees?!" },
+    { "from": 10.6, "to": 11.95, "text": "Tonight I sleep early." }
+  ],
+  "vo": [
+    {
+      "id": "l1",
+      "speaker": "mint",
+      "status": "ALIGNED",
+      "text": "Fixing my sleep schedule tonight.",
+      "words": [
+        { "w": "Fixing", "t": 0.35 },
+        { "w": "my", "t": 0.85 },
+        { "w": "sleep", "t": 1.15 },
+        { "w": "schedule", "t": 1.60 },
+        { "w": "tonight.", "t": 2.35 }
+      ]
+    },
+    {
+      "id": "l2",
+      "speaker": "peach",
+      "status": "ALIGNED",
+      "text": "3 AM brain says just one quick video.",
+      "words": [
+        { "w": "3", "t": 3.55 },
+        { "w": "AM", "t": 3.85 },
+        { "w": "brain", "t": 4.25 },
+        { "w": "says", "t": 4.75 },
+        { "w": "just", "t": 5.20 },
+        { "w": "one", "t": 5.65 },
+        { "w": "quick", "t": 6.15 },
+        { "w": "video.", "t": 6.75 }
+      ]
+    },
+    {
+      "id": "l3",
+      "speaker": "peach",
+      "status": "ALIGNED",
+      "text": "Wait... do penguins have knees?!",
+      "words": [
+        { "w": "Wait...", "t": 8.45 },
+        { "w": "do", "t": 8.95 },
+        { "w": "penguins", "t": 9.30 },
+        { "w": "have", "t": 9.85 },
+        { "w": "knees?!", "t": 10.15 }
+      ]
+    },
+    {
+      "id": "l4",
+      "speaker": "mint",
+      "status": "ALIGNED",
+      "text": "Tonight I sleep early.",
+      "words": [
+        { "w": "Tonight", "t": 10.72 },
+        { "w": "I", "t": 11.08 },
+        { "w": "sleep", "t": 11.30 },
+        { "w": "early.", "t": 11.62 }
+      ]
+    }
+  ]
+}

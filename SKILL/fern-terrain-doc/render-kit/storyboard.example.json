@@ -1,0 +1,344 @@
+{
+  "title": "Why 99% of Global Internet Crosses Thin Undersea Cables",
+  "preset": "subsea-cable-corridor",
+  "seed": 1047,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 14.0,
+  "dossierTag": "INFRASTRUCTURE DOSSIER // 04",
+  "schematicBadge": true,
+  "schematicLabel": "SCHEMATIC",
+  "palette": {
+    "bg": "#070C15",
+    "accent": "#38BDF8",
+    "warning": "#F59E0B",
+    "danger": "#EF4444"
+  },
+  "hook": {
+    "start": 0.0,
+    "end": 3.45,
+    "kicker": "SUBSEA INFRASTRUCTURE",
+    "title": "WHY 99% OF GLOBAL INTERNET CROSSES THIN CABLES",
+    "accentWord": "99%",
+    "deck": "Satellites carry under 1%. The real backbone lies on the ocean floor.",
+    "accent": "#38BDF8"
+  },
+  "shots": [
+    {
+      "id": "overview_corridor",
+      "start": 0.0,
+      "end": 3.6,
+      "camFrom": [-27, 25.5, 35],
+      "camTo": [-16, 20.5, 26],
+      "lookFrom": [0, -0.5, 0],
+      "lookTo": [0, -1.0, -1.0],
+      "fovFrom": 40,
+      "fovTo": 37,
+      "orbitRad": 0.20,
+      "ease": "easeInOutCubic",
+      "coordLabel": "35.98°N  05.62°W"
+    },
+    {
+      "id": "chokepoint_dive",
+      "start": 3.6,
+      "end": 7.4,
+      "camFrom": [-14.5, 11.8, 22.5],
+      "camTo": [-5.2, 8.6, 12.2],
+      "lookFrom": [0.5, -1.4, -1.0],
+      "lookTo": [1.5, -1.8, -1.8],
+      "fovFrom": 38,
+      "fovTo": 34,
+      "orbitRad": -0.10,
+      "ease": "easeOutQuart",
+      "coordLabel": "36.01°N  05.51°W"
+    },
+    {
+      "id": "tactical_overhead",
+      "start": 7.4,
+      "end": 11.0,
+      "camFrom": [2.0, 32.5, 17.5],
+      "camTo": [7.5, 28.5, 13.0],
+      "lookFrom": [0.0, -1.0, -0.5],
+      "lookTo": [0.5, -1.0, -1.2],
+      "fovFrom": 36,
+      "fovTo": 34,
+      "orbitRad": 0.08,
+      "ease": "easeInOutCubic",
+      "coordLabel": "36.02°N  05.48°W"
+    },
+    {
+      "id": "hero_chokepoint",
+      "start": 11.0,
+      "end": 14.0,
+      "camFrom": [16.5, 13.0, 16.5],
+      "camTo": [9.8, 9.2, 10.8],
+      "lookFrom": [0.5, -1.0, -1.2],
+      "lookTo": [0.5, -1.2, -1.2],
+      "fovFrom": 35,
+      "fovTo": 32,
+      "orbitRad": -0.09,
+      "ease": "easeOutCubic",
+      "coordLabel": "36.01°N  05.46°W"
+    }
+  ],
+  "routes": [
+    {
+      "id": "primary_fiber_north",
+      "mode": "seabed",
+      "color": "#38BDF8",
+      "radius": 0.16,
+      "clearance": 0.55,
+      "dashFreq": 26,
+      "speed": 0.55,
+      "packets": 5,
+      "revealStart": 0.25,
+      "revealEnd": 2.4,
+      "points": [
+        [-15.5, 4.0],
+        [-7.5, 5.2],
+        [-2.0, 2.0],
+        [0.5, -1.2],
+        [6.5, -4.5],
+        [15.5, -5.0]
+      ]
+    },
+    {
+      "id": "abyssal_corridor_trunk",
+      "mode": "seabed",
+      "color": "#EF4444",
+      "radius": 0.19,
+      "clearance": 0.62,
+      "dashFreq": 22,
+      "speed": 0.65,
+      "packets": 6,
+      "revealStart": 1.1,
+      "revealEnd": 4.2,
+      "points": [
+        [-11.0, 32.0],
+        [-5.2, 19.0],
+        [-1.8, 9.0],
+        [0.5, -1.2],
+        [2.6, -11.5],
+        [6.2, -23.0],
+        [10.5, -34.0]
+      ]
+    },
+    {
+      "id": "redundancy_branch_east",
+      "mode": "arc",
+      "color": "#F59E0B",
+      "radius": 0.13,
+      "clearance": 0.75,
+      "arcHeight": 3.4,
+      "dashFreq": 24,
+      "speed": 0.45,
+      "packets": 4,
+      "revealStart": 3.6,
+      "revealEnd": 6.4,
+      "points": [
+        [-15.5, 4.0],
+        [-6.5, 11.0],
+        [2.2, 13.5],
+        [12.5, 15.5]
+      ]
+    },
+    {
+      "id": "secondary_fiber_deep",
+      "mode": "seabed",
+      "color": "#38BDF8",
+      "radius": 0.12,
+      "clearance": 0.48,
+      "dashFreq": 28,
+      "speed": 0.48,
+      "packets": 4,
+      "revealStart": 2.0,
+      "revealEnd": 5.0,
+      "points": [
+        [-6.0, 30.0],
+        [-2.8, 16.0],
+        [-0.4, 6.0],
+        [1.8, -2.0],
+        [5.5, -12.5],
+        [9.0, -28.0]
+      ]
+    }
+  ],
+  "beacons": [
+    {
+      "id": "chokepoint_core",
+      "pos": [0.5, -1.2],
+      "color": "#EF4444",
+      "radius": 6.4,
+      "yOffset": 0.42,
+      "start": 3.8,
+      "end": 14.0,
+      "alert": true
+    },
+    {
+      "id": "west_landing_beacon",
+      "pos": [-15.5, 4.0],
+      "color": "#38BDF8",
+      "radius": 3.8,
+      "yOffset": 0.35,
+      "start": 0.4,
+      "end": 14.0,
+      "alert": false
+    },
+    {
+      "id": "east_landing_beacon",
+      "pos": [15.5, -5.0],
+      "color": "#38BDF8",
+      "radius": 3.8,
+      "yOffset": 0.35,
+      "start": 0.8,
+      "end": 14.0,
+      "alert": false
+    },
+    {
+      "id": "south_radar_beacon",
+      "pos": [12.5, 15.5],
+      "color": "#F59E0B",
+      "radius": 3.4,
+      "yOffset": 0.35,
+      "start": 4.2,
+      "end": 11.2,
+      "alert": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "pin_west",
+      "pos": [-15.5, 4.0],
+      "yOffset": 2.8,
+      "label": "LANDING STATION WEST",
+      "sublabel": "FIBER OPTIC GATEWAY",
+      "color": "#38BDF8",
+      "side": "left",
+      "start": 0.6,
+      "end": 3.55
+    },
+    {
+      "id": "pin_east",
+      "pos": [15.5, -5.0],
+      "yOffset": 2.8,
+      "label": "LANDING STATION EAST",
+      "sublabel": "TERABIT BACKBONE",
+      "color": "#38BDF8",
+      "side": "right",
+      "start": 1.0,
+      "end": 3.55
+    },
+    {
+      "id": "pin_repeater",
+      "pos": [0.5, -1.2],
+      "yOffset": 1.6,
+      "label": "STRAIT CHOKEPOINT",
+      "sublabel": "14+ SUBSEA CABLES",
+      "color": "#EF4444",
+      "side": "right",
+      "start": 4.0,
+      "end": 13.9
+    },
+    {
+      "id": "pin_radar",
+      "pos": [12.5, 15.5],
+      "yOffset": 3.8,
+      "label": "COASTAL MONITOR",
+      "sublabel": "VESSEL ANCHOR WATCH",
+      "color": "#F59E0B",
+      "side": "right",
+      "start": 4.4,
+      "end": 7.3
+    }
+  ],
+  "stats": [
+    {
+      "id": "stat_share",
+      "start": 3.75,
+      "end": 7.2,
+      "position": "upper",
+      "label": "INTERCONTINENTAL INTERNET TRAFFIC",
+      "fromValue": 0,
+      "toValue": 99,
+      "suffix": "%",
+      "decimals": 0,
+      "unit": "VIA SUBSEA CABLES",
+      "barFraction": 0.99,
+      "accent": "#38BDF8",
+      "source": "TELEGEOGRAPHY SUBMARINE CABLE MAP"
+    },
+    {
+      "id": "stat_finance",
+      "start": 11.15,
+      "end": 13.95,
+      "position": "upper",
+      "label": "DAILY FINANCIAL TRANSFERS AT STAKE",
+      "fromValue": 0,
+      "toValue": 10,
+      "prefix": "$",
+      "suffix": "T",
+      "decimals": 0,
+      "unit": "USD EVERY 24 HOURS",
+      "barFraction": 0.88,
+      "accent": "#EF4444",
+      "source": "U.S. FEDERAL RESERVE / TELEGEOGRAPHY"
+    }
+  ],
+  "interactive": [
+    {
+      "id": "quiz_diameter",
+      "start": 7.55,
+      "end": 10.9,
+      "revealAt": 9.6,
+      "badge": "PREDICT THE DIAMETER",
+      "revealBadge": "VERIFIED TELEMETRY",
+      "accent": "#F59E0B",
+      "question": "How wide is a deep-ocean fiber optic cable?",
+      "options": [
+        { "key": "A", "text": "150 mm", "correct": false },
+        { "key": "B", "text": "17 mm", "correct": true },
+        { "key": "C", "text": "80 mm", "correct": false }
+      ],
+      "answerNote": "17 MM — GARDEN-HOSE WIDTH CARRYING TERABITS PER SECOND"
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.15,
+      "end": 2.4,
+      "text": "Satellites carry under one percent",
+      "highlight": "one"
+    },
+    {
+      "start": 2.45,
+      "end": 4.9,
+      "text": "Ninety-nine percent crosses subsea cables",
+      "highlight": "subsea"
+    },
+    {
+      "start": 5.0,
+      "end": 7.35,
+      "text": "Threads of glass hug narrow straits",
+      "highlight": "narrow"
+    },
+    {
+      "start": 7.38,
+      "end": 8.85,
+      "text": "How wide is fiber optic?",
+      "highlight": "fiber"
+    },
+    {
+      "start": 9.55,
+      "end": 11.4,
+      "text": "Just seventeen millimeters wide",
+      "highlight": "seventeen"
+    },
+    {
+      "start": 11.5,
+      "end": 13.85,
+      "text": "One chokepoint moves ten trillion daily",
+      "highlight": "chokepoint"
+    }
+  ]
+}

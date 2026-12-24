@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Studio — Scale &amp; Data Race</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050914;
+      overflow: hidden;
+      font-family: 'Inter Tight', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      overflow: hidden;
+      background: #050914;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/js/three.module.js"
+      }
+    }
+  </script>
+  <script src="./episode_data.js"></script>
+</head>
+<body>
+  <div id="stage"></div>
+  <script type="module">
+    const stageEl = document.getElementById('stage');
+    const config = window.__RACE_CONFIG__ || { mode: 'bar_race', duration: 14.0, fps: 60 };
+    const words = Array.isArray(window.__WORDS__) ? window.__WORDS__ : [];
+
+    async function preloadFonts() {
+      const specs = [
+        '400 88px "Bebas Neue"',
+        '800 42px "Inter Tight"',
+        '700 24px "Inter Tight"',
+        '500 24px "JetBrains Mono"',
+      ];
+      try {
+        await Promise.all(specs.map((s) => document.fonts.load(s)));
+        await document.fonts.ready;
+      } catch (_) {
+        await document.fonts.ready;
+      }
+    }
+
+    async function boot() {
+      await preloadFonts();
+      const mode = String(config.mode || 'bar_race').toLowerCase();
+      let engine;
+
+      if (mode === 'scale_parade' || mode === 'scale') {
+        const mod = await import('./engine/scale_parade_engine.js');
+        engine = mod.createScaleParadeEngine(stageEl, config, words);
+      } else {
+        const mod = await import('./engine/bar_race_engine.js');
+        engine = mod.createBarRaceEngine(stageEl, config, words);
+      }
+
+      window.DUR = Number(engine.dur || config.duration || 14.0);
+      window.FPS = Number(engine.fps || config.fps || 60);
+      window.seek = (t) => engine.seek(Number(t));
+      window.__collisionAudit = () => engine.collisionAudit();
+      window.seek(0);
+      window.READY = true;
+    }
+
+    boot().catch((err) => {
+      console.error('[scale-and-data-race] Boot error:', err);
+      window.READY = false;
+    });
+  </script>
+</body>
+</html>

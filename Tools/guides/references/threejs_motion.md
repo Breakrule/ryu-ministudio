@@ -2,7 +2,7 @@
 
 > Adapted from `cloudai-x/threejs-skills` (`threejs-animation`, `threejs-fundamentals`) and `iart-ai/webgl-animation-skills@threejs-animation` for Mini Studio.
 > Deep cookbooks: `cookbooks/threejs-r3f-and-perf.md`, `cookbooks/threejs-resource-disposal.md`.
-> Applies to: `pov-painted-3d`, `papercraft`, `bedah-klasik`, `cartoon-premium-kit`, `robmotion`, `artemnovitcki-style` (`breakdown`, `map-route`, `low-poly`, `minecraft`, `zach-d-films`).
+> Applies to: `pov-painted-3d`, `papercraft`, `bedah-klasik`, `cartoon-premium-kit`, `ricks-style`, `robmotion`, `artemnovitckii-style-pack` (`breakdown`, `map-route`, `low-poly`, `minecraft`, `zach-d-films`, `ps2`, `sims`, `roblox`).
 
 ---
 

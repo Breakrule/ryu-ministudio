@@ -1,0 +1,66 @@
+{
+  "project": "1_project",
+  "video": "D:\\animation\\Mini Studio\\Project\\1_project\\bldc_fan_cutaway.mp4",
+  "timestamp_utc": "2026-12-22T14:41:57.112862+00:00",
+  "verdict": "BLOCKED",
+  "fail_count": 1,
+  "warn_count": 0,
+  "gates": [
+    {
+      "gate": "Storyboard Pre-Code Gate",
+      "status": "PASS",
+      "p0": true,
+      "detail": "Errors=0, Warns=0",
+      "artifact": "D:\\animation\\Mini Studio\\Project\\1_project\\verify\\storyboard_gate.json"
+    },
+    {
+      "gate": "Technical QC (qc_render)",
+      "status": "PASS",
+      "p0": true,
+      "detail": "1080p/CFR/LUFS/contact-sheet passed (bldc_fan_cutaway.mp4)",
+      "artifact": "D:\\animation\\Mini Studio\\Project\\1_project\\verify\\qc_report.md"
+    },
+    {
+      "gate": "Deep Video QA (qa_video)",
+      "status": "FAIL",
+      "p0": true,
+      "detail": "3 FAIL (hook text, loudness, planned silence), 4 WARN",
+      "artifact": "D:\\animation\\Mini Studio\\Project\\1_project\\verify\\video_director_qa\\report.md"
+    },
+    {
+      "gate": "Platform Delivery (ffmpeg-skill)",
+      "status": "PASS",
+      "p0": false,
+      "detail": "shorts: 11/11 core specs passed (1080x1920, h264, -13.9 LUFS)",
+      "artifact": "D:\\animation\\Mini Studio\\Project\\1_project\\verify\\platform_delivery.json"
+    },
+    {
+      "gate": "Audio Telemetry",
+      "status": "PASS",
+      "p0": false,
+      "detail": "FFmpeg ebur128: -14.0 LUFS, Peak -0.9 dBFS, silences=1",
+      "artifact": "D:\\animation\\Mini Studio\\Project\\1_project\\verify\\audio_telemetry.txt"
+    },
+    {
+      "gate": "Zero-Copyright Asset Firewall",
+      "status": "PASS",
+      "p0": true,
+      "detail": "[FIREWALL] 1_project: PASS (FAIL=0, WARN=0)",
+      "artifact": ""
+    },
+    {
+      "gate": "Green-Dollar Compliance",
+      "status": "PASS",
+      "p0": false,
+      "detail": "Audit complete (PASS)",
+      "artifact": "D:\\animation\\Mini Studio\\Project\\1_project\\verify\\compliance_report.md"
+    },
+    {
+      "gate": "Episode DNA Ledger",
+      "status": "PASS",
+      "p0": false,
+      "detail": "Recorded in Project/STUDIO_LEDGER.json (1 total)",
+      "artifact": ""
+    }
+  ]
+}

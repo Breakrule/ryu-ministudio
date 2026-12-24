@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "title": "Midnight Rainy Coder Loft — Isometric Cutaway Showcase",
+    "w": 1080,
+    "h": 1920,
+    "fps": 30,
+    "dur": 12.0,
+    "clock": "music",
+    "bpm": 80,
+    "meter": "4/4",
+    "loop": true
+  },
+  "terms": [
+    "isometric cutaway",
+    "warm amber lighting",
+    "rainy loft"
+  ],
+  "hero": {
+    "t": 7.35,
+    "what": "Warm amber desk lamp snaps on with volumetric halo cone against the cool midnight rain window"
+  },
+  "silences": [
+    {
+      "from": 6.85,
+      "to": 7.32,
+      "why": "Brief rain-only stillness right before the warm amber desk lamp ignites"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "shell",
+      "start": 0.0,
+      "end": 3.0,
+      "beats": {
+        "slabIn": 0.0,
+        "wallsIn": 0.45,
+        "windowIn": 1.05,
+        "rugIn": 1.65,
+        "shelfIn": 2.20,
+        "bedIn": 2.90
+      },
+      "reads": [
+        { "from": 0.0, "to": 1.6, "what": "Hook title and oak cutaway slab with recessed rainy window" },
+        { "from": 1.65, "to": 3.0, "what": "Woven felt rug, stocked oak bookshelf, and knit-blanket bed" }
+      ],
+      "transitionOut": {
+        "type": "continuous_orbit",
+        "why": "Orthographic camera continues slow breathing sweep as sleep zone completes and workspace begins"
+      }
+    },
+    {
+      "id": "workspace",
+      "start": 3.0,
+      "end": 6.0,
+      "beats": {
+        "nightstandIn": 3.55,
+        "globeOn": 4.35,
+        "deskIn": 4.55,
+        "chairIn": 5.20,
+        "monitorIn": 5.80
+      },
+      "reads": [
+        { "from": 3.55, "to": 4.55, "what": "Warm amber bedside globe lamp establishes left warm pool" },
+        { "from": 4.55, "to": 6.0, "what": "Mid-century oak desk, ergonomic chair, and glowing code monitor" }
+      ],
+      "transitionOut": {
+        "type": "continuous_orbit",
+        "why": "Desk workstation locks in smoothly to prepare the cozy detail and hero lighting beat"
+      }
+    },
+    {
+      "id": "hero_light",
+      "start": 6.0,
+      "end": 9.0,
+      "beats": {
+        "mugIn": 6.45,
+        "lampIn": 6.95,
+        "lampClick": 7.35,
+        "plantIn": 7.65,
+        "poufIn": 8.15,
+        "fairyOn": 8.80
+      },
+      "reads": [
+        { "from": 6.45, "to": 7.35, "what": "Steaming ceramic mug and anticipation pause before hero light" },
+        { "from": 7.35, "to": 9.0, "what": "Warm amber desk lamp halo, monstera greenery, and draped fairy lights" }
+      ],
+      "transitionOut": {
+        "type": "settle_hold",
+        "why": "Final fairy light chime settles into full-room living rain and steam appreciation hold"
+      }
+    },
+    {
+      "id": "reveal_loop",
+      "start": 9.0,
+      "end": 12.0,
+      "beats": {
+        "fullRoom": 9.20,
+        "loopReturn": 11.90
+      },
+      "reads": [
+        { "from": 9.20, "to": 12.0, "what": "Completed glowing rainy loft diorama with falling rain streaks and rising mug steam" }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "id": "hook_main",
+      "role": "hook",
+      "text": "COZY RAINY LOFT",
+      "from": 0.0,
+      "to": 12.0,
+      "px": 86
+    },
+    {
+      "id": "term_cutaway",
+      "role": "term",
+      "text": "ISOMETRIC CUTAWAY SHELL",
+      "from": 0.0,
+      "to": 2.4,
+      "px": 48
+    },
+    {
+      "id": "term_lighting",
+      "role": "term",
+      "text": "WARM AMBER LIGHTING POOL",
+      "from": 6.95,
+      "to": 9.2,
+      "px": 48
+    },
+    {
+      "id": "term_loft",
+      "role": "term",
+      "text": "14.5 m² RAINY LOFT STUDIO",
+      "from": 9.2,
+      "to": 12.0,
+      "px": 48
+    }
+  ],
+  "sfx": [
+    { "at": "shell.slabIn", "file": "wood_snap_1.wav" },
+    { "at": "shell.wallsIn", "file": "wood_snap_2.wav" },
+    { "at": "shell.windowIn", "file": "rain_bed.wav" },
+    { "at": "shell.rugIn", "file": "soft_pop.wav" },
+    { "at": "shell.shelfIn", "file": "wood_snap_2.wav" },
+    { "at": "shell.bedIn", "file": "wood_snap_1.wav" },
+    { "at": "workspace.globeOn", "file": "lamp_click.wav" },
+    { "at": "workspace.deskIn", "file": "wood_snap_1.wav" },
+    { "at": "workspace.chairIn", "file": "soft_pop.wav" },
+    { "at": "hero_light.mugIn", "file": "ceramic_clink.wav" },
+    { "at": "hero_light.lampClick", "file": "lamp_click.wav" },
+    { "at": "hero_light.plantIn", "file": "soft_pop.wav" },
+    { "at": "hero_light.fairyOn", "file": "cozy_chime.wav" }
+  ]
+}

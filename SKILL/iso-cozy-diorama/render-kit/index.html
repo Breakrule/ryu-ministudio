@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>Cozy Isometric 3D Cutaway Room Diorama</title>
+<link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/js/three.module.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --iso-accent: #FFB454;
+    --iso-cool: #6EC1FF;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0B1222;
+    font-family: 'Nunito', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+  }
+  #backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(180deg, #0B1222 0%, #15223B 52%, #090E1A 100%);
+  }
+  canvas {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(8, 12, 24, 0.56) 0%, rgba(8, 12, 24, 0) 19%, rgba(8, 12, 24, 0) 76%, rgba(8, 12, 24, 0.64) 100%),
+      radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(6, 9, 18, 0.45) 100%);
+  }
+
+  /* Unified 9:16 Safe Zone Top HUD: x 64..880 (inside 60..885), y 262..470 (inside 250..1500) */
+  #hud-top {
+    position: absolute;
+    left: 64px;
+    top: 262px;
+    width: 816px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    pointer-events: none;
+  }
+  #eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    align-self: flex-start;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(11, 17, 32, 0.90);
+    border: 1.5px solid rgba(255, 180, 84, 0.42);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  }
+  .eyebrow-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--iso-accent);
+  }
+  #hud-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    color: #F6E6CE;
+    text-transform: uppercase;
+  }
+  #hud-hook {
+    font-family: 'Lora', serif;
+    font-size: 86px;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    color: #FFF8EE;
+    padding: 18px 28px;
+    border: 1.5px solid rgba(255, 236, 209, 0.18);
+    border-radius: 16px;
+    background: rgba(10, 16, 30, 0.88);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44);
+  }
+
+  /* Unified 9:16 Safe Zone Bottom Slot: x 64..880, y 1338..1492 (strictly <= 1500) */
+  #hud-bottom {
+    position: absolute;
+    left: 64px;
+    top: 1338px;
+    width: 816px;
+    height: 154px;
+    z-index: 22;
+    pointer-events: none;
+  }
+  #callout-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 26px 18px;
+    border-radius: 16px;
+    background: rgba(10, 16, 30, 0.90);
+    border: 1.5px solid rgba(255, 248, 238, 0.14);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+  }
+  .callout-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  #callout-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--iso-accent);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  #callout-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: #C7D8EE;
+    white-space: nowrap;
+  }
+  #callout-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #FFF8EE;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 248, 238, 0.14);
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    width: 8%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--iso-cool) 0%, var(--iso-accent) 100%);
+  }
+
+  /* Synced Kinetic Captions (>= 36px floor, strictly inside safe zone) */
+  #caption-box {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 26px;
+    border-radius: 16px;
+    background: rgba(10, 15, 28, 0.92);
+    border: 1.5px solid rgba(255, 180, 84, 0.35);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    text-align: center;
+  }
+  .cap-word {
+    font-family: 'Nunito', sans-serif;
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #F4EFE6;
+  }
+  .cap-word.active {
+    color: var(--iso-accent);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="backdrop"></div>
+  <div id="vignette"></div>
+
+  <div id="hud-top">
+    <div id="eyebrow-pill">
+      <span class="eyebrow-dot"></span>
+      <span id="hud-eyebrow">RAINY CODER LOFT · 14.5 m²</span>
+    </div>
+    <div id="hud-hook">COZY RAINY LOFT</div>
+  </div>
+
+  <div id="hud-bottom">
+    <div id="callout-card">
+      <div class="callout-row">
+        <span id="callout-tag">BUILD 01 / 12</span>
+        <span id="callout-meta">14.5 m² · 31° ISO</span>
+      </div>
+      <div id="callout-title">OAK PLANK FLOOR &amp; SLAB</div>
+      <div class="progress-track"><div id="progress-fill"></div></div>
+    </div>
+    <div id="caption-box"></div>
+  </div>
+</div>
+
+<!-- Optional compiled inline config injected by scripts/build_iso.py -->
+<script src="./episode_config.js"></script>
+<script type="module">
+import { initIsoDiorama } from './engine/iso_engine.js';
+
+async function boot() {
+  let cfg = window.__ISO_CONFIG__ || null;
+  if (!cfg) {
+    const resp = await fetch('./storyboard.example.json');
+    cfg = await resp.json();
+  }
+  initIsoDiorama(cfg);
+}
+
+boot().catch((err) => {
+  console.error('[iso-cozy-diorama] boot error:', err);
+});
+</script>
+</body>
+</html>

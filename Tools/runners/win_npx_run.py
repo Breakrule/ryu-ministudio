@@ -1,14 +1,14 @@
 """Windows wrapper for read-only SKILL Python scripts that invoke `npx`/`npm` via subprocess.
 
 Fixes `FileNotFoundError: [WinError 2]` on Windows where `npx` resolves to `npx.cmd`
-and `subprocess.run(['npx', ...])` without `shell=True` fails (e.g. SKILL/artemnovitcki-style/kit/anim.py).
+and `subprocess.run(['npx', ...])` without `shell=True` fails (e.g. SKILL/artemnovitckii-style-pack/kit/anim.py).
 Also suppresses `__pycache__` writes to keep `SKILL/` 100% read-only.
 
 Usage:
   python "Tools/runners/win_npx_run.py" [--local-hf] <script.py> [script args...]
 
 Example:
-  python "Tools/runners/win_npx_run.py" "SKILL/artemnovitcki-style/skills/graph/build.py" "Project/2_project/src/spec.json" --snap 3.5
+  python "Tools/runners/win_npx_run.py" "SKILL/artemnovitckii-style-pack/skills/graph/build.py" "Project/2_project/src/spec.json" --snap 3.5
 """
 import argparse
 import os
@@ -30,9 +30,10 @@ def _patch_cmd(cmd, use_local_hf: bool):
         return cmd
     cmd_list = list(cmd)
     exe = str(cmd_list[0])
+    exe_stem = Path(exe).stem.lower()
 
-    # Optional: route `npx [--yes] hyperframes[@ver] ...` to local Tools/runtimes/hyperframes CLI
-    if use_local_hf and exe == "npx" and LOCAL_HF.exists():
+    # Optional: route `npx [--yes] hyperframes[@ver] ...` (including resolved `npx.cmd`) to local Tools/runtimes/hyperframes CLI
+    if use_local_hf and exe_stem == "npx" and LOCAL_HF.exists():
         rest = cmd_list[1:]
         if rest and rest[0] in ("--yes", "-y"):
             rest = rest[1:]

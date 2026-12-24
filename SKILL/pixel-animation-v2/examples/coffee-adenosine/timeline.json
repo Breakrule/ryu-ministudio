@@ -75,7 +75,55 @@
         "dur": 0.85,
         "why": "Camera pans down into magnified receptor dock to show blocking mechanism",
         "bridge": "receptor"
-      }
+      },
+      "shots": [
+        {
+          "id": "h1-open",
+          "at": 0.0,
+          "shot": "wide",
+          "action": "reveal",
+          "motion": "float",
+          "camera": "drift",
+          "hero": "receptor",
+          "fx": ["stars"],
+          "intent": "Frame 0 opens on the glowing neural receptor while hook debunks coffee energy."
+        },
+        {
+          "id": "h2-pressure",
+          "at": "pressure",
+          "shot": "medium",
+          "action": "build",
+          "motion": "drop-bounce",
+          "camera": "push-in",
+          "hero": "receptor",
+          "fx": ["bubbles"],
+          "sfx": ["sfx-pressure-bloop"],
+          "intent": "Sleep pressure droplets accumulate across the 10-hour awake meter."
+        },
+        {
+          "id": "h3-adenosine",
+          "at": "adenosine",
+          "shot": "macro",
+          "action": "reveal",
+          "motion": "pop",
+          "camera": "punch",
+          "hero": "receptor",
+          "fx": ["sparks"],
+          "sfx": ["sfx-yawn-pop"],
+          "intent": "Adenosine molecules dock into the receptor to trigger sleepiness."
+        },
+        {
+          "id": "h4-caffeine-in",
+          "at": "caffeineIn",
+          "shot": "insert",
+          "action": "zoom",
+          "motion": "spin-in",
+          "camera": "pan",
+          "hero": "caffeine_orb",
+          "fx": ["embers"],
+          "intent": "Golden caffeine molecule drops in as camera pans down into the dock."
+        }
+      ]
     },
     {
       "id": "scene-mechanism",
@@ -98,7 +146,45 @@
         "dur": 0.85,
         "why": "Camera pulls out to split blocked vs crashed receptors",
         "bridge": "receptor"
-      }
+      },
+      "shots": [
+        {
+          "id": "m1-pan-in",
+          "at": "panIn",
+          "shot": "medium",
+          "action": "reveal",
+          "motion": "snap",
+          "camera": "push-in",
+          "hero": "receptor",
+          "fx": ["dust"],
+          "sfx": ["sfx-pan-down"],
+          "intent": "Magnified receptor compares identical adenosine and caffeine shapes."
+        },
+        {
+          "id": "m2-dock-lock",
+          "at": "dockLock",
+          "shot": "macro",
+          "action": "slam",
+          "motion": "slam",
+          "camera": "shake",
+          "hero": "caffeine_orb",
+          "fx": ["sparks"],
+          "sfx": ["sfx-dock-lock"],
+          "intent": "Caffeine slams into the sleep dock and locks adenosine out."
+        },
+        {
+          "id": "m3-pile-up",
+          "at": "pileUp",
+          "shot": "wide",
+          "action": "build",
+          "motion": "wobble",
+          "camera": "pull-out",
+          "hero": "receptor",
+          "fx": ["bubbles"],
+          "sfx": ["sfx-occupied-tick"],
+          "intent": "Blocked adenosine molecules crowd outside the occupied receptor."
+        }
+      ]
     },
     {
       "id": "scene-payoff",
@@ -116,6 +202,43 @@
         { "what": "Silence hold before crash reveal", "from": 25.3, "to": 26.0 },
         { "what": "Crash hits all at once verdict", "from": 26.0, "to": 29.2 },
         { "what": "Loop closure returning cleanly to Frame 0", "from": 29.2, "to": 32.0 }
+      ],
+      "shots": [
+        {
+          "id": "p1-split-in",
+          "at": "splitIn",
+          "shot": "split",
+          "action": "reveal",
+          "motion": "snap",
+          "camera": "pull-out",
+          "hero": "receptor",
+          "fx": ["dust"],
+          "sfx": ["sfx-zoom-out"],
+          "intent": "Split-screen compares blocked alert receptor against 5-hour half-life timer."
+        },
+        {
+          "id": "p2-verdict",
+          "at": "verdict",
+          "shot": "macro",
+          "action": "reward",
+          "motion": "slam",
+          "camera": "punch",
+          "hero": "caffeine_orb",
+          "fx": ["burst"],
+          "sfx": ["sfx-payoff-verdict"],
+          "intent": "After silence drop, caffeine clears and stored adenosine crashes at once."
+        },
+        {
+          "id": "p3-loop-return",
+          "at": "loopReturn",
+          "shot": "wide",
+          "action": "reset",
+          "motion": "float",
+          "camera": "drift",
+          "hero": "receptor",
+          "fx": ["stars"],
+          "intent": "Scene settles seamlessly back into Frame 0 receptor pose for clean loop."
+        }
       ]
     }
   ],

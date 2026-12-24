@@ -1,0 +1,284 @@
+{
+  "meta": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 30,
+    "dur": 12.0,
+    "clock": "voice",
+    "title": "The 3:14 AM Night Shift Signal",
+    "style": "ps1-retro-3d",
+    "preset": "night-gas-station",
+    "vo": {
+      "status": "LOCKED"
+    }
+  },
+  "terms": [
+    "Night Shift",
+    "Payphone"
+  ],
+  "hero": {
+    "t": 7.6,
+    "what": "Sodium ballast flickers back on revealing a shadowed trenchcoat silhouette stepping forward at the teal-slate fog boundary."
+  },
+  "silences": [
+    {
+      "from": 6.6,
+      "to": 7.1,
+      "why": "Brief electrical drop before the shadowed figure registers at the fog boundary."
+    }
+  ],
+  "cuts": [
+    3.4,
+    6.6,
+    9.3
+  ],
+  "scenes": [
+    {
+      "id": "s1_outpost",
+      "start": 0.0,
+      "end": 3.4,
+      "camera": "cam_wide",
+      "beats": {
+        "open": 0.0,
+        "hook_land": 0.25,
+        "phone_led": 2.1
+      },
+      "reads": [
+        {
+          "from": 0.1,
+          "to": 2.8,
+          "what": "Hook title and foggy roadside service canopy under flickering sodium lamps"
+        }
+      ],
+      "transitionOut": {
+        "type": "cctv_static_cut",
+        "why": "Switches security feed from wide forecourt to the ringing roadside payphone."
+      }
+    },
+    {
+      "id": "s2_payphone",
+      "start": 3.4,
+      "end": 6.6,
+      "camera": "cam_payphone",
+      "beats": {
+        "cut_in": 3.4,
+        "dial_note": 4.2,
+        "flicker_dip": 6.3
+      },
+      "reads": [
+        {
+          "from": 3.55,
+          "to": 6.5,
+          "what": "Payphone booth amber LED pulsing in the cold mist"
+        }
+      ],
+      "transitionOut": {
+        "type": "cctv_static_cut",
+        "why": "Cuts to fuel island surveillance angle right as the ballast momentarily drops."
+      }
+    },
+    {
+      "id": "s3_fog_edge",
+      "start": 6.6,
+      "end": 9.3,
+      "camera": "cam_kiosk",
+      "beats": {
+        "cut_in": 6.6,
+        "reveal": 7.6,
+        "step_closer": 8.4
+      },
+      "reads": [
+        {
+          "from": 7.1,
+          "to": 9.25,
+          "what": "Shadowed silhouette emerging quietly at the treeline mist boundary"
+        }
+      ],
+      "transitionOut": {
+        "type": "cctv_static_cut",
+        "why": "Pulls up to overhead entrance CCTV to frame the final interactive binary choice."
+      }
+    },
+    {
+      "id": "s4_choice",
+      "start": 9.3,
+      "end": 12.0,
+      "camera": "cam_cctv",
+      "beats": {
+        "prompt_in": 9.3,
+        "chime": 9.45,
+        "hold_end": 11.8
+      },
+      "reads": [
+        {
+          "from": 9.35,
+          "to": 11.95,
+          "what": "Binary RPG command menu A: INVESTIGATE vs B: LOCK DOOR"
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "id": "hook_title",
+      "role": "hook",
+      "px": 86,
+      "from": 0.0,
+      "to": 2.85,
+      "text": "3:14 AM NIGHT SHIFT"
+    },
+    {
+      "id": "dlg_1",
+      "role": "dialogue",
+      "px": 40,
+      "from": 0.35,
+      "to": 3.3,
+      "text": "03:14 AM. The payphone lit up."
+    },
+    {
+      "id": "dlg_2",
+      "role": "dialogue",
+      "px": 40,
+      "from": 3.5,
+      "to": 6.55,
+      "text": "Dead payphone keeps ringing."
+    },
+    {
+      "id": "dlg_3",
+      "role": "dialogue",
+      "px": 40,
+      "from": 7.1,
+      "to": 9.25,
+      "text": "Figure in fog."
+    },
+    {
+      "id": "choice_card",
+      "role": "choice",
+      "px": 40,
+      "from": 9.3,
+      "to": 12.0,
+      "text": "A: INVESTIGATE  B: LOCK DOOR"
+    }
+  ],
+  "captions": [
+    {
+      "from": 0.35,
+      "to": 3.3,
+      "text": "Night shift at three fourteen. The payphone lit up."
+    },
+    {
+      "from": 3.5,
+      "to": 6.55,
+      "text": "That payphone line is dead, yet it keeps dialing."
+    },
+    {
+      "from": 7.1,
+      "to": 9.25,
+      "text": "A figure stands past the fog line."
+    },
+    {
+      "from": 9.3,
+      "to": 11.9,
+      "text": "Investigate outside, or lock the kiosk door?"
+    }
+  ],
+  "vo": [
+    {
+      "id": "vo_1",
+      "status": "LOCKED",
+      "text": "Night shift at three fourteen. The payphone lit up.",
+      "words": [
+        { "w": "Night", "t": 0.35 },
+        { "w": "shift", "t": 0.62 },
+        { "w": "at", "t": 0.90 },
+        { "w": "three", "t": 1.12 },
+        { "w": "fourteen.", "t": 1.42 },
+        { "w": "The", "t": 1.98 },
+        { "w": "payphone", "t": 2.22 },
+        { "w": "lit", "t": 2.68 },
+        { "w": "up.", "t": 2.95 }
+      ]
+    },
+    {
+      "id": "vo_2",
+      "status": "LOCKED",
+      "text": "That payphone line is dead, yet it keeps dialing.",
+      "words": [
+        { "w": "That", "t": 3.50 },
+        { "w": "payphone", "t": 3.78 },
+        { "w": "line", "t": 4.20 },
+        { "w": "is", "t": 4.50 },
+        { "w": "dead,", "t": 4.78 },
+        { "w": "yet", "t": 5.25 },
+        { "w": "it", "t": 5.50 },
+        { "w": "keeps", "t": 5.76 },
+        { "w": "dialing.", "t": 6.10 }
+      ]
+    },
+    {
+      "id": "vo_3",
+      "status": "LOCKED",
+      "text": "A figure stands past the fog line.",
+      "words": [
+        { "w": "A", "t": 7.10 },
+        { "w": "figure", "t": 7.28 },
+        { "w": "stands", "t": 7.62 },
+        { "w": "past", "t": 8.05 },
+        { "w": "the", "t": 8.35 },
+        { "w": "fog", "t": 8.58 },
+        { "w": "line.", "t": 8.90 }
+      ]
+    },
+    {
+      "id": "vo_4",
+      "status": "LOCKED",
+      "text": "Investigate outside, or lock the kiosk door?",
+      "words": [
+        { "w": "Investigate", "t": 9.45 },
+        { "w": "outside,", "t": 10.02 },
+        { "w": "or", "t": 10.45 },
+        { "w": "lock", "t": 10.68 },
+        { "w": "the", "t": 10.95 },
+        { "w": "kiosk", "t": 11.15 },
+        { "w": "door?", "t": 11.50 }
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "at": "s1_outpost.open",
+      "file": "assets/sfx/ambient_hum.wav",
+      "gainDb": -10
+    },
+    {
+      "at": "s1_outpost.phone_led",
+      "file": "assets/sfx/fluorescent_buzz.wav",
+      "gainDb": -12
+    },
+    {
+      "at": "s2_payphone.cut_in",
+      "file": "assets/sfx/cam_static_cut.wav",
+      "gainDb": -8
+    },
+    {
+      "at": "s3_fog_edge.cut_in",
+      "file": "assets/sfx/cam_static_cut.wav",
+      "gainDb": -8
+    },
+    {
+      "at": "s3_fog_edge.reveal",
+      "file": "assets/sfx/low_drone_hit.wav",
+      "gainDb": -7
+    },
+    {
+      "at": "s4_choice.prompt_in",
+      "file": "assets/sfx/cam_static_cut.wav",
+      "gainDb": -9
+    },
+    {
+      "at": "s4_choice.chime",
+      "file": "assets/sfx/choice_chime.wav",
+      "gainDb": -6
+    }
+  ]
+}

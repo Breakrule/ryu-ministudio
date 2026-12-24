@@ -1,0 +1,146 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0f21;
+    }
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+    #hud-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="scene-machine" data-width="1080" data-height="1920">
+    <canvas id="gl-canvas" width="1080" height="1920" data-layout-allow-overflow></canvas>
+    <canvas id="hud-canvas" width="360" height="640" data-layout-allow-overflow></canvas>
+  </div>
+  <script type="module">
+    import { PixelToonComposer, VIRTUAL_W, VIRTUAL_H, clamp01, seg } from "../engine/pixel-toon-pipeline.js";
+    import { PixelHudRenderer } from "../engine/hud-renderer.js";
+    import { buildDemoMachineScene } from "../engine/demo-machine.js";
+    import { EPISODE } from "../episode.config.js";
+
+    const glCanvas = document.getElementById("gl-canvas");
+    const hudCanvas = document.getElementById("hud-canvas");
+
+    const composer = new PixelToonComposer(glCanvas, {
+      virtualW: VIRTUAL_W,
+      virtualH: VIRTUAL_H,
+      outputW: 1080,
+      outputH: 1920,
+      outlineColor: "#0B0E1E",
+      depthThreshold: 0.20,
+      normalThreshold: 0.44,
+      aoStrength: 0.72,
+      bevelHighlight: 0.28,
+      bloomThreshold: 1.02,
+      bloomStrength: 0.85,
+      bgCenter: "#243263",
+      bgMid: "#131936",
+      bgEdge: "#080B1A",
+      gridStrength: 0.12,
+    });
+
+    const hud = new PixelHudRenderer(hudCanvas);
+    const machine = buildDemoMachineScene(EPISODE);
+    const DURATION = EPISODE.duration || 32.0;
+
+    function getThemeName() {
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      return vars.hudTheme || EPISODE.hudTheme || "amberLab";
+    }
+
+    function getWatermark() {
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      return vars.watermark !== undefined ? vars.watermark : EPISODE.watermark;
+    }
+
+    function findTelemetry(t) {
+      for (const item of EPISODE.telemetry) {
+        if (t >= item.start && t <= item.end) {
+          const flashWindow =
+            item.flashAt !== undefined && t >= item.flashAt && t < item.flashAt + 0.42 ? 1.0 : 0.0;
+          return {
+            ...item,
+            speedFlash: flashWindow,
+            watermark: getWatermark(),
+          };
+        }
+      }
+      const last = EPISODE.telemetry[EPISODE.telemetry.length - 1];
+      return { ...last, speedFlash: 0, watermark: getWatermark() };
+    }
+
+    function renderAt(tLocal) {
+      const t = Math.max(0, Math.min(DURATION, tLocal));
+      const themeName = getThemeName();
+
+      // 1. Render 4-pass Shadow-Mapped + SSAO + Bayer-Toon + Studio Cyclorama 3D scene
+      const frameMeta = machine.updateAt(t);
+      composer.render(machine.scene, machine.camera, {
+        bloomStrength: frameMeta.bloomStrength,
+        flashWhite: frameMeta.flashWhite,
+        gridStrength: frameMeta.gridStrength,
+        shadowFocus: frameMeta.shadowFocus,
+        time: t,
+      });
+
+      // 2. Render original Engineering Pixel CAD Schematic HUD + 3D-projected callouts
+      hud.clear();
+      if (themeName !== "minimal") {
+        hud.drawTopCorners(themeName, findTelemetry(t), t);
+
+        for (const c of EPISODE.callouts) {
+          if (t >= c.start && t <= c.end) {
+            const pop = seg(t, c.start, 0.24) * (1 - seg(t, c.end - 0.18, 0.18));
+            const anchor = frameMeta.anchors[c.anchor];
+            if (anchor) {
+              hud.drawWorldCallout(themeName, anchor, machine.camera, c.label, {
+                pop,
+                offsetX: c.offsetX,
+                offsetY: c.offsetY,
+                accentColor: c.accentColor,
+              });
+            }
+          }
+        }
+
+        for (const card of EPISODE.cards) {
+          if (t >= card.start && t < card.end) {
+            hud.drawLowerEditorialCard(themeName, card, t - card.start, EPISODE.totalChapters, t / DURATION);
+            break;
+          }
+        }
+
+        // Calibration sync ring on full-speed return (t = 26.5..27.15s)
+        if (t >= 26.5 && t <= 27.15) {
+          hud.drawSyncPulse(VIRTUAL_W / 2, VIRTUAL_H * 0.44, clamp01((t - 26.5) / 0.65));
+        }
+      }
+    }
+
+    const clock = { t: 0 };
+    const tl = gsap.timeline({ paused: true });
+    tl.to(clock, { t: DURATION, duration: DURATION, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-machine"] = tl;
+    window.addEventListener("hf-seek", (e) => {
+      if (e?.detail && typeof e.detail.time === "number") renderAt(e.detail.time);
+    });
+    renderAt(0);
+  </script>
+</template>

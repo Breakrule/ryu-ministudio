@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "warnings": [],
+  "treatment": {
+    "exists": true,
+    "has_spine": true,
+    "has_candidates": true,
+    "killed_markers": 6,
+    "interactive_mechanics": [
+      "visual-easter-egg",
+      "seamless-loop-bridge"
+    ],
+    "ai_slop_hits": [],
+    "storyboard_max_columns": 9
+  },
+  "facts": {
+    "exists": true,
+    "has_table": true,
+    "has_schematic_declaration": true
+  },
+  "timeline": {
+    "dur": 32.0,
+    "w": 1080,
+    "h": 1920,
+    "fps": 30,
+    "visual_change_count": 15,
+    "max_visual_gap_s": 3.2,
+    "has_interactive_in_timeline": true
+  },
+  "animatic_html": null
+}

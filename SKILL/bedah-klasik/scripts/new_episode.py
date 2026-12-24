@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-HF = "hyperframes@0.8.214"
+HF = "hyperframes@0.10.67"
 
 
 def copy_kit(ep):

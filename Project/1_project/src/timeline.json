@@ -1,0 +1,262 @@
+{
+  "title": "Zero-Contact Motor Inside a PC Fan",
+  "meta": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 30,
+    "dur": 32.0,
+    "clock": "music",
+    "bpm": 150,
+    "meter": "4/4",
+    "loop": true
+  },
+  "interactive": {
+    "type": "seamless-loop-bridge",
+    "t": 30.4,
+    "note": "Reverse cyan scanner seals fan shroud back onto ESD bench pixel-exact on Frame 0.00s; bench tach LED pulses match internal 90-degree Hall commutation."
+  },
+  "hero": {
+    "t": 25.6,
+    "what": "Full-speed 1:1 brushless commutation sync drop right on Bar 16 downbeat with emerald pulse"
+  },
+  "silences": [
+    {
+      "from": 2.65,
+      "to": 3.2,
+      "why": "0.55s tape-stop breath silence before Bar 2 X-ray mechanical groove drops"
+    },
+    {
+      "from": 25.15,
+      "to": 25.6,
+      "why": "0.45s pre-climax breath silence right before Bar 16 full-speed 1:1 brushless sync drop"
+    }
+  ],
+  "terms": [
+    "Brushless",
+    "Stator",
+    "Hall Sensor"
+  ],
+  "beats": [
+    { "t": 0.0, "what": "Bar 0: Hero 2400 RPM frame 0 + 150 BPM hook + tach LED clue" },
+    { "t": 1.6, "what": "Bar 1: Tape-stop deceleration + X-ray scan start" },
+    { "t": 3.2, "what": "Bar 2: Ch01 4-pole stator drop + snappy camera whip" },
+    { "t": 6.4, "what": "Bar 4: Cutaway ball bearing callout on downbeat" },
+    { "t": 9.6, "what": "Bar 6: Ch02 wound copper coils drop + 2-beat polarity flips" },
+    { "t": 11.2, "what": "Bar 7: Flux polarity chevron callout on downbeat" },
+    { "t": 12.8, "what": "Bar 8: Mid-chapter polarity swap cyan<->amber" },
+    { "t": 16.0, "what": "Bar 10: Ch03 rear PCB + Hall sensor IC whip cut" },
+    { "t": 17.6, "what": "Bar 11: SMD MOSFET gull-wing callout on downbeat" },
+    { "t": 19.2, "what": "Bar 12: Hall sensor 1-beat emerald trigger showcase" },
+    { "t": 22.4, "what": "Bar 14: Ch04 4-pole N/S magnet rotor + snare riser" },
+    { "t": 24.0, "what": "Bar 15: High-speed rotor ramp + double-time snare roll" },
+    { "t": 25.6, "what": "Bar 16: Hero climax 1:1 brushless sync drop + emerald pulse" },
+    { "t": 28.8, "what": "Bar 18: Reverse cyan scanner seals solid shroud" },
+    { "t": 30.4, "what": "Bar 19: Grounded ESD bench restored for seamless loop" }
+  ],
+  "scenes": [
+    {
+      "id": "s01_hook",
+      "start": 0.0,
+      "end": 1.6,
+      "camera": "3/4 grounded hero push-in",
+      "beats": {
+        "frame0": 0.0,
+        "tapestop": 1.6
+      },
+      "reads": [
+        { "what": "Spinning 120mm fan + pulsing bench tach LED", "from": 0.0, "to": 1.6 }
+      ],
+      "transitionOut": { "type": "tape-stop-orbit", "why": "Decelerate blades on Bar 1 to expose zero-contact hub interior" }
+    },
+    {
+      "id": "s02_xray_scan",
+      "start": 1.6,
+      "end": 3.2,
+      "camera": "Side-3/4 scanner orbit",
+      "beats": {
+        "scan_start": 1.6,
+        "latch": 2.7
+      },
+      "reads": [
+        { "what": "Cyan clip-plane sweeps solid shroud to Fresnel X-ray", "from": 1.8, "to": 3.2 }
+      ],
+      "transitionOut": { "type": "beat-whip", "why": "Snap inside hub right on Bar 2 downbeat" }
+    },
+    {
+      "id": "s03_stator_core",
+      "start": 3.2,
+      "end": 9.6,
+      "camera": "Front-left close orbit",
+      "beats": {
+        "ch01_in": 3.2,
+        "bearing_cue": 6.4
+      },
+      "reads": [
+        { "what": "4-pole silicon steel stator + cutaway ball bearing", "from": 3.4, "to": 9.4 }
+      ],
+      "transitionOut": { "type": "beat-whip", "why": "Whip onto wound copper coils on Bar 6 downbeat" }
+    },
+    {
+      "id": "s04_copper_coils",
+      "start": 9.6,
+      "end": 16.0,
+      "camera": "Tight macro 3/4 orbit",
+      "beats": {
+        "ch02_in": 9.6,
+        "flip_1": 11.2,
+        "flip_2": 12.8,
+        "flip_3": 14.4
+      },
+      "reads": [
+        { "what": "Copper coils alternate cyan and amber every 2 beats (0.80s)", "from": 9.8, "to": 15.8 }
+      ],
+      "transitionOut": { "type": "beat-whip", "why": "Dive behind stator to emerald PCB on Bar 10 downbeat" }
+    },
+    {
+      "id": "s05_hall_sensor",
+      "start": 16.0,
+      "end": 22.4,
+      "camera": "Low rear-3/4 PCB tilt",
+      "beats": {
+        "ch03_in": 16.0,
+        "hall_pulse": 19.2
+      },
+      "reads": [
+        { "what": "Hall sensor IC pulses emerald on every 150 BPM kick beat (0.40s)", "from": 16.2, "to": 22.2 }
+      ],
+      "transitionOut": { "type": "beat-whip", "why": "Pull back to outer 4-pole magnet ring on Bar 14 downbeat" }
+    },
+    {
+      "id": "s06_magnet_rotor",
+      "start": 22.4,
+      "end": 25.6,
+      "camera": "Dynamic pullback orbit",
+      "beats": {
+        "ch04_in": 22.4,
+        "ramp_mid": 24.0,
+        "pre_breath": 25.15
+      },
+      "reads": [
+        { "what": "Alternating N/S permanent magnet ring chases flux into drop", "from": 22.6, "to": 25.1 }
+      ],
+      "transitionOut": { "type": "climax-drop", "why": "0.45s breath drops into Bar 16 1:1 full-speed brushless sync" }
+    },
+    {
+      "id": "s07_full_sync",
+      "start": 25.6,
+      "end": 30.4,
+      "camera": "Full X-ray showcase pull-out",
+      "beats": {
+        "climax": 25.6,
+        "close_wipe": 28.8
+      },
+      "reads": [
+        { "what": "Full-speed 2400 RPM brushless sync + reverse scanner seal", "from": 25.6, "to": 30.2 }
+      ],
+      "transitionOut": { "type": "seamless-seal", "why": "Land pixel-exact on solid Frame 0.00s bench pose" }
+    },
+    {
+      "id": "s08_loop_return",
+      "start": 30.4,
+      "end": 32.0,
+      "camera": "Return to Frame 0.00s hero lock",
+      "beats": {
+        "loop_land": 30.4
+      },
+      "reads": [
+        { "what": "Solid shroud restored on ESD bench for infinite loop", "from": 30.4, "to": 31.9 }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "id": "hook_card",
+      "role": "hook",
+      "text": "BRUSHLESS FAN",
+      "from": 0.0,
+      "to": 1.6,
+      "px": 84,
+      "box": [60, 1308, 822, 186]
+    },
+    {
+      "id": "xray_card",
+      "role": "body",
+      "text": "X-RAY CUTAWAY",
+      "from": 1.6,
+      "to": 3.2,
+      "px": 48,
+      "box": [60, 1308, 822, 186]
+    },
+    {
+      "id": "ch01_stator",
+      "role": "term",
+      "text": "4-POLE STATOR CORE",
+      "from": 3.2,
+      "to": 9.6,
+      "px": 48,
+      "box": [60, 1308, 822, 186]
+    },
+    {
+      "id": "ch02_coils",
+      "role": "body",
+      "text": "WOUND COPPER COILS",
+      "from": 9.6,
+      "to": 16.0,
+      "px": 48,
+      "box": [60, 1308, 822, 186]
+    },
+    {
+      "id": "ch03_hall",
+      "role": "term",
+      "text": "HALL SENSOR TRIGGER",
+      "from": 16.0,
+      "to": 22.4,
+      "px": 48,
+      "box": [60, 1308, 822, 186]
+    },
+    {
+      "id": "ch04_rotor",
+      "role": "body",
+      "text": "4-POLE MAGNET ROTOR",
+      "from": 22.4,
+      "to": 25.6,
+      "px": 48,
+      "box": [60, 1308, 822, 186]
+    },
+    {
+      "id": "climax_sync",
+      "role": "body",
+      "text": "ZERO-CONTACT SYNC",
+      "from": 25.6,
+      "to": 30.4,
+      "px": 48,
+      "box": [60, 1308, 822, 186]
+    },
+    {
+      "id": "outro_loop",
+      "role": "body",
+      "text": "BRUSHLESS FAN",
+      "from": 30.4,
+      "to": 32.0,
+      "px": 48,
+      "box": [60, 1308, 822, 186]
+    }
+  ],
+  "sfx": [
+    { "id": "tapestop", "at": "s01_hook.tapestop", "offset": 0.02, "file": "sfx-tapestop.wav" },
+    { "id": "shell_open", "at": "s02_xray_scan.latch", "offset": 0.0, "file": "sfx-shell-open.wav" },
+    { "id": "stator_click", "at": "s03_stator_core.ch01_in", "offset": 0.02, "file": "sfx-gear-click.wav" },
+    { "id": "bearing_click", "at": "s03_stator_core.bearing_cue", "offset": 0.02, "file": "sfx-gear-click.wav" },
+    { "id": "coil_flip_1", "at": "s04_copper_coils.ch02_in", "offset": 0.02, "file": "sfx-spark.wav" },
+    { "id": "coil_flip_2", "at": "s04_copper_coils.flip_1", "offset": 0.02, "file": "sfx-spark.wav" },
+    { "id": "coil_flip_3", "at": "s04_copper_coils.flip_2", "offset": 0.02, "file": "sfx-spark.wav" },
+    { "id": "coil_flip_4", "at": "s04_copper_coils.flip_3", "offset": 0.02, "file": "sfx-spark.wav" },
+    { "id": "hall_in", "at": "s05_hall_sensor.ch03_in", "offset": 0.02, "file": "sfx-speedup.wav" },
+    { "id": "hall_trig", "at": "s05_hall_sensor.hall_pulse", "offset": 0.02, "file": "sfx-spark.wav" },
+    { "id": "ramp_1", "at": "s06_magnet_rotor.ch04_in", "offset": 0.02, "file": "sfx-speedup.wav" },
+    { "id": "ramp_2", "at": "s06_magnet_rotor.ramp_mid", "offset": 0.02, "file": "sfx-speedup.wav" },
+    { "id": "climax_hit", "at": "s07_full_sync.climax", "offset": 0.0, "file": "sfx-climax.wav" },
+    { "id": "close_whoosh", "at": "s07_full_sync.close_wipe", "offset": 0.02, "file": "sfx-whoosh.wav" }
+  ],
+  "vo": []
+}

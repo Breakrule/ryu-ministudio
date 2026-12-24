@@ -1,0 +1,129 @@
+{
+  "title": "Why 1% Daily Beats 100% Once",
+  "duration": 12.0,
+  "fps": 24,
+  "boilFps": 12,
+  "loop": true,
+  "palette": "coral-teal-indigo",
+  "paper": "lined-notebook",
+  "beats": [
+    {
+      "id": "hook",
+      "role": "hook",
+      "start": 0.0,
+      "end": 3.0,
+      "stamp": "MENTAL MODEL // 01",
+      "title": "1% DAILY\nBEATS 100% ONCE",
+      "titleSize": 84,
+      "align": "left",
+      "highlightWord": "1% DAILY",
+      "subtitle": "Big bursts fade fast. Small gains stack.",
+      "layout": "comparison",
+      "left": {
+        "icon": "battery",
+        "label": "100% Once",
+        "sub": "Fast burnout",
+        "drain": true
+      },
+      "right": {
+        "icon": "snowball",
+        "label": "1% Daily",
+        "sub": "Quiet compounding"
+      },
+      "callout": "1% DAILY  >  ONE HERO SPRINT"
+    },
+    {
+      "id": "predict",
+      "start": 3.0,
+      "end": 6.0,
+      "stamp": "PAUSE & GUESS // 02",
+      "title": "One Tiny Edge,\n365 Days Straight",
+      "titleSize": 72,
+      "align": "left",
+      "highlightWord": "365 Days",
+      "subtitle": "Quick mental check before the reveal:",
+      "layout": "prediction",
+      "icon": "scale_balance",
+      "secondaryIcon": "clock",
+      "prompt": "WHAT IS  1.01 ^ 365 ?",
+      "options": [
+        "A) 3.65x",
+        "B) 12.4x",
+        "C) 37.78x"
+      ],
+      "revealAt": 2.15,
+      "answerIndex": 2,
+      "revealNote": "ANSWER C LOCKED IN -> SEE THE CURVE!"
+    },
+    {
+      "id": "reveal",
+      "start": 6.0,
+      "end": 9.2,
+      "stamp": "COMPOUNDING // 03",
+      "title": "37.78x Stronger\nBy Day 365",
+      "titleSize": 76,
+      "align": "left",
+      "highlightWord": "37.78x Stronger",
+      "subtitle": "Compounding feels invisible until it explodes.",
+      "layout": "chart_reveal",
+      "heroStat": "37.78x",
+      "heroStatSub": "1.01 ^ 365",
+      "xStartLabel": "DAY 1",
+      "xEndLabel": "DAY 365",
+      "flatLabel": "100% Once (fades)",
+      "tippingLabel": "Tipping point!",
+      "callout": "1.01^365 = 37.78  |  0.99^365 = 0.03"
+    },
+    {
+      "id": "loop_close",
+      "start": 9.2,
+      "end": 12.0,
+      "stamp": "DAILY LOOP // 04",
+      "title": "Consistency Wins\nEvery Single Time",
+      "titleSize": 72,
+      "align": "left",
+      "highlightWord": "Consistency",
+      "subtitle": "Shrink the effort until you never miss.",
+      "layout": "loop_close",
+      "icon": "loop_arrows",
+      "secondaryIcon": "lightbulb",
+      "centerLabel": "+1%",
+      "takeaway": "Pick one tiny 1% habit today.",
+      "loopHint": "REPEAT DAILY -> BACK TO DAY 1",
+      "callout": "TINY REPS DAILY  =  UNSTOPPABLE"
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.15,
+      "end": 2.85,
+      "text": "Why 1% daily quietly beats going 100% once."
+    },
+    {
+      "start": 3.15,
+      "end": 5.85,
+      "text": "Pause and guess what 1.01 to the 365th equals."
+    },
+    {
+      "start": 6.45,
+      "end": 9.05,
+      "text": "Compounding turns tiny daily reps into 37.78x growth."
+    },
+    {
+      "start": 9.35,
+      "end": 11.85,
+      "text": "Consistency wins every time, starting again right now."
+    }
+  ],
+  "sfx": [
+    { "at": 0.05, "file": "pen_scratch_short.wav", "gainDb": -4 },
+    { "at": 0.30, "file": "highlighter_sweep.wav", "gainDb": -3 },
+    { "at": 3.00, "file": "paper_flip.wav", "gainDb": -2 },
+    { "at": 3.30, "file": "pen_scratch_long.wav", "gainDb": -5 },
+    { "at": 5.15, "file": "stamp_thump.wav", "gainDb": -2 },
+    { "at": 6.45, "file": "bell_insight.wav", "gainDb": -3 },
+    { "at": 6.55, "file": "highlighter_sweep.wav", "gainDb": -4 },
+    { "at": 9.20, "file": "paper_flip.wav", "gainDb": -2 },
+    { "at": 11.82, "file": "loop_click.wav", "gainDb": -4 }
+  ]
+}

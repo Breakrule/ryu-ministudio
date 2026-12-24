@@ -26,7 +26,25 @@
           "Tools/vendor/fonts/fonts.css"
         ],
         "createdAt": "2026-12-14T16:28:20.671Z",
-        "reason": "Offline vendor font manifest required by read-only SKILL/bedah-klasik and SKILL/artemnovitcki-style templates"
+        "reason": "Offline vendor font manifest required by read-only SKILL/bedah-klasik and SKILL/artemnovitckii-style-pack templates"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "SKILL/ui-native-motion/engine/ui_engine.js"
+        ],
+        "createdAt": "2026-12-15T15:58:17.052Z",
+        "reason": "Mandated by ui-native-motion spec and Mini Studio offline SIL OFL font bundle"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "SKILL/ui-native-motion/engine/ui_engine.js"
+        ],
+        "createdAt": "2026-12-15T15:58:17.151Z",
+        "reason": "Mandated by ui-native-motion spec and Mini Studio offline SIL OFL font bundle"
       }
     ]
   }

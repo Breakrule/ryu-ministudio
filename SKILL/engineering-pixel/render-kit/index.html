@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"hudTheme","type":"enum","label":"CAD HUD Skin","default":"amberLab","options":[
+      {"value":"amberLab","label":"Amber Lab (Tungsten + Obsidian)"},
+      {"value":"blueprintCad","label":"Blueprint CAD (Cyan + Drafting Navy)"},
+      {"value":"crimsonForge","label":"Crimson Forge (Racing Red + Gunmetal)"},
+      {"value":"emeraldCircuit","label":"Emerald Circuit (PCB Green + Slate)"},
+      {"value":"cobaltClean","label":"Cobalt Clean (Precision Blue + Mint)"},
+      {"value":"monochromeInk","label":"Monochrome Ink (Editorial Chalk + Orange)"},
+      {"value":"minimal","label":"Minimal Wordless (Pure 3D Cutaway)"}
+    ]},
+    {"id":"watermark","type":"string","label":"Optional Corner Stamp","default":"ENG.PIXEL // LAB"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Engineering Pixel — HyperFrames + Three.js 3D Cutaway Render Kit</title>
+    <script src="engine/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0b0f21;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Root HyperFrames Composition (9:16 Vertical, 1080x1920, 32.0s Seamless Loop @ 120 BPM)
+      Lanes:
+        Track 1 (graphics): Single unbroken 32.0s 4-pass shadow-mapped + SSAO + Bayer-toon 3D cutaway + original Pixel-CAD HUD
+        Track 2 (audio):    32.0s multi-section 120 BPM F-major electro-chiptune BGM with built-in 2.0-3.2s tape-stop drop
+        Track 3 (audio):    Diegetic mechanical SFX hits (+0.03s after visual peaks, non-overlapping)
+    -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="32"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="scene-machine"
+        class="clip"
+        data-composition-id="scene-machine"
+        data-composition-src="compositions/scene-machine.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="0"
+        data-duration="32"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+
+      <!-- Track 2: 32.0s Dynamic 120 BPM F-Major Electro-Chiptune BGM (with 2.0-3.2s tape-stop drop!) -->
+      <audio
+        id="bgm-main"
+        class="clip"
+        src="assets/audio/bgm-engineering-120bpm-loop.wav"
+        data-start="0"
+        data-duration="32"
+        data-track-index="2"
+        data-volume="0.78"
+      ></audio>
+
+      <!-- Track 3: Diegetic Mechanical SFX (synced +0.03s after key visual hits) -->
+      <audio
+        id="sfx-tapestop"
+        class="clip"
+        src="assets/audio/sfx-tapestop.wav"
+        data-start="2.03"
+        data-duration="0.95"
+        data-track-index="3"
+        data-volume="0.90"
+      ></audio>
+      <audio
+        id="sfx-shell-open"
+        class="clip"
+        src="assets/audio/sfx-shell-open.wav"
+        data-start="3.05"
+        data-duration="0.48"
+        data-track-index="3"
+        data-volume="0.85"
+      ></audio>
+      <audio
+        id="sfx-motor-spark"
+        class="clip"
+        src="assets/audio/sfx-spark.wav"
+        data-start="5.03"
+        data-duration="0.28"
+        data-track-index="3"
+        data-volume="0.82"
+      ></audio>
+      <audio
+        id="sfx-speedup-1"
+        class="clip"
+        src="assets/audio/sfx-speedup.wav"
+        data-start="10.03"
+        data-duration="0.36"
+        data-track-index="3"
+        data-volume="0.88"
+      ></audio>
+      <audio
+        id="sfx-gear-click-1"
+        class="clip"
+        src="assets/audio/sfx-gear-click.wav"
+        data-start="12.23"
+        data-duration="0.16"
+        data-track-index="3"
+        data-volume="0.85"
+      ></audio>
+      <audio
+        id="sfx-speedup-2"
+        class="clip"
+        src="assets/audio/sfx-speedup.wav"
+        data-start="17.53"
+        data-duration="0.36"
+        data-track-index="3"
+        data-volume="0.88"
+      ></audio>
+      <audio
+        id="sfx-clutch-click"
+        class="clip"
+        src="assets/audio/sfx-gear-click.wav"
+        data-start="19.63"
+        data-duration="0.16"
+        data-track-index="3"
+        data-volume="0.88"
+      ></audio>
+      <audio
+        id="sfx-speedup-3"
+        class="clip"
+        src="assets/audio/sfx-speedup.wav"
+        data-start="23.53"
+        data-duration="0.36"
+        data-track-index="3"
+        data-volume="0.90"
+      ></audio>
+      <audio
+        id="sfx-speedup-4"
+        class="clip"
+        src="assets/audio/sfx-speedup.wav"
+        data-start="25.03"
+        data-duration="0.36"
+        data-track-index="3"
+        data-volume="0.92"
+      ></audio>
+      <audio
+        id="sfx-climax-hit"
+        class="clip"
+        src="assets/audio/sfx-climax.wav"
+        data-start="26.53"
+        data-duration="0.72"
+        data-track-index="3"
+        data-volume="0.95"
+      ></audio>
+      <audio
+        id="sfx-shell-close"
+        class="clip"
+        src="assets/audio/sfx-whoosh.wav"
+        data-start="28.35"
+        data-duration="0.46"
+        data-track-index="3"
+        data-volume="0.82"
+      ></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const rootTl = gsap.timeline({ paused: true });
+      rootTl.to({}, { duration: 32 }, 0);
+      window.__timelines["main"] = rootTl;
+    </script>
+  </body>
+</html>

@@ -57,6 +57,9 @@ QUARANTINED_REFS = (
     ("3b1b/videos", "Unlicensed 3Blue1Brown video script (all rights reserved)."),
     ("lorenz_attractor.py", "Unlicensed 3b1b/videos derivative inside SKILL/manim/examples/."),
     ("bedah-klasik/template/assets/sfx", "Pixabay raw MP3s inside SKILL/bedah-klasik — replace with earshot/CC0."),
+    ("ricks-style/references/frames", "Study-only reference frames inside SKILL/ricks-style/references/frames/ — never copy, reference, or ship in projects."),
+    ("ricks-style/references/sheets", "Study-only reference sheets inside SKILL/ricks-style/references/sheets/ — never copy, reference, or ship in projects."),
+    ("how-it-works-3d/references/frames", "Study-only reference frames inside SKILL/how-it-works-3d/references/frames/ — never copy, reference, or ship in projects."),
 )
 
 PROPRIETARY_FONT_RE = re.compile(
@@ -220,17 +223,67 @@ def init_manifest(proj: Path) -> Path:
     return manifest_path
 
 
+def format_credits_markdown(proj: Path) -> str:
+    """Format ready-to-paste publish.md Audio & Asset Credits block from project manifests."""
+    records = load_known_manifests(proj)
+    audio_ccby: list[str] = []
+    visual_ccby: list[str] = []
+    font_names: set[str] = set()
+    has_proc_audio = False
+
+    for fname, rec in sorted(records.items()):
+        lic = str(rec.get("license", "")).strip()
+        attr = str(rec.get("attribution", "")).strip()
+        ext = Path(fname).suffix.lower()
+        is_ccby = lic.lower().startswith(("by", "cc-by"))
+        if ext in {".wav", ".mp3", ".ogg", ".flac", ".m4a", ".aac"}:
+            if is_ccby and attr:
+                audio_ccby.append(f"{Path(fname).name}: {attr} ({lic})")
+            else:
+                has_proc_audio = True
+        elif ext in {".ttf", ".otf", ".woff", ".woff2"}:
+            font_names.add(Path(fname).stem.split("-")[0])
+        elif ext in {".png", ".jpg", ".jpeg", ".webp", ".svg"} and is_ccby and attr:
+            visual_ccby.append(f"{Path(fname).name}: {attr} ({lic})")
+
+    music_line = "; ".join(audio_ccby) if audio_ccby else (
+        "Original procedural score & cues synthesized in Mini Studio (CC0 / self-synthesized)"
+        if has_proc_audio else "Original procedural score via Mini Studio"
+    )
+    sfx_line = "Original procedural foley / package synth (see assets/ASSET_MANIFEST.json)"
+    fonts_line = (
+        f"SIL Open Font License bundled fonts ({', '.join(sorted(font_names)[:6])})"
+        if font_names else "SIL Open Font License bundled fonts (Tools/vendor/fonts/)"
+    )
+    vis_line = (
+        f"Original animation crafted in Mini Studio ({proj.name}); CC-BY media: {'; '.join(visual_ccby)}"
+        if visual_ccby else f"Original animation crafted in Mini Studio (Project/{proj.name})"
+    )
+    return "\n".join([
+        "**Audio & Asset Credits (Provenance: `assets/ASSET_MANIFEST.json`):**",
+        f"- Music: {music_line}",
+        f"- SFX: {sfx_line}",
+        f"- Fonts & Libraries: {fonts_line}",
+        f"- Visuals & Animation: {vis_line}",
+    ])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Mini Studio Zero-Copyright Asset & License Firewall.")
     ap.add_argument("target", type=Path, help="Project/<N>_project folder (or Project/ with --all)")
     ap.add_argument("--all", action="store_true", help="Audit all <N>_project folders under target")
     ap.add_argument("--init", action="store_true", help="Create/update assets/ASSET_MANIFEST.json starter")
+    ap.add_argument("--credits", action="store_true", help="Print formatted Audio & Asset Credits block for publish.md")
     ap.add_argument("--strict", action="store_true", help="Exit 1 on warnings too")
     args = ap.parse_args()
 
     if args.init:
         out = init_manifest(args.target.resolve())
         print(f"Manifest written -> {out} (review & mark verified:true before final ship)")
+        return 0
+
+    if args.credits:
+        print(format_credits_markdown(args.target.resolve()))
         return 0
 
     targets = (

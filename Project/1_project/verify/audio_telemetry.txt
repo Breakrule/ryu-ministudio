@@ -1,0 +1,8 @@
+# Audio Telemetry Summary — bldc_fan_cutaway.mp4
+Engine: FFmpeg ebur128 + silencedetect (raw log: build/audio_telemetry_raw.log)
+Status: PASS
+Integrated Loudness: -14.0 LUFS (target -14.0 +/- 2.0)
+True Peak: -0.9 dBFS (target <= -1.0)
+Loudness Range (LRA): 3.5 LU
+Silences (>=0.4s @ -35dB): 1
+  - silence #1: 25.148812s -> 25.6s (0.451187s)

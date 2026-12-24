@@ -51,6 +51,11 @@ GENRES = (
     "editorial_pizzicato",
     "synth_funk",
     "chiptune_groove",
+    "fm_chiptune_groove",
+    "arcade_fm",
+    "funk_16bit",
+    "chip_fusion",
+    "cozy_chip",
     "cinematic_ambient",
 )
 
@@ -153,6 +158,24 @@ def compose(
     hero_ratio: float = 0.72,
     silence_sec: float = 0.5,
 ) -> tuple[np.ndarray, dict]:
+    if genre in ("fm_chiptune_groove", "arcade_fm", "funk_16bit", "chip_fusion", "cozy_chip"):
+        upgrades_dir = str(Path(__file__).resolve().parents[2] / "upgrades")
+        if upgrades_dir not in sys.path:
+            sys.path.insert(0, upgrades_dir)
+        from fm_chiptune_groove import compose_fm_chiptune
+
+        preset = "arcade_fm" if genre == "fm_chiptune_groove" else genre
+        return compose_fm_chiptune(
+            preset=preset,
+            key=key,
+            scale_name=scale_name,
+            bpm=bpm,
+            duration=duration,
+            seed=seed,
+            hero_ratio=hero_ratio,
+            silence_sec=silence_sec,
+        )
+
     rng = random.Random(seed)
     scale = SCALES[scale_name]
     root_midi = 48 + NOTE_INDEX[key.upper()]  # C3..B3 base

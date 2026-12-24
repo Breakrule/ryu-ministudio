@@ -5,12 +5,13 @@ Mini Studio — Unified Director Post-Render QA & Compliance Gate (`director_gat
 Runs the complete studio verification chain in one deterministic command and produces
 a single unified scorecard (`verify/SCORECARD.md` + `verify/scorecard.json`):
 
-  1. Storyboard Gate   (Tools/director/storyboard_gate.py)        [when src/timeline.json exists]
-  2. Technical QC + QA (Tools/pipeline/qc/qc_render.py + qa_video) [contact sheet, safe zones, LUFS, VFR, pops/flashes/cuts]
-  3. Earshot Audio QA  (earshot timeline)                          [audio timeline / balance telemetry]
-  4. Asset Firewall    (Tools/pipeline/compliance/asset_firewall.py) [HARD P0: zero copyright/unlicensed assets]
-  5. Green-Dollar QA   (Tools/pipeline/compliance/check_green_dollar.py) [Whole Package + 0:00-0:15 Clean Zone]
-  6. Ledger Status     (Project/STUDIO_LEDGER.json)                [Anti-sameness record status]
+  1. Storyboard Gate   (Tools/director/storyboard_gate.py)             [when src/timeline.json exists]
+  2. Technical QC + QA (Tools/pipeline/qc/qc_render.py + qa_video)     [contact sheet, safe zones, LUFS, VFR, pops/flashes/cuts]
+  3. Platform Delivery (Tools/standalone/ffmpeg-skill/scripts/check.py)[H.264/yuv420p/bt709/faststart/platform limits + fix hint]
+  4. Earshot Audio QA  (earshot timeline)                              [audio timeline / balance telemetry]
+  5. Asset Firewall    (Tools/pipeline/compliance/asset_firewall.py)   [HARD P0: zero copyright/unlicensed assets]
+  6. Green-Dollar QA   (Tools/pipeline/compliance/check_green_dollar.py) [Whole Package + 0:00-0:15 Clean Zone]
+  7. Ledger Status     (Project/STUDIO_LEDGER.json)                    [Anti-sameness record status]
 
 Verdicts:
   SHIP    — 0 FAIL, 0 WARN across active gates (ready for Critic & publish)
@@ -40,7 +41,10 @@ QC_RENDER = STUDIO_ROOT / "Tools" / "pipeline" / "qc" / "qc_render.py"
 ASSET_FIREWALL = STUDIO_ROOT / "Tools" / "pipeline" / "compliance" / "asset_firewall.py"
 GREEN_DOLLAR = STUDIO_ROOT / "Tools" / "pipeline" / "compliance" / "check_green_dollar.py"
 EARSHOT_PY = STUDIO_ROOT / "Tools" / "standalone" / "earshot" / ".venv" / "Scripts" / "python.exe"
+FFMPEG_CHECK = STUDIO_ROOT / "Tools" / "standalone" / "ffmpeg-skill" / "scripts" / "check.py"
 LEDGER_PATH = STUDIO_ROOT / "Project" / "STUDIO_LEDGER.json"
+
+PLATFORM_CHOICES = ("auto", "youtube", "shorts", "reels", "tiktok", "x", "linkedin", "facebook", "broadcast")
 
 
 def run_step(cmd: list[str], cwd: Path | None = None, timeout: int = 300) -> tuple[int, str]:
@@ -94,11 +98,42 @@ def parse_qa_status(qa_json_path: Path) -> tuple[str, str]:
         return "WARN", f"Could not parse qa report.json: {exc}"
 
 
+def detect_video_platform(video_path: Path, beats_path: Path | None) -> str:
+    """Auto-select ffmpeg-skill delivery target: vertical -> shorts, landscape -> youtube."""
+    rc, out = run_step([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "json", str(video_path),
+    ], timeout=20)
+    if rc == 0 and out:
+        try:
+            streams = json.loads(out).get("streams") or []
+            if streams:
+                w = int(streams[0].get("width", 0))
+                h = int(streams[0].get("height", 0))
+                if w > 0 and h > 0:
+                    return "shorts" if w < h else "youtube"
+        except Exception:
+            pass
+    if beats_path and beats_path.exists():
+        try:
+            tl = json.loads(beats_path.read_text(encoding="utf-8"))
+            meta = tl.get("meta") if isinstance(tl.get("meta"), dict) else {}
+            w = int(meta.get("w") or tl.get("width") or 0)
+            h = int(meta.get("h") or tl.get("height") or 0)
+            if w > 0 and h > 0:
+                return "shorts" if w < h else "youtube"
+        except Exception:
+            pass
+    return "youtube"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Mini Studio Unified Director Post-Render Gate")
     ap.add_argument("project_dir", help="Project directory (e.g. Project/10_project)")
     ap.add_argument("--video", help="Explicit path to rendered .mp4 (defaults to latest root *.mp4)")
     ap.add_argument("--beats", help="Explicit path to timeline.json (defaults to src/timeline.json)")
+    ap.add_argument("--platform", default="auto", choices=PLATFORM_CHOICES, help="Platform delivery spec target for ffmpeg-skill check.py (default: auto)")
+    ap.add_argument("--skip-platform-check", action="store_true", help="Skip ffmpeg-skill platform delivery check")
     ap.add_argument("--skip-green-dollar", action="store_true", help="Skip Green-Dollar check (e.g. rough look proof)")
     ap.add_argument("--strict", action="store_true", help="Treat WARN as BLOCKED (exit 1)")
     args = ap.parse_args()
@@ -173,18 +208,63 @@ def main() -> int:
                 qa_dir = verify_dir / "qa"
             qa_st, qa_det = parse_qa_status(qa_dir / "report.json")
             add_gate("Deep Video QA (qa_video)", qa_st, qa_st == "FAIL", qa_det, str(qa_dir / "report.md"))
+
+        # 2b. Platform Delivery Compliance (ffmpeg-skill check.py)
+        if not args.skip_platform_check and FFMPEG_CHECK.exists():
+            plat = detect_video_platform(video_path, beats_path) if args.platform == "auto" else args.platform
+            plat_json = verify_dir / "platform_delivery.json"
+            rc_p, out_p = run_step(
+                [sys.executable, "-B", str(FFMPEG_CHECK), str(video_path), "--platform", plat, "--json"],
+                timeout=120,
+            )
+            try:
+                j_start = out_p.find("{")
+                pdata, _ = json.JSONDecoder().raw_decode(out_p, j_start if j_start >= 0 else 0)
+                plat_json.write_text(json.dumps(pdata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+                checks = pdata.get("checks") or []
+                fail_rows = [c for c in checks if str(c.get("status", "")).upper() == "FAIL"]
+                # Optional muxed-subtitle WARN is informational here (Mini Studio uses burned captions or sidecar .srt)
+                warn_rows = [
+                    c for c in checks
+                    if str(c.get("status", "")).upper() == "WARN" and str(c.get("check", "")).lower() != "subtitles"
+                ]
+                by_name = {str(c.get("check", "")).lower(): str(c.get("value", "")) for c in checks}
+                has_srt = any(project_dir.glob("*.srt")) or any((project_dir / "assets").rglob("*.srt"))
+                if fail_rows or (rc_p != 0 and not pdata.get("ok", False)):
+                    names = ", ".join(str(c.get("check", "?")) for c in fail_rows[:4]) or "delivery check failed"
+                    fix_hint = next((str(c.get("fix", "")) for c in fail_rows if c.get("fix")), "")
+                    det = f"{plat}: {len(fail_rows)} FAIL ({names})" + (f" — fix: {fix_hint[:90]}" if fix_hint else "")
+                    add_gate("Platform Delivery (ffmpeg-skill)", "FAIL", True, det, str(plat_json))
+                elif warn_rows:
+                    names = ", ".join(str(c.get("check", "?")) for c in warn_rows[:4])
+                    add_gate("Platform Delivery (ffmpeg-skill)", "WARN", False, f"{plat}: 0 FAIL, {len(warn_rows)} WARN ({names})", str(plat_json))
+                else:
+                    core_cnt = sum(1 for c in checks if str(c.get("check", "")).lower() != "subtitles")
+                    specs = ", ".join(v for v in (by_name.get("resolution"), by_name.get("video codec"), by_name.get("loudness")) if v)
+                    srt_note = ", sidecar .srt" if has_srt else ""
+                    add_gate("Platform Delivery (ffmpeg-skill)", "PASS", False, f"{plat}: {core_cnt}/{core_cnt} core specs passed ({specs}{srt_note})", str(plat_json))
+            except Exception as exc:
+                add_gate("Platform Delivery (ffmpeg-skill)", "WARN", False, f"{plat}: could not parse check.py JSON ({exc})")
+        elif args.skip_platform_check:
+            add_gate("Platform Delivery (ffmpeg-skill)", "SKIP", False, "Skipped by flag (--skip-platform-check).")
     else:
         add_gate("Technical QC (qc_render)", "FAIL", True, "No rendered .mp4 found in project root.")
 
-    # 3. Audio Telemetry (earshot timeline if [listen] installed, else FFmpeg ebur128 + silencedetect)
+    # 3. Audio Telemetry (compact summary in verify/audio_telemetry.txt; raw logs archived in build/)
     if video_path and video_path.exists():
         ear_log = verify_dir / "audio_telemetry.txt"
+        raw_dir = project_dir / "build"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        raw_log = raw_dir / "audio_telemetry_raw.log"
         used_earshot = False
         if EARSHOT_PY.exists():
             rc, out = run_step([str(EARSHOT_PY), "-m", "earshot", "timeline", str(video_path)], timeout=180)
             if rc == 0:
-                ear_log.write_text(out + "\n", encoding="utf-8", newline="\n")
-                summary_line = next((ln.strip() for ln in out.splitlines() if ln.strip()), "Earshot audio timeline captured")
+                raw_log.write_text(out + "\n", encoding="utf-8", newline="\n")
+                lines = out.splitlines()
+                compact = lines if len(lines) <= 60 else (lines[:35] + [f"... ({len(lines) - 55} lines omitted; full log: build/audio_telemetry_raw.log) ..."] + lines[-20:])
+                ear_log.write_text("\n".join(compact) + "\n", encoding="utf-8", newline="\n")
+                summary_line = next((ln.strip() for ln in lines if ln.strip()), "Earshot audio timeline captured")
                 add_gate("Audio Telemetry", "PASS", False, summary_line[:180], str(ear_log))
                 used_earshot = True
         if not used_earshot:
@@ -192,21 +272,42 @@ def main() -> int:
                 "ffmpeg", "-hide_banner", "-i", str(video_path),
                 "-af", "ebur128=peak=true,silencedetect=n=-35dB:d=0.4", "-f", "null", "-",
             ])
-            ear_log.write_text(out_ff + "\n", encoding="utf-8", newline="\n")
+            raw_log.write_text(out_ff + "\n", encoding="utf-8", newline="\n")
             i_m = re.findall(r"I:\s+(-?[\d.]+)\s+LUFS", out_ff)
+            lra_m = re.findall(r"LRA:\s+([\d.]+)\s+LU", out_ff)
             p_m = re.findall(r"Peak:\s+(-?[\d.]+)\s+dBFS", out_ff)
-            sils = re.findall(r"silence_duration:\s+([\d.]+)", out_ff)
+            sil_starts = re.findall(r"silence_start:\s+([\d.]+)", out_ff)
+            sil_ends = re.findall(r"silence_end:\s+([\d.]+)\s+\|\s+silence_duration:\s+([\d.]+)", out_ff)
+            summary_lines = [
+                f"# Audio Telemetry Summary — {video_path.name}",
+                f"Engine: FFmpeg ebur128 + silencedetect (raw log: build/audio_telemetry_raw.log)",
+            ]
             if rc_ff == 0 and i_m:
                 lufs_v = float(i_m[-1])
                 pk_v = float(p_m[-1]) if p_m else -1.0
+                lra_v = float(lra_m[-1]) if lra_m else 0.0
+                st_audio = "PASS" if abs(lufs_v + 14.0) <= 2.0 and pk_v <= -0.8 else "WARN"
+                summary_lines.extend([
+                    f"Status: {st_audio}",
+                    f"Integrated Loudness: {lufs_v:.1f} LUFS (target -14.0 +/- 2.0)",
+                    f"True Peak: {pk_v:.1f} dBFS (target <= -1.0)",
+                    f"Loudness Range (LRA): {lra_v:.1f} LU",
+                    f"Silences (>=0.4s @ -35dB): {len(sil_ends)}",
+                ])
+                for idx_s, (end_t, dur_t) in enumerate(sil_ends[:10]):
+                    st_t = sil_starts[idx_s] if idx_s < len(sil_starts) else "?"
+                    summary_lines.append(f"  - silence #{idx_s + 1}: {st_t}s -> {end_t}s ({dur_t}s)")
+                ear_log.write_text("\n".join(summary_lines) + "\n", encoding="utf-8", newline="\n")
                 add_gate(
                     "Audio Telemetry",
-                    "PASS" if abs(lufs_v + 14.0) <= 2.0 and pk_v <= -0.8 else "WARN",
+                    st_audio,
                     False,
-                    f"FFmpeg ebur128: {lufs_v:.1f} LUFS, Peak {pk_v:.1f} dBFS, silences={len(sils)}",
+                    f"FFmpeg ebur128: {lufs_v:.1f} LUFS, Peak {pk_v:.1f} dBFS, silences={len(sil_ends)}",
                     str(ear_log),
                 )
             else:
+                summary_lines.append("Status: WARN (incomplete analysis; inspect build/audio_telemetry_raw.log)")
+                ear_log.write_text("\n".join(summary_lines) + "\n", encoding="utf-8", newline="\n")
                 add_gate("Audio Telemetry", "WARN", False, "Audio telemetry analysis incomplete.", str(ear_log))
     else:
         add_gate("Audio Telemetry", "WARN", False, "Skipped (missing .mp4).")
@@ -298,8 +399,8 @@ def main() -> int:
     md_lines.extend([
         "",
         "## Next Step",
-        "- Inspect `contact_sheet.jpg`, `safe_zone_check.jpg`, and `qa/hook_sheet.jpg` visually.",
-        "- Run clean-context Independent Critic subagent (`>= 8/10` all 9 axes, `0 P0`).",
+        "- Inspect compact `contact_sheet.jpg`, `safe_zone_check.jpg`, and `video_director_qa/hook_sheet.jpg` (avoid opening multi-MB raw `beats_sheet.jpg`/`phone_sheet.jpg` in main chat).",
+        "- Run clean-context Independent Critic subagent (`Model: flash` recommended; `>= 8/10` all 9 axes, `0 P0`).",
         "- Record approved episode DNA via `python Tools/director/episode_ledger.py record ...`.",
         "",
     ])

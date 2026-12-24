@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"hudTheme","type":"enum","label":"CAD HUD Skin","default":"emeraldCircuit","options":[
+      {"value":"emeraldCircuit","label":"Emerald Circuit (PCB Green + Slate)"},
+      {"value":"amberLab","label":"Amber Lab (Tungsten + Obsidian)"},
+      {"value":"blueprintCad","label":"Blueprint CAD (Cyan + Drafting Navy)"},
+      {"value":"crimsonForge","label":"Crimson Forge (Racing Red + Gunmetal)"},
+      {"value":"cobaltClean","label":"Cobalt Clean (Precision Blue + Mint)"},
+      {"value":"monochromeInk","label":"Monochrome Ink (Editorial Chalk + Orange)"},
+      {"value":"minimal","label":"Minimal Wordless (Pure 3D Cutaway)"}
+    ]},
+    {"id":"watermark","type":"string","label":"Optional Corner Stamp","default":"ENG.PIXEL // LAB"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zero-Contact Motor Inside a PC Fan — Engineering Pixel</title>
+    <script src="engine/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #070e12;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="32"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="scene-machine"
+        class="clip"
+        data-composition-id="scene-machine"
+        data-composition-src="compositions/scene-machine.html"
+        data-track-kind="graphics"
+        data-track-index="1"
+        data-start="0"
+        data-duration="32"
+        data-width="1080"
+        data-height="1920"
+        style="position: absolute; inset: 0; z-index: 1"
+      ></div>
+
+      <!-- Track 2: 32.0s Fast Driving 150 BPM Electro-Arcade BGM (20 exact bars) -->
+      <audio
+        id="bgm-main"
+        class="clip"
+        src="assets/audio/bgm-engineering-150bpm-loop.wav"
+        data-start="0"
+        data-duration="32"
+        data-track-index="2"
+        data-volume="0.90"
+      ></audio>
+
+      <!-- Track 3: Non-overlapping Bar/Beat-Synced Transition & Mechanical SFX -->
+      <audio
+        id="sfx-tapestop"
+        class="clip"
+        src="assets/audio/sfx-tapestop.wav"
+        data-start="1.62"
+        data-duration="0.95"
+        data-track-index="3"
+        data-volume="0.86"
+      ></audio>
+      <audio
+        id="sfx-shell-open"
+        class="clip"
+        src="assets/audio/sfx-shell-open.wav"
+        data-start="2.70"
+        data-duration="0.46"
+        data-track-index="3"
+        data-volume="0.84"
+      ></audio>
+      <audio
+        id="sfx-stator-click"
+        class="clip"
+        src="assets/audio/sfx-gear-click.wav"
+        data-start="3.22"
+        data-duration="0.14"
+        data-track-index="3"
+        data-volume="0.84"
+      ></audio>
+      <audio
+        id="sfx-bearing-click"
+        class="clip"
+        src="assets/audio/sfx-gear-click.wav"
+        data-start="6.42"
+        data-duration="0.14"
+        data-track-index="3"
+        data-volume="0.84"
+      ></audio>
+      <audio
+        id="sfx-coil-flip-1"
+        class="clip"
+        src="assets/audio/sfx-spark.wav"
+        data-start="9.62"
+        data-duration="0.24"
+        data-track-index="3"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="sfx-coil-flip-2"
+        class="clip"
+        src="assets/audio/sfx-spark.wav"
+        data-start="11.22"
+        data-duration="0.24"
+        data-track-index="3"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="sfx-coil-flip-3"
+        class="clip"
+        src="assets/audio/sfx-spark.wav"
+        data-start="12.82"
+        data-duration="0.24"
+        data-track-index="3"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="sfx-coil-flip-4"
+        class="clip"
+        src="assets/audio/sfx-spark.wav"
+        data-start="14.42"
+        data-duration="0.24"
+        data-track-index="3"
+        data-volume="0.50"
+      ></audio>
+      <audio
+        id="sfx-hall-in"
+        class="clip"
+        src="assets/audio/sfx-speedup.wav"
+        data-start="16.02"
+        data-duration="0.30"
+        data-track-index="3"
+        data-volume="0.86"
+      ></audio>
+      <audio
+        id="sfx-hall-trig"
+        class="clip"
+        src="assets/audio/sfx-spark.wav"
+        data-start="19.22"
+        data-duration="0.24"
+        data-track-index="3"
+        data-volume="0.86"
+      ></audio>
+      <audio
+        id="sfx-ramp-1"
+        class="clip"
+        src="assets/audio/sfx-speedup.wav"
+        data-start="22.42"
+        data-duration="0.30"
+        data-track-index="3"
+        data-volume="0.86"
+      ></audio>
+      <audio
+        id="sfx-ramp-2"
+        class="clip"
+        src="assets/audio/sfx-speedup.wav"
+        data-start="24.02"
+        data-duration="0.30"
+        data-track-index="3"
+        data-volume="0.88"
+      ></audio>
+      <audio
+        id="sfx-climax-hit"
+        class="clip"
+        src="assets/audio/sfx-climax.wav"
+        data-start="25.60"
+        data-duration="0.72"
+        data-track-index="3"
+        data-volume="0.96"
+      ></audio>
+      <audio
+        id="sfx-close-whoosh"
+        class="clip"
+        src="assets/audio/sfx-whoosh.wav"
+        data-start="28.82"
+        data-duration="0.40"
+        data-track-index="3"
+        data-volume="0.86"
+      ></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const rootTl = gsap.timeline({ paused: true });
+      rootTl.to({}, { duration: 32 }, 0);
+      window.__timelines["main"] = rootTl;
+    </script>
+  </body>
+</html>

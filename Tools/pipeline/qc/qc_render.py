@@ -162,6 +162,20 @@ def make_safe_zone_triptych(
         raise RuntimeError(f"safe zone check failed: {proc.stderr}")
 
 
+def make_compact_qa_sheet(src_img: Path, dst_img: Path, max_w: int = 1280, max_h: int = 1600) -> bool:
+    """Create a token-safe downscaled JPEG copy when qa_video sheets are multi-MB/tall."""
+    if not src_img.is_file():
+        return False
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-i", str(src_img),
+        "-vf", f"scale='min({max_w},iw)':'min({max_h},ih)':force_original_aspect_ratio=decrease:flags=lanczos",
+        "-frames:v", "1", "-q:v", "4", str(dst_img),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return proc.returncode == 0 and dst_img.is_file()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate Contact-Sheet, 3-Point Safe-Zone overlay, and QC report.")
     ap.add_argument("video", type=Path, help="Path to rendered video file (.mp4)")
@@ -248,7 +262,14 @@ def main() -> None:
         )
         vd_status = "PASS" if vd_proc.returncode == 0 else f"ISSUES (exit {vd_proc.returncode})"
         checks.append(f"- [{vd_status}] video-director deep QA (`{vd_out.name}/report.md`)")
-        vd_note = f"- Deep QA report (hook sheet, 360px phone sheet, pops/freezes/cuts): `{vd_out.name}/report.md`"
+        compact_notes = []
+        for raw_name, compact_name in (("phone_sheet.jpg", "phone_sheet_compact.jpg"), ("beats_sheet.jpg", "beats_sheet_compact.jpg")):
+            raw_p = vd_out / raw_name
+            cmp_p = vd_out / compact_name
+            if raw_p.is_file() and make_compact_qa_sheet(raw_p, cmp_p):
+                compact_notes.append(f"`{vd_out.name}/{compact_name}` ({cmp_p.stat().st_size // 1024} KB)")
+        extra_cmp = f"; token-safe sheets: {', '.join(compact_notes)}" if compact_notes else ""
+        vd_note = f"- Deep QA report (hook sheet, 360px phone sheet, pops/freezes/cuts): `{vd_out.name}/report.md`{extra_cmp}"
 
     orientation = "Vertical 9:16 (Shorts/Reels/TikTok)" if height > width else "Landscape 16:9 (YouTube)"
     report = [

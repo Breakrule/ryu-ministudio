@@ -1,0 +1,44 @@
+{
+  "mode": "escape_rings",
+  "seed": 2026,
+  "fps": 60,
+  "duration_sec": 15.0,
+  "palette": "arcade_neon",
+  "scale": "pentatonic_bright",
+  "hook_title": "CAN IT ESCAPE\nALL 8 RINGS?",
+  "bet_prompt": "BET NOW: DOES IT CLEAR RING 8?",
+  "sim_params": {
+    "num_rings": 8,
+    "num_balls": 1,
+    "gravity": 2.35,
+    "restitution": 0.995,
+    "speed_gain": 1.018,
+    "max_speed": 2.55,
+    "ball_radius": 0.044,
+    "grow_on_bounce": 0.0004,
+    "max_ball_radius": 0.068,
+    "gap_deg": 48.0
+  },
+  "captions": [
+    {
+      "from": 0.2,
+      "to": 3.2,
+      "text": "Watch this glowing orb test eight rotating cages"
+    },
+    {
+      "from": 3.4,
+      "to": 6.8,
+      "text": "Every elastic bounce adds speed and shifts the note"
+    },
+    {
+      "from": 7.0,
+      "to": 10.4,
+      "text": "Faster angular velocity shrinks the timing window"
+    },
+    {
+      "from": 11.2,
+      "to": 14.8,
+      "text": "One clean gap line clears the final outer ring"
+    }
+  ]
+}

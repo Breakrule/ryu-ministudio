@@ -45,14 +45,14 @@
 <header>
   <div>
     <h1>Mini Studio · <span>Style Catalog</span></h1>
-    <p class="lead">16 Active <code>SKILL/</code> Style Packages · 25 Distinct Styles · Zero-Copyright Verified · Click or press Enter on any card to zoom.</p>
+    <p class="lead">26 Active <code>SKILL/</code> Style Packages · 59 Distinct Styles · Zero-Copyright Verified · Click or press Enter on any card to zoom.</p>
   </div>
   <div class="filters" id="filters">
-    <button class="btn active" data-g="all">All (16)</button>
-    <button class="btn" data-g="cutaway">Cutaway (2)</button>
-    <button class="btn" data-g="2d">2D &amp; Cinema (4)</button>
-    <button class="btn" data-g="3d">3D &amp; Diorama (4)</button>
-    <button class="btn" data-g="explainer">Explainer &amp; STEM (5)</button>
+    <button class="btn active" data-g="all">All (26)</button>
+    <button class="btn" data-g="cutaway">Cutaway &amp; Physics (3)</button>
+    <button class="btn" data-g="2d">2D, Cinema &amp; Comedy (7)</button>
+    <button class="btn" data-g="3d">3D, Diorama &amp; Retro (6)</button>
+    <button class="btn" data-g="explainer">Explainer, UI &amp; Data (9)</button>
     <button class="btn" data-g="suite">Reels Suite (1)</button>
   </div>
 </header>
@@ -60,10 +60,10 @@
 <div class="grid" id="grid"></div>
 
 <div class="quarantine-note" style="background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.35);color:#a7f3d0;">
-  <strong>Zero-Copyright Workspace Clean:</strong> All 16 active <code>SKILL/</code> packages are audited and patched (legacy <code>zelva-story-video</code>, unlicensed <code>3b1b</code> Manim scripts, and raw Pixabay MP3s have been permanently purged). Illustrated cinema runs on <strong><code>SKILL/handdrawn-cinema/</code></strong>.
+  <strong>Zero-Copyright Workspace Clean:</strong> All 26 active <code>SKILL/</code> packages are audited (legacy <code>zelva-story-video</code>, unlicensed <code>3b1b</code> Manim scripts, and raw Pixabay MP3s have been permanently purged). Illustrated cinema runs on <strong><code>SKILL/handdrawn-cinema/</code></strong>.
 </div>
 
-<h2 class="section-title">artemnovitcki-style — 10 Official Sub-Styles (<code>9:16 · 1080×1920 · 30 fps</code>)</h2>
+<h2 class="section-title">artemnovitckii-style-pack — 15 Sub-Styles (<code>9:16 · 1080×1920 · 30 fps</code>)</h2>
 <div class="subgrid" id="subgrid"></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" onclick="closeModal()">
@@ -73,6 +73,14 @@
 
 <script>
 const PKGS = [
+  { img:'18_physics-sim-arcade.png', pkg:'SKILL/physics-sim-arcade', id:'physics-sim-arcade', g:'cutaway', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 60fps Python NumPy/Pillow · 4 Modes (Rings, Marbles, Crowd, Sort) + 48 kHz Collision Synth' },
+  { img:'19_ui-native-motion.png', pkg:'SKILL/ui-native-motion', id:'ui-native-motion', g:'explainer', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 60fps Offline · Liquid Glass Bento + Retro 95 Bevel Cascade + Spring Physics + 10 Haptic SFX' },
+  { img:'20_iso-cozy-diorama.png', pkg:'SKILL/iso-cozy-diorama', id:'iso-cozy-diorama', g:'3d', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 30fps Three.js r187 Ortho · 4 Cutaway Rooms + 2048px PCF Shadows + Rain/Steam + Box3 Audit' },
+  { img:'21_riso-notebook-loop.png', pkg:'SKILL/riso-notebook-loop', id:'riso-notebook-loop', g:'explainer', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 24fps Cam / 12fps Boil · 4 Paper/Chalk Stocks + Multiply Halftone + Chisel Highlighter + 12 Icons' },
+  { img:'22_fern-terrain-doc.png', pkg:'SKILL/fern-terrain-doc', id:'fern-terrain-doc', g:'explainer', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 30fps Three.js r187 DEM · Topographic Contours + Glowing Supply Routes + Radar Chokepoint HUD' },
+  { img:'23_blob-comedy-skit.png', pkg:'SKILL/blob-comedy-skit', id:'blob-comedy-skit', g:'2d', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 30fps Canvas2D Acting Rig · Solo/Duo Squash-Stretch + 8 Moods + Snap-Zoom Punchlines + 10 SFX' },
+  { img:'24_scale-and-data-race.png', pkg:'SKILL/scale-and-data-race', id:'scale-and-data-race', g:'explainer', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 60fps Dual-Mode · Spring Bar-Chart Race + Three.js r187 Log 3D Scale Parade + Laser Caliper' },
+  { img:'25_ps1-retro-3d.png', pkg:'SKILL/ps1-retro-3d', id:'ps1-retro-3d', g:'3d', tone:'flagship', badge:'Flagship Engine', meta:'9:16 · 30fps Three.js r187 270×480 Nearest · Vertex Wobble + 15-Bit Bayer Dither + RPG Box + A/B Choice' },
   { img:'17_clay-diorama-3d.png', pkg:'SKILL/clay-diorama-3d', id:'clay-diorama-3d', g:'3d', tone:'flagship', badge:'Flagship Engine', meta:'24fps cam / 12fps twos · build_clay + render_clay · Indoor/Outdoor + Lip-Sync + Collision Audit' },
   { img:'16_editorial-collage.png', pkg:'SKILL/editorial-collage', id:'editorial-collage', g:'explainer', tone:'flagship', badge:'Flagship Engine', meta:'30fps HyperFrames · build_collage · Evidence Board Camera + Torn Masks + Yarn SVG + Stats' },
   { img:'15_handdrawn-cinema.png', pkg:'SKILL/handdrawn-cinema', id:'handdrawn-cinema', g:'2d', tone:'flagship', badge:'Flagship Engine', meta:'24fps HyperFrames · build_cinema · 2.5D Parallax + Motivated Transitions + SFX Cues' },
@@ -88,19 +96,26 @@ const PKGS = [
   { img:'11_stikman-cerita.png', pkg:'SKILL/stikman-cerita', id:'pastel-stickman-story', g:'2d', tone:'ok', badge:'Official Kit Assets', meta:'16:9 / 9:16 · 30fps · pw_python + Pillow (Custom cast + shadows)' },
   { img:'04_konten-animasi.png', pkg:'SKILL/konten-animasi', id:'29-style-html-anim', g:'explainer', tone:'ok', badge:'Native HTML/SVG', meta:'16:9 / 9:16 · 29 Styles · 4-Stage CHECKPOINT (Use compose_bgm.py)' },
   { img:'05_motion-graphics.png', pkg:'SKILL/motion-graphics', id:'rez-motion-custom', g:'explainer', tone:'ok', badge:'Use video-director', meta:'16:9 / 9:16 · 30fps · Route via video-director + HyperFrames Registry' },
-  { img:'01_artemnovitcki-style.png', pkg:'SKILL/artemnovitcki-style', id:'10-style suite', g:'suite', tone:'ok', badge:'Official (10/10)', meta:'9:16 · 30fps · Use win_npx_run.py + SKILL_WRAPPERS §5' },
+  { img:null, pkg:'SKILL/ricks-style', id:'ricks-style', g:'2d', tone:'ok', badge:'Wrapper §10', meta:'9:16 · 30fps Three.js + Remotion · 2D Bean-Head Cards in Painted 3D World + Ink/DoF + Python SFX/Score' },
+  { img:null, pkg:'SKILL/stickman-style', id:'stickman-style', g:'2d', tone:'ok', badge:'20 Styles (A/B)', meta:'16:9 / 9:16 · Model Engine (A1–A10) + Code Engine (B1–B10) + 890 CC0/CC-BY Audio Assets' },
+  { img:'01_artemnovitcki-style.png', pkg:'SKILL/artemnovitckii-style-pack', id:'15-style suite', g:'suite', tone:'ok', badge:'Official (15/15)', meta:'9:16 · 30fps · +5 New (ps2, sims, roblox, anthropic, vox) · Use win_npx_run.py + SKILL_WRAPPERS §5' },
 ];
 const SUBS = [
-  ['graph','Self-drawing line graph + count-up'],
-  ['minimalistic-graphics','B&W rising steps + hopping dot'],
-  ['dan-koe','B&W branching choice tree'],
-  ['map-route','3D white city + route & ETA card'],
-  ['breakdown','3D exploded object + leader lines'],
-  ['kurzgesagt','Glowing flat-vector space/planets'],
-  ['low-poly','PS1 low-poly 3D + dithering'],
-  ['minecraft','Blocky voxel build block-by-block'],
-  ['stick-figure','VO-synced stick-figure reel'],
-  ['zach-d-films','3D cartoon what-if (alias: zach-3d-films)'],
+  ['ps2','PS2-era 3D game scene + radar + mission card', false],
+  ['sims','2004 cutaway life-sim house + crystal + need bars', false],
+  ['roblox','Blocky game-world story + one-word captions', false],
+  ['anthropic','Quiet launch film + locked horizon cuts', false],
+  ['vox','Paper-collage pop-up map + red yarn + highlighter', false],
+  ['graph','Self-drawing line graph + count-up', true],
+  ['minimalistic-graphics','B&W rising steps + hopping dot', true],
+  ['dan-koe','B&W branching choice tree', true],
+  ['map-route','3D white city + route & ETA card', true],
+  ['breakdown','3D exploded object + leader lines', true],
+  ['kurzgesagt','Glowing flat-vector space/planets', true],
+  ['low-poly','PS1 low-poly 3D + dithering', true],
+  ['minecraft','Blocky voxel build block-by-block', true],
+  ['stick-figure','VO-synced stick-figure reel', true],
+  ['zach-d-films','3D cartoon what-if (alias: zach-3d-films)', true],
 ];
 
 const closeModal = () => { document.getElementById('modal').classList.remove('open'); document.getElementById('modalSlot').textContent = ''; };
@@ -115,8 +130,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal
 function render(g='all') {
   const el = document.getElementById('grid');
   el.innerHTML = PKGS.filter(p => g==='all' || p.g===g).map(p => `
-    <button type="button" class="card" onclick="openModal('${p.img}', '${p.pkg} preview')">
-      <img src="${p.img}" alt="${p.pkg} preview" loading="lazy" />
+    <button type="button" class="card" ${p.img ? `onclick="openModal('${p.img}', '${p.pkg} preview')"` : 'disabled'}>
+      ${p.img
+        ? `<img src="${p.img}" alt="${p.pkg} preview" loading="lazy" />`
+        : `<div style="aspect-ratio:16/9;display:grid;place-items:center;background:#0d1018;color:#94a3b8;font-size:13px;font-weight:700;">Preview still pending capture</div>`}
       <div class="body">
         <div class="row"><span class="name">${p.pkg}</span><span class="badge ${p.tone}">${p.badge}</span></div>
         <div class="row"><span class="id">${p.id}</span><span class="meta">${p.meta}</span></div>
@@ -130,9 +147,11 @@ document.getElementById('filters').addEventListener('click', (e) => {
   e.target.classList.add('active');
   render(e.target.dataset.g);
 });
-document.getElementById('subgrid').innerHTML = SUBS.map(([s,d]) => `
-  <button type="button" class="card subcard" onclick="openModal('artemnovitcki-style/${s}.png', '${s} sub-style preview')">
-    <img src="artemnovitcki-style/${s}.png" alt="${s} sub-style preview" loading="lazy" />
+document.getElementById('subgrid').innerHTML = SUBS.map(([s,d,hasImg]) => `
+  <button type="button" class="card subcard" ${hasImg ? `onclick="openModal('artemnovitcki-style/${s}.png', '${s} sub-style preview')"` : 'disabled'}>
+    ${hasImg
+      ? `<img src="artemnovitcki-style/${s}.png" alt="${s} sub-style preview" loading="lazy" />`
+      : `<div style="aspect-ratio:9/16;display:grid;place-items:center;background:#0d1018;color:#94a3b8;font-size:12px;font-weight:700;padding:12px;text-align:center;">New sub-style · preview pending</div>`}
     <div class="body"><span class="id">/${s}</span><span class="meta">${d}</span></div>
   </button>`).join('');
 </script>

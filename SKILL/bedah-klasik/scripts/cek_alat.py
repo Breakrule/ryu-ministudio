@@ -27,9 +27,14 @@ for mod, pkg, why in (("numpy", "numpy", "timing kata"),
                       ("faster_whisper", "faster-whisper", "timing kata dan skor take"),
                       ("edge_tts", "edge-tts", "suara gratis (tts.py)")):
     row(f"{pkg} ({why})", importlib.util.find_spec(mod) is not None, f"pip install {pkg}")
-if shutil.which("npx"):
-    r = subprocess.run("npx -y hyperframes@0.8.214 --version", shell=True, capture_output=True, text=True)
-    row("hyperframes 0.8.214 (render)", r.returncode == 0, "cek koneksi internet; npx mengunduhnya sekali")
+from pathlib import Path
+local_hf = Path(__file__).resolve().parents[3] / "Tools" / "runtimes" / "hyperframes" / "node_modules" / ".bin" / "hyperframes.cmd"
+if local_hf.is_file():
+    r = subprocess.run([str(local_hf), "--version"], capture_output=True, text=True)
+    row(f"hyperframes local ({r.stdout.strip() or 'ok'})", r.returncode == 0, "cek Tools/runtimes/hyperframes")
+elif shutil.which("npx"):
+    r = subprocess.run("npx -y hyperframes@0.10.67 --version", shell=True, capture_output=True, text=True)
+    row("hyperframes 0.10.67 (render)", r.returncode == 0, "cek koneksi internet; npx mengunduhnya sekali")
 print("siap." if ok else "pasang yang BELUM dulu, lalu jalankan lagi.")
 if sys.platform == "win32":
     print("Windows: set PYTHONIOENCODING=utf-8 sebelum menjalankan script.")
